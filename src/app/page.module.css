@@ -39,3 +39,6 @@
 .pre{background:var(--card);border-radius:12px;padding:12px;font-size:13px;margin:12px 0 0;overflow-x:auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
 .on{opacity:1}
+.reason{margin:2px 0 8px;font-size:15px;line-height:1.45}
+.summary{margin:12px 0 0;font-size:14px;line-height:1.5;padding:10px 12px;border-radius:10px;background:var(--line)}
+.summary b{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}

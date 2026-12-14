@@ -28,7 +28,9 @@ npx tsc --noEmit
 
 환경 변수는 `.env.local`에 둡니다. `.env.example`을 복사해서 쓰세요.
 
-- `ANTHROPIC_API_KEY`: 없어도 앱은 돌아갑니다. 없으면 문장 → 조건 추출이 키워드 규칙으로 대체됩니다.
+- `ANTHROPIC_API_KEY`: 없어도 앱은 돌아갑니다. 없으면 문장 → 조건 추출이 키워드 규칙으로, 추천 이유가 `desc` 기반 대체 문구로 바뀝니다.
+
+프롬프트를 고쳤으면 `npx tsx --env-file=.env.local scripts/eval-ai.ts`로 점검합니다(실제 호출 약 10번).
 
 ## 폴더 구조
 
@@ -38,7 +40,9 @@ npx tsc --noEmit
 | `src/data/stations.json` | 코스에 쓰는 타슈 대여소 좌표 |
 | `src/lib/types.ts` | 공용 타입 (`Place`, `Prefs`, `Course` 등) |
 | `src/lib/engine.ts` | 코스 엔진. 순수 함수 `planCourses` |
-| `src/lib/aiPrefs.ts` | 사용자 문장 → 조건 JSON (Claude 구조화 출력) |
+| `src/lib/aiPrefs.ts` | Claude 호출 두 가지: 사용자 문장 → 조건 JSON, 코스 세 곳의 추천 이유 한 줄 (둘 다 구조화 출력) |
+| `src/lib/reasons.ts` | 추천 이유 입력 만들기와 AI 없을 때 쓰는 대체 문구 (클라이언트에서도 씀) |
+| `scripts/eval-ai.ts` | 프롬프트 점검: 예시 문장 8개의 조건이 맞는지, 추천 이유가 어떻게 나오는지 출력 |
 | `src/lib/keywordPrefs.ts` | AI를 못 쓸 때 쓰는 키워드 대체 파서 |
 | `src/app/api/plan/route.ts` | `POST /api/plan` 코스 생성 API |
 | `src/components/CourseMountain.tsx` | 언덕 길 5칸 화면 |
@@ -67,8 +71,9 @@ npx tsc --noEmit
 
 - **화면 문구는 한국어로** 씁니다. 코드 식별자는 영어, 주석은 한국어로 씁니다.
 - `engine.ts`는 **순수 함수로 유지**합니다. 네트워크 호출이나 React 코드를 넣지 마세요.
-- AI 호출은 `aiPrefs.ts` 한 곳에서만 합니다. 실패하거나 키가 없으면 반드시 `keywordPrefs`로 대체되어야 합니다. 시연 중에 AI가 죽어도 앱은 돌아가야 합니다.
-- AI가 고를 수 있는 분류(`FOOD`, `CAFE`, `SIGHT`)는 `places.json`에 실제로 있는 값과 맞아야 합니다. 데이터를 바꾸면 이 목록도 확인하세요.
+- AI 호출은 `aiPrefs.ts` 한 곳에서만 합니다. 실패하거나 키가 없으면 반드시 대체되어야 합니다(조건은 `keywordPrefs`, 추천 이유는 `reasonFallback`). 시연 중에 AI가 죽어도 앱은 돌아가야 합니다.
+- 추천 이유는 `desc`에 있는 사실만 씁니다. 메뉴·가격·맛 평가를 지어내지 않게 프롬프트로 막아 두었으니 이 규칙을 지우지 마세요.
+- AI가 고를 수 있는 분류(`FOOD`, `CAFE`)는 `places.json`에 실제로 있는 값과 맞아야 합니다. 볼거리(`sight`)와 꼭 갈 곳(`mustVisit`)은 `places.json`의 이름에서 자동으로 만들어지고, 볼거리 `desc`가 프롬프트에 들어갑니다.
 - **API 키는 서버에서만** 씁니다. 클라이언트 컴포넌트에서 키를 읽거나 Claude를 직접 부르지 마세요.
 - `places.json`의 가게를 지우거나 등급을 바꾸는 일은 팀과 먼저 확인합니다. 영업 확인이 안 된 숨은 가게가 있습니다.
 - 커밋 전에 `npm run build`와 `npm run lint`가 통과해야 합니다.
@@ -76,7 +81,6 @@ npx tsc --noEmit
 ## 아직 안 된 것 (당일 구현 예정)
 
 - 도착 인증: 위치 100m 안 또는 영수증 사진 인식(비전)
-- 추천 이유 한 줄: `places.json`의 `desc`를 채운 뒤 AI가 작성
 - 지도 표시: 카카오맵 키 필요
 - 숨은 가게 18곳 영업 여부 확인
 

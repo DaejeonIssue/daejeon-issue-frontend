@@ -1,0 +1,60 @@
+/**
+ * AI 프롬프트 점검 스크립트. 실제 Claude를 부르므로 ANTHROPIC_API_KEY가 필요하다(호출 약 10번).
+ *   npx tsx --env-file=.env.local scripts/eval-ai.ts
+ * 각 문장에서 꼭 맞아야 하는 조건만 확인하고, 추천 이유는 사람이 눈으로 본다.
+ */
+import places from "../src/data/places.json";
+import stations from "../src/data/stations.json";
+import { aiPrefs, aiReasons } from "../src/lib/aiPrefs";
+import { planCourses } from "../src/lib/engine";
+import { reasonInputs } from "../src/lib/reasons";
+import type { Place, Prefs, Station } from "../src/lib/types";
+
+const P = places as Place[];
+const id = (name: string) => P.find((p) => p.name === name)!.id;
+
+type Check = (p: Prefs) => boolean;
+const CASES: [string, Record<string, Check>][] = [
+  ["대전역에서 출발해요. 성심당은 너무 붐벼서 피하고 싶고, 칼국수 먹고 빵집 들렀다가 옛날 건물 구경하고 싶어요.", {
+    "대전역 출발": (p) => p.startId === "ST0065", "앵커 피함": (p) => p.avoidAnchor, "칼국수": (p) => p.food.includes("국수/칼국수"),
+    "빵": (p) => p.cafe.includes("빵/도넛"), "볼거리 고름": (p) => p.sight.length > 0, "성심당 안 넣음": (p) => !p.mustVisit,
+  }],
+  ["성심당 튀소는 꼭 먹고 싶어요! 그다음엔 조용한 카페", {
+    "성심당 필수": (p) => p.mustVisit === id("성심당"), "카페": (p) => p.cafe.includes("카페"),
+  }],
+  ["아이랑 같이라 짧게 돌고 싶어요. 떡볶이 좋아해요", { "3km": (p) => p.targetKm === 3, "분식": (p) => p.food.includes("분식") }],
+  ["운동 삼아 10킬로 정도 달리고 고기 먹을래요", {
+    "10km": (p) => p.targetKm === 10, "고기 둘 다": (p) => p.food.includes("돼지고기") && p.food.includes("소고기"),
+  }],
+  ["서대전역에서 2시간 정도 여유 있어요. 쌀국수랑 커피", {
+    "서대전역": (p) => p.startId === "ST0408", "베트남": (p) => p.food.includes("베트남"), "3~5km": (p) => p.targetKm <= 5,
+  }],
+  ["관광객 많은 데 말고 현지인만 아는 골목 느낌으로", { "앵커 피함": (p) => p.avoidAnchor, "볼거리 고름": (p) => p.sight.length > 0 }],
+  ["사진 찍기 좋은 벽화 보고 싶어요", { "벽화마을": (p) => p.sight.includes("대동벽화마을") }],
+  ["그냥 아무거나 추천해 주세요", { "조건 비움": (p) => !p.food.length && !p.cafe.length && !p.avoidAnchor && p.targetKm === 5 }],
+];
+
+async function main() {
+  if (!process.env.ANTHROPIC_API_KEY) { console.log("ANTHROPIC_API_KEY가 없어 건너뜀 (.env.local 확인)"); return; }
+  let pass = 0, total = 0;
+  for (const [text, checks] of CASES) {
+    const t = Date.now();
+    const p = await aiPrefs(text, 5);
+    console.log(`\n■ ${text}  (${Date.now() - t}ms)`);
+    if (!p) { console.log("  ✗ 결과 없음(거절)"); total += Object.keys(checks).length; continue; }
+    console.log(`  이해: ${p.summary}`);
+    console.log(`  조건: ${JSON.stringify({ ...p, summary: undefined })}`);
+    for (const [name, fn] of Object.entries(checks)) { total++; const ok = fn(p); if (ok) pass++; console.log(`  ${ok ? "✓" : "✗"} ${name}`); }
+  }
+  console.log(`\n조건 추출: ${pass}/${total} 통과`);
+
+  // 추천 이유: 첫 문장으로 코스를 만들고 세 칸 이유를 본다
+  const text = CASES[0][0];
+  const prefs = (await aiPrefs(text, 5))!;
+  const course = planCourses(P, stations as Record<string, Station>, prefs.startId ?? "ST0065", prefs)[0];
+  const t = Date.now();
+  const r = await aiReasons(text, reasonInputs(course));
+  console.log(`\n■ 추천 이유 (${Date.now() - t}ms)`);
+  reasonInputs(course).forEach((s, i) => console.log(`  ${s.kind} ${s.name} [${s.tier}]\n    설명: ${s.desc}\n    이유: ${r?.[i]}`));
+}
+main();

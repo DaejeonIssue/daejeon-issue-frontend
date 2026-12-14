@@ -23,7 +23,7 @@ const hit = (keys: string[], p: Place) => keys.some((k) => p.sub.includes(k) || 
 
 function toStop(p: Place, stations: Record<string, Station>): Stop {
   return {
-    kind: p.slot, name: p.name, sub: p.sub, tier: p.tier, note: p.note, lat: p.lat, lng: p.lng,
+    kind: p.slot, name: p.name, sub: p.sub, tier: p.tier, note: p.note, desc: p.desc, lat: p.lat, lng: p.lng,
     tashuName: stations[p.tashu_id]?.name, tashuM: p.tashu_m,
     points: p.slot === "볼거리" ? RULES.points["볼거리"] : RULES.points[p.tier],
   };
@@ -49,7 +49,9 @@ export function planCourses(
   const out: Course[] = [];
 
   for (const m of meals) for (const c of cafes) for (const s of sights) {
-    const anchors = [m, c].filter((p) => p.tier === "앵커").length;
+    if (prefs.mustVisit && ![m.id, c.id, s.id].includes(prefs.mustVisit)) continue;
+    // 꼭 가고 싶다고 한 곳은 앵커 수에서 뺀다
+    const anchors = [m, c].filter((p) => p.tier === "앵커" && p.id !== prefs.mustVisit).length;
     if (anchors > (prefs.avoidAnchor ? 0 : RULES.maxAnchor)) continue;
     const end = stations[s.tashu_id];
     if (!end) continue;

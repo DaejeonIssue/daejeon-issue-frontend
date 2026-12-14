@@ -33,6 +33,8 @@ export interface Prefs {
   avoidAnchor: boolean;
   targetKm: number;
   startId?: string;
+  mustVisit?: string; // 꼭 넣을 장소 id (유명 가게여도 이 한 곳은 허용)
+  summary?: string; // AI가 이해한 내용 한 문장 (AI 추출일 때만)
 }
 
 export type StopKind = "출발" | "식사" | "카페·디저트" | "볼거리" | "도착";
@@ -43,6 +45,8 @@ export interface Stop {
   sub: string;
   tier: Tier | "출발" | "도착";
   note?: string;
+  desc?: string;
+  reason?: string; // 추천 이유 한 줄 (AI 또는 대체 문구)
   lat: number;
   lng: number;
   tashuName?: string;

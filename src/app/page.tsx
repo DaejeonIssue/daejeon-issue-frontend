@@ -5,6 +5,7 @@ import places from "@/data/places.json";
 import stations from "@/data/stations.json";
 import { planCourses } from "@/lib/engine";
 import { keywordPrefs } from "@/lib/keywordPrefs";
+import { fillReasons } from "@/lib/reasons";
 import type { Course, Place, Prefs, Station } from "@/lib/types";
 import s from "./page.module.css";
 
@@ -16,13 +17,14 @@ const STARTS = [
 ] as const;
 const TARGETS = [3, 5, 8, 10];
 
-interface PlanResult { prefs: Prefs & { startId: string }; source: "ai" | "keyword"; count: number; course: Course | null }
+interface PlanResult { prefs: Prefs & { startId: string }; source: "ai" | "keyword"; reasonSource?: "ai" | "fallback"; count: number; course: Course | null }
 
 // 첫 화면은 서버 호출 없이 키워드 규칙으로 바로 그린다
 function initialPlan(text: string): PlanResult {
   const prefs = keywordPrefs(text, 5);
   const startId = prefs.startId ?? "ST0065";
   const all = planCourses(places as Place[], stations as Record<string, Station>, startId, prefs);
+  if (all[0]) fillReasons(all[0]);
   return { prefs: { ...prefs, startId }, source: "keyword", count: all.length, course: all[0] ?? null };
 }
 
@@ -44,14 +46,14 @@ export default function Home() {
     const skip = o.reroll ? seen : [];
     const r = await fetch("/api/plan", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text, useText: o.useText, startId: o.start ?? startId, targetKm: o.km ?? target, seed: o.reroll ? skip.length * 7919 + 1 : 0, skip }),
+      body: JSON.stringify({ text, useText: o.useText, startId: o.start ?? startId, targetKm: o.km ?? target, seed: o.reroll ? skip.length * 7919 + 1 : 0, skip, prefs: o.useText ? undefined : res?.prefs }),
     }).then((x) => x.json() as Promise<PlanResult>);
     setRes(r);
     setDone(0);
     if (o.useText) { setStartId(r.prefs.startId); setTarget(r.prefs.targetKm); }
     setSeen(r.course ? [...skip, r.course.key] : skip);
     setBusy(false);
-  }, [text, startId, target, seen]);
+  }, [text, startId, target, seen, res]);
 
 
   const flash = (t: string) => { setToast(t); setTimeout(() => setToast(""), 1800); };
@@ -88,6 +90,7 @@ export default function Home() {
                     {/숨은/.test(cur.tier) && <span className={`${s.tag} ${s.hid}`}>{cur.tier}</span>}
                     {cur.tier === "앵커" && <span className={`${s.tag} ${s.anc}`}>앵커</span>}
                     {cur.note && <span className={`${s.tag} ${s.hid}`}>{cur.note}</span>}
+                    {cur.reason && <p className={s.reason}>{cur.reason}</p>}
                     {cur.tashuName && <div className={s.small}>가까운 타슈: {cur.tashuName} ({cur.tashuM}m)</div>}
                     <div className={s.row}>
                       <button className={s.go} onClick={() => { flash(`${cur.name} 인증 완료 +${cur.points}P`); setDone(done + 1); }}>
@@ -127,8 +130,9 @@ export default function Home() {
             <button className={s.go} disabled={busy} onClick={() => plan({ useText: true })}>{busy ? "만드는 중…" : "코스 만들기"}</button>
             <button className={s.ghostBtn} disabled={busy} onClick={() => plan({ useText: false, reroll: true })}>다른 코스</button>
           </div>
+          {res?.prefs.summary && <p className={s.summary}><b>AI가 이해한 내용</b> {res.prefs.summary}</p>}
           {res && (
-            <pre className={s.pre}>{`// 조건 (${res.source === "ai" ? "AI 추출" : "키워드 대체: API 키 없음"})\n${JSON.stringify(res.prefs, null, 1)}\n// 조건을 만족한 코스 ${res.count}개`}</pre>
+            <pre className={s.pre}>{`// 조건 (${res.source === "ai" ? "AI 추출" : "키워드 대체: API 키 없음"})\n${JSON.stringify({ ...res.prefs, summary: undefined }, null, 1)}\n// 조건을 만족한 코스 ${res.count}개`}</pre>
           )}
         </section>
       </main>
