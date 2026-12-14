@@ -1,12 +1,14 @@
 "use client";
 import { useCallback, useState } from "react";
 import CourseMountain from "@/components/CourseMountain";
+import VerifyBox from "@/components/VerifyBox";
 import places from "@/data/places.json";
 import stations from "@/data/stations.json";
 import { planCourses } from "@/lib/engine";
 import { keywordPrefs } from "@/lib/keywordPrefs";
 import { fillReasons } from "@/lib/reasons";
 import type { Course, Place, Prefs, Station } from "@/lib/types";
+import { proofLabel, type Proof } from "@/lib/verify";
 import s from "./page.module.css";
 
 const STARTS = [
@@ -40,6 +42,9 @@ export default function Home() {
   const [done, setDone] = useState(0);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState("");
+  const [proofs, setProofs] = useState<Proof[]>([]);
+  // 시연 모드: 위치 확인 없이 인증 (발표장이 원도심이 아니라서). 영수증 인증은 시연 모드에서도 실제 AI로 확인한다
+  const [demo, setDemo] = useState(false);
 
   const plan = useCallback(async (o: { useText: boolean; reroll?: boolean; start?: string; km?: number }) => {
     setBusy(true);
@@ -50,6 +55,7 @@ export default function Home() {
     }).then((x) => x.json() as Promise<PlanResult>);
     setRes(r);
     setDone(0);
+    setProofs([]);
     if (o.useText) { setStartId(r.prefs.startId); setTarget(r.prefs.targetKm); }
     setSeen(r.course ? [...skip, r.course.key] : skip);
     setBusy(false);
@@ -58,6 +64,14 @@ export default function Home() {
 
   const flash = (t: string) => { setToast(t); setTimeout(() => setToast(""), 1800); };
   const c = res?.course;
+  // 인증하면 다음 칸이 열리고 그 칸의 포인트가 쌓인다
+  const pass = (p: Proof) => {
+    if (!c) return;
+    flash(`${c.stops[done].name} 인증 완료 +${c.stops[done].points}P`);
+    setProofs([...proofs, p]);
+    setDone(done + 1);
+  };
+  const earned = c ? c.stops.slice(0, done).reduce((a, x) => a + x.points, 0) : 0;
   const cur = c ? c.stops[Math.min(done, 4)] : null;
 
   return (
@@ -77,7 +91,7 @@ export default function Home() {
             <>
               <div className={s.stats}>
                 <div><span className={s.big}>{(c.meters / 1000).toFixed(1)}</span><span className={s.unit}>km</span><div className={s.small}>타슈로 약 {c.minutes}분 · 머무는 시간 제외</div></div>
-                <div className={s.pts}><div className={s.small}>이 코스로 받을 포인트</div><b>{c.points}P</b></div>
+                <div className={s.pts}><div className={s.small}>모은 포인트 / 코스 전체</div><b>{earned}P</b><span className={s.unit}>/ {c.points}P</span></div>
               </div>
               <div className={s.card}>
                 {done > 4 ? (
@@ -92,12 +106,7 @@ export default function Home() {
                     {cur.note && <span className={`${s.tag} ${s.hid}`}>{cur.note}</span>}
                     {cur.reason && <p className={s.reason}>{cur.reason}</p>}
                     {cur.tashuName && <div className={s.small}>가까운 타슈: {cur.tashuName} ({cur.tashuM}m)</div>}
-                    <div className={s.row}>
-                      <button className={s.go} onClick={() => { flash(`${cur.name} 인증 완료 +${cur.points}P`); setDone(done + 1); }}>
-                        {done === 0 ? "타슈 대여하고 출발" : done === 4 ? "반납하고 보상 받기" : "도착 인증하기"} +{cur.points}P
-                      </button>
-                      <a className={s.ghost} href={`https://map.kakao.com/link/to/${encodeURIComponent(cur.name)},${cur.lat},${cur.lng}`} target="_blank" rel="noopener noreferrer">길찾기</a>
-                    </div>
+                    <VerifyBox key={`${c.key}-${done}`} stop={cur} step={done} demo={demo} onPass={pass} />
                   </>
                 )}
               </div>
@@ -105,7 +114,7 @@ export default function Home() {
                 {c.stops.map((x, j) => (
                   <li key={j} className={j < done ? s.done : j === done ? s.cur : undefined}>
                     <span className={s.n}>{j + 1}</span>
-                    <div><b>{x.name}</b><div className={s.small}>{x.kind} · {x.sub}</div></div>
+                    <div><b>{x.name}</b><div className={s.small}>{x.kind} · {x.sub}{proofs[j] && <> · <span className={s.proof}>{proofLabel(proofs[j])}</span></>}</div></div>
                     <span className={s.km}>{j ? `${(c.legs[j - 1] / 1000).toFixed(1)}km` : ""}<br />+{x.points}P</span>
                   </li>
                 ))}
@@ -130,6 +139,10 @@ export default function Home() {
             <button className={s.go} disabled={busy} onClick={() => plan({ useText: true })}>{busy ? "만드는 중…" : "코스 만들기"}</button>
             <button className={s.ghostBtn} disabled={busy} onClick={() => plan({ useText: false, reroll: true })}>다른 코스</button>
           </div>
+          <label className={s.check}>
+            <input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
+            시연 모드: 위치 확인 없이 도착 인증 (영수증 인증은 그대로 AI가 확인)
+          </label>
           {res?.prefs.summary && <p className={s.summary}><b>AI가 이해한 내용</b> {res.prefs.summary}</p>}
           {res && (
             <pre className={s.pre}>{`// 조건 (${res.source === "ai" ? "AI 추출" : "키워드 대체: API 키 없음"})\n${JSON.stringify({ ...res.prefs, summary: undefined }, null, 1)}\n// 조건을 만족한 코스 ${res.count}개`}</pre>

@@ -42,3 +42,9 @@
 .reason{margin:2px 0 8px;font-size:15px;line-height:1.45}
 .summary{margin:12px 0 0;font-size:14px;line-height:1.5;padding:10px 12px;border-radius:10px;background:var(--line)}
 .summary b{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.wide{width:100%;margin-top:8px}
+.verifyMsg{margin:10px 0 0;font-size:14px;line-height:1.45;padding:8px 10px;border-radius:10px;background:var(--line)}
+.bad{background:#ffe3e0;color:#7a1d12}
+.proof{color:var(--brand);font-weight:700}
+.panel .check{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px;margin-top:16px}
+.check input{width:18px;height:18px}

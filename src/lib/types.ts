@@ -46,6 +46,7 @@ export interface Stop {
   tier: Tier | "출발" | "도착";
   note?: string;
   desc?: string;
+  address?: string; // 영수증 인증 때 AI에게 같이 보여 준다
   reason?: string; // 추천 이유 한 줄 (AI 또는 대체 문구)
   lat: number;
   lng: number;
