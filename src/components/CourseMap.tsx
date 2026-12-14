@@ -41,13 +41,18 @@ export default function CourseMap({ course, done, onNode }: { course: Course; do
   useEffect(() => {
     const el = box.current;
     if (!el) return;
+    // 그릴 때마다 새 하위 요소를 쓴다. 개발 모드(StrictMode)는 effect를 두 번 실행하는데,
+    // 같은 요소에 지도를 두 번 만들고 앞의 것을 치우면 뒤 지도의 DOM까지 지워져 회색 화면이 된다
+    const inner = document.createElement("div");
+    inner.style.cssText = "width:100%;height:100%";
+    el.appendChild(inner);
     let cleanup = () => {};
     let cancelled = false;
     const click = (i: number) => onNodeRef.current(i);
-    (KAKAO_KEY ? drawKakao : drawLeaflet)(el, pts, done, click)
+    (KAKAO_KEY ? drawKakao : drawLeaflet)(inner, pts, done, click, () => !cancelled)
       .then((c) => { if (cancelled) c(); else cleanup = c; })
-      .catch((e: unknown) => setErr(e instanceof Error ? e.message : String(e)));
-    return () => { cancelled = true; cleanup(); };
+      .catch((e: unknown) => { if (!cancelled) setErr(e instanceof Error ? e.message : String(e)); });
+    return () => { cancelled = true; cleanup(); inner.remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig]);
 
@@ -66,11 +71,19 @@ function shifts(pts: [number, number][]) {
   return pts.map((p, i) => (pts.slice(0, i).some((q) => near(p, q)) ? 34 : 0));
 }
 
-type Draw = (el: HTMLDivElement, pts: [number, number][], done: number, click: (i: number) => void) => Promise<() => void>;
+type Draw = (el: HTMLDivElement, pts: [number, number][], done: number, click: (i: number) => void, alive: () => boolean) => Promise<() => void>;
+
+// 컨테이너 크기가 바뀌면(탭 전환, 화면 회전 등) 지도를 다시 맞춘다
+function onResize(el: HTMLElement, fn: () => void) {
+  const ro = new ResizeObserver(() => fn());
+  ro.observe(el);
+  return () => ro.disconnect();
+}
 
 // ---------- Leaflet (키 없음) ----------
-const drawLeaflet: Draw = async (el, pts, done, click) => {
+const drawLeaflet: Draw = async (el, pts, done, click, alive) => {
   const L = (await import("leaflet")).default;
+  if (!alive()) return () => {};
   const map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
@@ -86,8 +99,10 @@ const drawLeaflet: Draw = async (el, pts, done, click) => {
     const icon = L.divIcon({ html: pinHtml(i, done, sh[i]), className: "course-pin", iconSize: [60, 52], iconAnchor: [30, 20] });
     L.marker(pts[i], { icon, zIndexOffset: i === done ? 1000 : 0 }).addTo(map).on("click", () => click(i));
   });
-  map.fitBounds(L.latLngBounds(pts), { padding: [36, 36] });
-  return () => { map.remove(); };
+  const fit = () => { map.invalidateSize(); map.fitBounds(L.latLngBounds(pts), { padding: [36, 36] }); };
+  fit();
+  const stop = onResize(el, fit);
+  return () => { stop(); map.remove(); };
 };
 
 // ---------- 카카오맵 (NEXT_PUBLIC_KAKAO_MAP_KEY 필요) ----------
@@ -107,8 +122,9 @@ function loadKakao(): Promise<Kakao> {
   return kakaoLoading;
 }
 
-const drawKakao: Draw = async (el, pts, done, click) => {
+const drawKakao: Draw = async (el, pts, done, click, alive) => {
   const kakao = await loadKakao();
+  if (!alive()) return () => {};
   const ll = pts.map(([a, b]) => new kakao.maps.LatLng(a, b));
   const map = new kakao.maps.Map(el, { center: ll[0], level: 5 });
   map.setZoomable(true);
@@ -125,6 +141,10 @@ const drawKakao: Draw = async (el, pts, done, click) => {
   });
   const b = new kakao.maps.LatLngBounds();
   ll.forEach((p: Kakao) => b.extend(p));
-  map.setBounds(b, 40, 40, 40, 40);
-  return () => { overlays.forEach((o: Kakao) => o.setMap(null)); lines.forEach((l) => l.setMap(null)); el.innerHTML = ""; };
+  const fit = () => { map.relayout(); map.setBounds(b, 40, 40, 40, 40); };
+  fit();
+  // 첫 그리기 직후 한 번 더 맞춘다(레이아웃이 늦게 잡히는 경우 대비)
+  const raf = requestAnimationFrame(fit);
+  const stop = onResize(el, fit);
+  return () => { cancelAnimationFrame(raf); stop(); overlays.forEach((o: Kakao) => o.setMap(null)); lines.forEach((l) => l.setMap(null)); };
 };
