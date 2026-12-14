@@ -1,0 +1,150 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import "leaflet/dist/leaflet.css";
+import type { Course } from "@/lib/types";
+
+/**
+ * 코스 5칸을 실제 지도 위에 마커와 경로선으로 보여 준다.
+ * - NEXT_PUBLIC_KAKAO_MAP_KEY 가 있으면 카카오맵
+ * - 없으면 Leaflet + OpenStreetMap (키 없이 바로 동작)
+ * 경로선은 칸 사이 직선이다. 실제 도로 경로가 아니며, 거리 표시는 엔진의 직선×1.3 값을 쓴다.
+ */
+const KAKAO_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
+
+const LABEL = ["출발", "식사", "카페", "볼거리", "반납"];
+
+// 칸 상태별 색: 인증 끝 = 초록, 지금 칸 = 노랑, 잠김 = 흰색
+function colors(i: number, done: number) {
+  if (i < done) return { bg: "#0f9d58", fg: "#fff" };
+  if (i === done) return { bg: "#ffc531", fg: "#3a2a00" };
+  return { bg: "#fff", fg: "#5f8f74" };
+}
+
+function pinHtml(i: number, done: number, shift = 0) {
+  const { bg, fg } = colors(i, done);
+  const ring = i === done ? "box-shadow:0 0 0 6px #ffc53155;" : "";
+  return `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(${shift}px,-6px);pointer-events:none">
+    <div style="pointer-events:auto;cursor:pointer;width:30px;height:30px;border-radius:50%;background:${bg};color:${fg};border:3px solid #fff;${ring}display:grid;place-items:center;font:700 14px/1 sans-serif;box-shadow:0 2px 6px #0004">${i + 1}</div>
+    <div style="pointer-events:auto;cursor:pointer;margin-top:2px;padding:1px 6px;border-radius:8px;background:#fffffff0;color:#123;font:700 11px/1.4 sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0003">${LABEL[i]}</div>
+  </div>`;
+}
+
+export default function CourseMap({ course, done, onNode }: { course: Course; done: number; onNode: (i: number) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [err, setErr] = useState("");
+  const pts = course.stops.map((s) => [s.lat, s.lng] as [number, number]);
+  // 같은 코스·같은 진행이면 다시 그리지 않는다
+  const sig = `${course.key}|${done}`;
+  const onNodeRef = useRef(onNode);
+  useEffect(() => { onNodeRef.current = onNode; });
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    // 그릴 때마다 새 하위 요소를 쓴다. 개발 모드(StrictMode)는 effect를 두 번 실행하는데,
+    // 같은 요소에 지도를 두 번 만들고 앞의 것을 치우면 뒤 지도의 DOM까지 지워져 회색 화면이 된다
+    const inner = document.createElement("div");
+    inner.style.cssText = "width:100%;height:100%";
+    el.appendChild(inner);
+    let cleanup = () => {};
+    let cancelled = false;
+    const click = (i: number) => onNodeRef.current(i);
+    (KAKAO_KEY ? drawKakao : drawLeaflet)(inner, pts, done, click, () => !cancelled)
+      .then((c) => { if (cancelled) c(); else cleanup = c; })
+      .catch((e: unknown) => { if (!cancelled) setErr(e instanceof Error ? e.message : String(e)); });
+    return () => { cancelled = true; cleanup(); inner.remove(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig]);
+
+  return (
+    <div style={{ position: "relative" }}>
+      <div ref={box} style={{ width: "100%", height: 360 }} role="img" aria-label="코스 지도: 출발 대여소, 식사, 카페, 볼거리, 반납 대여소" />
+      {err && <p style={{ position: "absolute", inset: "auto 8px 8px", margin: 0, padding: 8, borderRadius: 8, background: "#fff", color: "#a00", fontSize: 13 }}>지도를 불러오지 못했어요: {err}</p>}
+    </div>
+  );
+}
+
+// 반납 대여소가 볼거리 바로 옆이면 핀이 겹친다. 앞 칸과 150m 안이면 오른쪽으로 비켜 그린다
+function shifts(pts: [number, number][]) {
+  const near = (a: [number, number], b: [number, number]) =>
+    Math.hypot((a[0] - b[0]) * 111000, (a[1] - b[1]) * 89000) < 150;
+  return pts.map((p, i) => (pts.slice(0, i).some((q) => near(p, q)) ? 34 : 0));
+}
+
+type Draw = (el: HTMLDivElement, pts: [number, number][], done: number, click: (i: number) => void, alive: () => boolean) => Promise<() => void>;
+
+// 컨테이너 크기가 바뀌면(탭 전환, 화면 회전 등) 지도를 다시 맞춘다
+function onResize(el: HTMLElement, fn: () => void) {
+  const ro = new ResizeObserver(() => fn());
+  ro.observe(el);
+  return () => ro.disconnect();
+}
+
+// ---------- Leaflet (키 없음) ----------
+const drawLeaflet: Draw = async (el, pts, done, click, alive) => {
+  const L = (await import("leaflet")).default;
+  if (!alive()) return () => {};
+  const map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap",
+  }).addTo(map);
+  const cut = Math.min(done, 4);
+  // 지나온 구간은 진하게, 남은 구간은 점선
+  if (cut > 0) L.polyline(pts.slice(0, cut + 1), { color: "#0f9d58", weight: 6, opacity: 0.9 }).addTo(map);
+  L.polyline(pts.slice(cut), { color: "#0f9d58", weight: 4, opacity: 0.7, dashArray: "8 8" }).addTo(map);
+  const sh = shifts(pts);
+  // 뒤 칸부터 그려서 앞 칸(출발)이 위에 오게
+  [...pts.keys()].reverse().forEach((i) => {
+    const icon = L.divIcon({ html: pinHtml(i, done, sh[i]), className: "course-pin", iconSize: [60, 52], iconAnchor: [30, 20] });
+    L.marker(pts[i], { icon, zIndexOffset: i === done ? 1000 : 0 }).addTo(map).on("click", () => click(i));
+  });
+  const fit = () => { map.invalidateSize(); map.fitBounds(L.latLngBounds(pts), { padding: [36, 36] }); };
+  fit();
+  const stop = onResize(el, fit);
+  return () => { stop(); map.remove(); };
+};
+
+// ---------- 카카오맵 (NEXT_PUBLIC_KAKAO_MAP_KEY 필요) ----------
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Kakao = any;
+let kakaoLoading: Promise<Kakao> | null = null;
+function loadKakao(): Promise<Kakao> {
+  const w = window as unknown as { kakao?: Kakao };
+  if (w.kakao?.maps?.LatLng) return Promise.resolve(w.kakao);
+  kakaoLoading ??= new Promise((ok, no) => {
+    const sc = document.createElement("script");
+    sc.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KAKAO_KEY}&autoload=false`;
+    sc.onload = () => w.kakao ? w.kakao.maps.load(() => ok(w.kakao)) : no(new Error("카카오맵 SDK 없음"));
+    sc.onerror = () => { kakaoLoading = null; no(new Error("카카오맵 SDK를 못 받았어요. 키와 등록 도메인을 확인하세요")); };
+    document.head.appendChild(sc);
+  });
+  return kakaoLoading;
+}
+
+const drawKakao: Draw = async (el, pts, done, click, alive) => {
+  const kakao = await loadKakao();
+  if (!alive()) return () => {};
+  const ll = pts.map(([a, b]) => new kakao.maps.LatLng(a, b));
+  const map = new kakao.maps.Map(el, { center: ll[0], level: 5 });
+  map.setZoomable(true);
+  const cut = Math.min(done, 4);
+  const lines: Kakao[] = [];
+  if (cut > 0) lines.push(new kakao.maps.Polyline({ map, path: ll.slice(0, cut + 1), strokeWeight: 6, strokeColor: "#0f9d58", strokeOpacity: 0.9 }));
+  lines.push(new kakao.maps.Polyline({ map, path: ll.slice(cut), strokeWeight: 4, strokeColor: "#0f9d58", strokeOpacity: 0.7, strokeStyle: "dash" }));
+  const sh = shifts(pts);
+  const overlays = ll.map((pos: Kakao, i: number) => {
+    const node = document.createElement("div");
+    node.innerHTML = pinHtml(i, done, sh[i]);
+    node.onclick = () => click(i);
+    return new kakao.maps.CustomOverlay({ map, position: pos, content: node, yAnchor: 0.4, zIndex: i === done ? 10 : 5 - i });
+  });
+  const b = new kakao.maps.LatLngBounds();
+  ll.forEach((p: Kakao) => b.extend(p));
+  const fit = () => { map.relayout(); map.setBounds(b, 40, 40, 40, 40); };
+  fit();
+  // 첫 그리기 직후 한 번 더 맞춘다(레이아웃이 늦게 잡히는 경우 대비)
+  const raf = requestAnimationFrame(fit);
+  const stop = onResize(el, fit);
+  return () => { cancelAnimationFrame(raf); stop(); overlays.forEach((o: Kakao) => o.setMap(null)); lines.forEach((l) => l.setMap(null)); };
+};

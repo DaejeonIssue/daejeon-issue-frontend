@@ -13,7 +13,9 @@ export interface Place {
   lng: number;
   tashu_id: string;
   tashu_m: number;
-  desc: string; // 장소 설명 한 줄 (팀이 채울 예정)
+  desc: string; // 장소 설명 한 줄 (추천 이유 문장에 쓰임)
+  /** desc 근거. "웹 미확인"이 붙은 곳은 공공데이터(업종·위치·백년가게 지정)만으로 썼으니 팀 확인 필요 */
+  desc_src: string;
 }
 
 export interface Station {
@@ -31,6 +33,8 @@ export interface Prefs {
   avoidAnchor: boolean;
   targetKm: number;
   startId?: string;
+  mustVisit?: string; // 꼭 넣을 장소 id (유명 가게여도 이 한 곳은 허용)
+  summary?: string; // AI가 이해한 내용 한 문장 (AI 추출일 때만)
 }
 
 export type StopKind = "출발" | "식사" | "카페·디저트" | "볼거리" | "도착";
@@ -41,6 +45,9 @@ export interface Stop {
   sub: string;
   tier: Tier | "출발" | "도착";
   note?: string;
+  desc?: string;
+  address?: string; // 영수증 인증 때 AI에게 같이 보여 준다
+  reason?: string; // 추천 이유 한 줄 (AI 또는 대체 문구)
   lat: number;
   lng: number;
   tashuName?: string;
