@@ -30,6 +30,7 @@ npx tsc --noEmit
 환경 변수는 `.env.local`에 둡니다. `.env.example`을 복사해서 쓰세요.
 
 - `ANTHROPIC_API_KEY`: 없어도 앱은 돌아갑니다. 없으면 문장 → 조건 추출이 키워드 규칙으로, 추천 이유가 `desc` 기반 대체 문구로 바뀝니다.
+- `NEXT_PUBLIC_KAKAO_MAP_KEY`: 카카오맵 JavaScript 키. 없으면 지도가 OpenStreetMap(Leaflet)으로 나옵니다. 카카오 개발자 콘솔의 플랫폼 > Web에 `http://localhost:3000`과 배포 주소를 등록해야 합니다. 브라우저에 노출되는 공개 키라 `NEXT_PUBLIC_`이 붙습니다.
 
 프롬프트를 고쳤으면 `npx tsx --env-file=.env.local scripts/eval-ai.ts`로 점검합니다(실제 호출 약 10번).
 
@@ -65,6 +66,7 @@ npx tsc --noEmit
 | `src/lib/keywordPrefs.ts` | AI를 못 쓸 때 쓰는 키워드 대체 파서 |
 | `src/app/api/plan/route.ts` | `POST /api/plan` 코스 생성 API |
 | `src/components/CourseMountain.tsx` | 언덕 길 5칸 화면 |
+| `src/components/CourseMap.tsx` | 실제 지도 화면: 5칸 번호 핀 + 칸 사이 직선 경로(지나온 구간 실선, 남은 구간 점선). 카카오 키 있으면 카카오맵, 없으면 Leaflet+OSM |
 | `src/app/page.tsx` | 메인 화면 |
 
 ## 코스 규칙 v1
@@ -113,7 +115,7 @@ npx tsc --noEmit
 
 ## 아직 안 된 것 (당일 구현 예정)
 
-- 지도 표시: 카카오맵 키 필요
+- 지도 경로선은 칸 사이 직선입니다. 실제 자전거 도로 경로가 아닙니다(거리는 엔진의 직선 × 1.3).
 - 숨은 가게 18곳 영업 여부 확인
 
 ## Next.js 주의 사항

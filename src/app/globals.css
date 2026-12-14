@@ -9,3 +9,5 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,.node:focus-vis
 .pulse{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{50%{transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+/* 지도 핀: 투명한 바깥 상자가 옆 핀 클릭을 가리지 않게 */
+.course-pin{pointer-events:none!important}

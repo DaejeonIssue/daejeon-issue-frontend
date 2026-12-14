@@ -48,3 +48,6 @@
 .proof{color:var(--brand);font-weight:700}
 .panel .check{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px;margin-top:16px}
 .check input{width:18px;height:18px}
+.viewTabs{display:flex;gap:6px;padding:10px 12px 0;justify-content:center}
+.viewTabs button{min-height:36px;padding:0 16px;border-radius:99px;border:0;background:#ffffffaa;color:#0b4a2c;font-weight:700;cursor:pointer}
+.viewTabs button[aria-selected=true]{background:#fff;box-shadow:0 2px 6px #0002}
