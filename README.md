@@ -29,8 +29,19 @@ npm run dev                  # http://localhost:3000
 - 숨은 가게 가산, 취향 일치 가산.
 - 포인트: 출발 10, 앵커 30, 숨은 검증 80, 숨은 일반 120, 볼거리 50, 완주 200.
 
+## 배포 (Vercel)
+
+휴대폰 위치 인증은 HTTPS 주소에서만 되므로 Vercel에 올려서 시연한다.
+
+1. vercel.com 에서 GitHub로 로그인 → Add New → Project → 이 저장소 Import (Framework는 Next.js 자동 인식, 빌드 설정은 그대로)
+2. Environment Variables 에 `ANTHROPIC_API_KEY`, `NEXT_PUBLIC_KAKAO_MAP_KEY` 입력 후 Deploy
+   - `NEXT_PUBLIC_` 값은 빌드할 때 코드에 박히므로, 나중에 바꾸면 Redeploy 해야 반영된다
+3. 카카오 developers > 내 애플리케이션 > 플랫폼 > Web 사이트 도메인에 배포 주소(`https://<프로젝트>.vercel.app`) 추가
+4. 휴대폰으로 배포 주소 접속 → 위치 권한 허용 → 도착 인증 확인
+
+- GitHub 조직(DaejeonIssue)의 비공개 저장소는 Vercel 무료(Hobby) 플랜에서 가져올 수 없다. 저장소를 공개로 바꾸거나 Pro 체험판을 쓴다.
+- 미리보기(Preview) 주소는 기본으로 Vercel 로그인 보호가 걸려 있어 다른 사람 휴대폰에서 안 열린다. 시연은 Production 주소로 한다.
+
 ## 당일 남은 일
 
-- 도착 인증: 위치 100m 안 또는 영수증 사진(비전)
-- 추천 이유 한 줄 (장소 `desc` 채운 뒤)
-- 지도 표시 (카카오맵 키)
+- 숨은 가게 영업 확인, 영수증 AI 실사진 테스트

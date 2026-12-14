@@ -5,8 +5,9 @@ import { RECEIPT_KINDS, type ReceiptCheck } from "@/lib/verify";
 
 const P = places as Place[];
 const TYPES: ReceiptMediaType[] = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-// Claude 이미지 한 장 상한은 5MB. 클라이언트가 줄여서 보내지만 서버에서도 막는다
-const MAX_BYTES = 5 * 1024 * 1024;
+// Vercel 함수 요청 본문 상한이 4.5MB라 base64 기준 4MB(원본 약 3MB)에서 먼저 막는다.
+// 클라이언트가 긴 변 1568px JPEG로 줄여 보내므로 보통 1MB 안쪽이다
+const MAX_BYTES = 3 * 1024 * 1024;
 
 interface Body { name?: string; image?: string; mediaType?: string }
 
