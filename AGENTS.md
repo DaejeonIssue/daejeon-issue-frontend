@@ -23,6 +23,7 @@ npm install
 npm run dev     # http://localhost:3000
 npm run build   # 커밋 전에 반드시 통과
 npm run lint
+npx next typegen   # 처음 받은 뒤 한 번. 안 하면 tsc가 LayoutProps를 못 찾음
 npx tsc --noEmit
 ```
 
