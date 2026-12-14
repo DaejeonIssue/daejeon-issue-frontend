@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
+import CourseMap from "@/components/CourseMap";
 import CourseMountain from "@/components/CourseMountain";
 import VerifyBox from "@/components/VerifyBox";
 import places from "@/data/places.json";
@@ -45,6 +46,8 @@ export default function Home() {
   const [proofs, setProofs] = useState<Proof[]>([]);
   // 시연 모드: 위치 확인 없이 인증 (발표장이 원도심이 아니라서). 영수증 인증은 시연 모드에서도 실제 AI로 확인한다
   const [demo, setDemo] = useState(false);
+  // 언덕 길 화면과 실제 지도 화면 전환
+  const [view, setView] = useState<"hill" | "map">("hill");
 
   const plan = useCallback(async (o: { useText: boolean; reroll?: boolean; start?: string; km?: number }) => {
     setBusy(true);
@@ -85,7 +88,16 @@ export default function Home() {
       <main className={s.main}>
         <section className={s.phone} aria-label="앱 화면">
           <div className={s.scene}>
-            {c ? <CourseMountain course={c} done={done} onNode={(i) => flash(i <= done ? c.stops[i].name : "앞 칸을 먼저 인증하면 열려요")} /> : <p className={s.empty}>조건에 맞는 코스가 없어요. 목표 거리를 늘려 보세요.</p>}
+            {c && (
+              <div className={s.viewTabs} role="tablist" aria-label="코스 보기 방식">
+                <button role="tab" aria-selected={view === "hill"} onClick={() => setView("hill")}>언덕 길</button>
+                <button role="tab" aria-selected={view === "map"} onClick={() => setView("map")}>지도</button>
+              </div>
+            )}
+            {c ? (view === "map"
+              ? <CourseMap course={c} done={done} onNode={(i) => flash(`${i + 1}. ${c.stops[i].name}`)} />
+              : <CourseMountain course={c} done={done} onNode={(i) => flash(i <= done ? c.stops[i].name : "앞 칸을 먼저 인증하면 열려요")} />)
+              : <p className={s.empty}>조건에 맞는 코스가 없어요. 목표 거리를 늘려 보세요.</p>}
           </div>
           {c && cur && (
             <>
