@@ -32,6 +32,20 @@ npx tsc --noEmit
 
 프롬프트를 고쳤으면 `npx tsx --env-file=.env.local scripts/eval-ai.ts`로 점검합니다(실제 호출 약 10번).
 
+## 깃 컨벤션
+1. 브랜치
+
+- `main`: 배포용
+- `dev` : 개발용
+- `feat/기능명`, `fix/버그명`
+
+2. 커밋 메시지
+
+- `feat:` 기능 추가
+- `fix:` 버그 수정
+- `docs:` 문서
+- `chore:` 설정·기타
+
 ## 폴더 구조
 
 | 위치 | 역할 |
