@@ -13,7 +13,9 @@ export interface Place {
   lng: number;
   tashu_id: string;
   tashu_m: number;
-  desc: string; // 장소 설명 한 줄 (팀이 채울 예정)
+  desc: string; // 장소 설명 한 줄 (추천 이유 문장에 쓰임)
+  /** desc 근거. "웹 미확인"이 붙은 곳은 공공데이터(업종·위치·백년가게 지정)만으로 썼으니 팀 확인 필요 */
+  desc_src: string;
 }
 
 export interface Station {
