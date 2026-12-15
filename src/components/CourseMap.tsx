@@ -15,14 +15,14 @@ const LABEL = ["출발", "식사", "카페", "볼거리", "반납"];
 
 // 칸 상태별 색: 인증 끝 = 초록, 지금 칸 = 노랑, 잠김 = 흰색
 function colors(i: number, done: number) {
-  if (i < done) return { bg: "#0f9d58", fg: "#fff" };
-  if (i === done) return { bg: "#ffc531", fg: "#3a2a00" };
+  if (i < done) return { bg: "#0f9f4f", fg: "#fff" };
+  if (i === done) return { bg: "#b4de2c", fg: "#213400" };
   return { bg: "#fff", fg: "#5f8f74" };
 }
 
 function pinHtml(i: number, done: number, shift = 0) {
   const { bg, fg } = colors(i, done);
-  const ring = i === done ? "box-shadow:0 0 0 6px #ffc53155;" : "";
+  const ring = i === done ? "box-shadow:0 0 0 6px #b4de2c55;" : "";
   return `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(${shift}px,-6px);pointer-events:none">
     <div style="pointer-events:auto;cursor:pointer;width:30px;height:30px;border-radius:50%;background:${bg};color:${fg};border:3px solid #fff;${ring}display:grid;place-items:center;font:700 14px/1 sans-serif;box-shadow:0 2px 6px #0004">${i + 1}</div>
     <div style="pointer-events:auto;cursor:pointer;margin-top:2px;padding:1px 6px;border-radius:8px;background:#fffffff0;color:#123;font:700 11px/1.4 sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0003">${LABEL[i]}</div>
@@ -91,8 +91,8 @@ const drawLeaflet: Draw = async (el, pts, done, click, alive) => {
   }).addTo(map);
   const cut = Math.min(done, 4);
   // 지나온 구간은 진하게, 남은 구간은 점선
-  if (cut > 0) L.polyline(pts.slice(0, cut + 1), { color: "#0f9d58", weight: 6, opacity: 0.9 }).addTo(map);
-  L.polyline(pts.slice(cut), { color: "#0f9d58", weight: 4, opacity: 0.7, dashArray: "8 8" }).addTo(map);
+  if (cut > 0) L.polyline(pts.slice(0, cut + 1), { color: "#0f9f4f", weight: 6, opacity: 0.9 }).addTo(map);
+  L.polyline(pts.slice(cut), { color: "#0f9f4f", weight: 4, opacity: 0.7, dashArray: "8 8" }).addTo(map);
   const sh = shifts(pts);
   // 뒤 칸부터 그려서 앞 칸(출발)이 위에 오게
   [...pts.keys()].reverse().forEach((i) => {
@@ -130,8 +130,8 @@ const drawKakao: Draw = async (el, pts, done, click, alive) => {
   map.setZoomable(true);
   const cut = Math.min(done, 4);
   const lines: Kakao[] = [];
-  if (cut > 0) lines.push(new kakao.maps.Polyline({ map, path: ll.slice(0, cut + 1), strokeWeight: 6, strokeColor: "#0f9d58", strokeOpacity: 0.9 }));
-  lines.push(new kakao.maps.Polyline({ map, path: ll.slice(cut), strokeWeight: 4, strokeColor: "#0f9d58", strokeOpacity: 0.7, strokeStyle: "dash" }));
+  if (cut > 0) lines.push(new kakao.maps.Polyline({ map, path: ll.slice(0, cut + 1), strokeWeight: 6, strokeColor: "#0f9f4f", strokeOpacity: 0.9 }));
+  lines.push(new kakao.maps.Polyline({ map, path: ll.slice(cut), strokeWeight: 4, strokeColor: "#0f9f4f", strokeOpacity: 0.7, strokeStyle: "dash" }));
   const sh = shifts(pts);
   const overlays = ll.map((pos: Kakao, i: number) => {
     const node = document.createElement("div");
