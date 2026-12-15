@@ -63,6 +63,17 @@ def dump(path, rows):
     (ROOT / path).write_text(rows + "\n", encoding="utf-8")
 dump("src/data/places.json", "[\n" + ",\n".join(json.dumps(p, ensure_ascii=False) for p in places) + "\n]")
 dump("src/data/stations.json", "{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in stations.items()) + "\n}")
+# 출발지로 고를 수 있는 대여소: 4km(도로) 안에 식사 장소가 하나라도 있는 곳. 브라우저에서 검색하므로 작게 [id, 이름, 위도, 경도, 대여 수]
+import math
+def straight(a, b):
+    t = math.pi / 180
+    h = math.sin((b[0] - a[0]) * t / 2) ** 2 + math.cos(a[0] * t) * math.cos(b[0] * t) * math.sin((b[1] - a[1]) * t / 2) ** 2
+    return 2 * 6371000 * math.asin(math.sqrt(h))
+meals = [(p["lat"], p["lng"]) for p in places if p["slot"] == "식사"]
+starts = [[k, v["name"], v["lat"], v["lng"], v["rentals"]] for k, v in stations.items()
+          if any(straight((v["lat"], v["lng"]), m) * 1.3 <= 4000 for m in meals)]
+dump("src/data/starts.json", "[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in starts) + "\n]")
+print("출발 가능 대여소", len(starts))
 from collections import Counter
 print("장소", len(places), dict(Counter(p["slot"] for p in places)), dict(Counter(p["tier"] for p in places)))
 print("대여소", len(stations))

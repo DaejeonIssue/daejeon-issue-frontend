@@ -157,3 +157,16 @@
 .sceneLoad{position:absolute;z-index:1001;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:#ffffffb3;backdrop-filter:blur(2px);font-weight:700;color:var(--brand-d)}
 .dim .card,.dim .list{opacity:.55;transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){.spinner{animation-duration:2s}.loadBar::after{animation:none;width:100%}}
+
+/* 출발 대여소 고르기 */
+.startBtn{flex:1;min-height:42px;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:15px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.startBtn{min-width:0}
+.startBtn span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.startBtn span:last-child{flex:none;color:var(--mute)}
+.selWrap{min-width:0}
+.ghostBtn{min-height:46px;border-radius:14px;background:var(--card);border:1.5px solid var(--brand);color:var(--brand-d);font-weight:700;font-size:15px}
+.startSearch{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;color:var(--ink)}
+.startList{display:flex;flex-direction:column;gap:6px}
+.startRow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:15px;text-align:left}
+.startRow small{color:var(--mute);font-size:13px;flex:none}
+.startRow[aria-pressed=true]{border-color:var(--brand);background:#eaf7e6;font-weight:700}
