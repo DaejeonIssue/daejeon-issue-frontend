@@ -15,9 +15,9 @@
 .demoBadge{font-size:12px;font-weight:700;background:var(--lime);color:var(--acc-ink);padding:3px 8px;border-radius:99px}
 
 /* 코스 그림 */
-.scene{position:relative;background:#eaf8d6;overflow:hidden}
+.scene{position:relative;background:#eaf8d6;overflow:hidden;isolation:isolate}
 .empty{padding:40px 20px;margin:0}
-.viewTabs{position:absolute;z-index:5;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:99px;background:#ffffffcc;box-shadow:0 2px 8px #0002}
+.viewTabs{position:absolute;z-index:1000;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:99px;background:#ffffffcc;box-shadow:0 2px 8px #0002}
 .viewTabs button{min-height:34px;padding:0 16px;border-radius:99px;background:transparent;color:var(--mute);font-size:14px}
 .viewTabs button[aria-selected=true]{background:var(--brand);color:#fff}
 
