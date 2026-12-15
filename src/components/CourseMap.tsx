@@ -175,6 +175,8 @@ function along(path: LL[], t: number): { at: LL; passed: LL[] } {
   }
   return { at: path[path.length - 1], passed: path };
 }
+/** 한 점 둘레 약 150m 상자: 이동이 끝난 뒤 새 지도가 자전거 자리에서 출발하도록 */
+const around = ([a, b]: LL): LL[] => [[a - 0.0014, b - 0.0017], [a + 0.0014, b + 0.0017]];
 /** 이동 시간: 1km에 약 3초, 3.5~7초 사이 */
 const rideMs = (path: LL[]) => {
   const m = path.slice(1).reduce((a, p, i) => a + meters(path[i], p), 0);
@@ -239,10 +241,14 @@ async function drawLeaflet({ el, pts, paths, kinds, done, click, view, alive }: 
       const trail = L.polyline([path[0]], { color: "#0f9f4f", weight: 10, opacity: 1 }).addTo(map);
       const bike = L.marker(path[0], { icon: L.divIcon({ html: BIKE_HTML, className: "course-me", iconSize: [38, 38], iconAnchor: [19, 19] }), zIndexOffset: 3000, interactive: false }).addTo(map);
       let lastLeft = -1;
+      // 자전거에 초점: 확대해서 따라간다
+      map.setView(path[0], 17, { animate: true, duration: 0.6 });
       const cancel = animate(rideMs(path), (t) => {
         const a = along(path, t);
         trail.setLatLngs(a.passed);
         bike.setLatLng(a.at);
+        map.panTo(a.at, { animate: false });
+        lastView = around(a.at);
         // 남은 비율은 1% 단위로만 알린다(화면 다시 그리기 줄이기)
         const left = Math.round((1 - t) * 100) / 100;
         if (left !== lastLeft) { lastLeft = left; tick(left); }
@@ -336,10 +342,14 @@ async function drawKakao({ el, pts, paths, kinds, done, click, view, alive }: Dr
       node.innerHTML = BIKE_HTML;
       const bike = new kakao.maps.CustomOverlay({ map, position: LLk(path[0]), content: node, zIndex: 30 });
       let lastLeft = -1;
+      // 자전거에 초점: 확대해서 따라간다
+      map.setLevel(3, { animate: { duration: 400 } });
       const cancel = animate(rideMs(path), (t) => {
         const a = along(path, t);
         trail.setPath(a.passed.map(LLk));
         bike.setPosition(LLk(a.at));
+        map.setCenter(LLk(a.at));
+        lastView = around(a.at);
         const left = Math.round((1 - t) * 100) / 100;
         if (left !== lastLeft) { lastLeft = left; tick(left); }
       }, () => tick(0));
