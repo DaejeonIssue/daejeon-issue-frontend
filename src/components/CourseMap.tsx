@@ -58,7 +58,7 @@ export default function CourseMap({ course, done, onNode }: { course: Course; do
 
   return (
     <div style={{ position: "relative" }}>
-      <div ref={box} style={{ width: "100%", height: 360 }} role="img" aria-label="코스 지도: 출발 대여소, 식사, 카페, 볼거리, 반납 대여소" />
+      <div ref={box} style={{ width: "100%", height: "clamp(260px, 40dvh, 400px)" }} role="img" aria-label="코스 지도: 출발 대여소, 식사, 카페, 볼거리, 반납 대여소" />
       {err && <p style={{ position: "absolute", inset: "auto 8px 8px", margin: 0, padding: 8, borderRadius: 8, background: "#fff", color: "#a00", fontSize: 13 }}>지도를 불러오지 못했어요: {err}</p>}
     </div>
   );
@@ -99,7 +99,7 @@ const drawLeaflet: Draw = async (el, pts, done, click, alive) => {
     const icon = L.divIcon({ html: pinHtml(i, done, sh[i]), className: "course-pin", iconSize: [60, 52], iconAnchor: [30, 20] });
     L.marker(pts[i], { icon, zIndexOffset: i === done ? 1000 : 0 }).addTo(map).on("click", () => click(i));
   });
-  const fit = () => { map.invalidateSize(); map.fitBounds(L.latLngBounds(pts), { padding: [36, 36] }); };
+  const fit = () => { map.invalidateSize(); map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [36, 68], paddingBottomRight: [36, 44] }); };
   fit();
   const stop = onResize(el, fit);
   return () => { stop(); map.remove(); };
@@ -141,7 +141,7 @@ const drawKakao: Draw = async (el, pts, done, click, alive) => {
   });
   const b = new kakao.maps.LatLngBounds();
   ll.forEach((p: Kakao) => b.extend(p));
-  const fit = () => { map.relayout(); map.setBounds(b, 40, 40, 40, 40); };
+  const fit = () => { map.relayout(); map.setBounds(b, 68, 40, 48, 40); };
   fit();
   // 첫 그리기 직후 한 번 더 맞춘다(레이아웃이 늦게 잡히는 경우 대비)
   const raf = requestAnimationFrame(fit);
