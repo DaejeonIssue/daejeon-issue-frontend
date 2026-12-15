@@ -42,6 +42,10 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   // 지도 보기: 타고 가는 중엔 지금 구간을 확대, 버튼으로 전체 코스
   const [focus, setFocus] = useState<Focus>("leg");
   const [listOpen, setListOpen] = useState(false);
+  // 시연 모드 이동 애니메이션: 지금 달리는 구간 번호, 남은 거리, 도착하면 쓸 인증 기록
+  const [riding, setRiding] = useState<number | null>(null);
+  const [rideLeft, setRideLeft] = useState(0);
+  const pending = useRef<Proof | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [msgs, setMsgs] = useState<ChatMsg[]>([HELLO]);
   const [setOpen, setSetOpen] = useState(false);
@@ -61,6 +65,8 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
         body: JSON.stringify({ text: o.text ?? lastText, useText, startId: o.start ?? startId, targetKm: o.km ?? target, seed: o.reroll ? skip.length * 7919 + 1 : 0, skip, prefs: useText ? undefined : res?.prefs }),
       }).then((x) => x.json() as Promise<PlanResult>);
       setRes(r);
+      setRiding(null);
+      pending.current = null;
       setDone(0);
       setProofs([]);
       if (useText) { setStartId(r.prefs.startId); setTarget(r.prefs.targetKm); setLastText(o.text!); }
@@ -94,12 +100,33 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   // 자전거 길 경로를 받으면 거리·시간·구간 거리를 실제 경로 기준으로 바꿔 보여 준다 (못 받으면 직선×1.3)
   const { course: c, route, state: routeState } = useBikeRoute(res?.course);
   // 인증하면 다음 칸이 열리고 그 칸의 포인트가 쌓인다
-  const pass = (p: Proof) => {
+  const finish = (p: Proof) => {
     if (!c) return;
     flash(`${c.stops[done].name} 인증 완료 +${c.stops[done].points}P`);
     setProofs([...proofs, p]);
     setDone(done + 1);
     setFocus("leg");
+  };
+  // 시연 모드: 바로 다음 칸으로 넘기지 않고, 자전거가 지도 위 경로를 따라 다음 칸까지 슬금슬금 간 뒤 인증한다
+  const pass = (p: Proof) => {
+    if (p.method === "시연" && done >= 1 && done <= 4) {
+      pending.current = p;
+      setFocus("leg");
+      setRideLeft(1);
+      setRiding(done - 1);
+      return;
+    }
+    finish(p);
+  };
+  const onRide = (left: number) => {
+    setRideLeft(left);
+    if (left > 0 || riding === null) return;
+    // 도착하고 잠깐 멈췄다가 다음 칸으로
+    setTimeout(() => {
+      setRiding(null);
+      if (pending.current) finish(pending.current);
+      pending.current = null;
+    }, 500);
   };
   const earned = c ? c.stops.slice(0, done).reduce((a, x) => a + x.points, 0) : 0;
   const cur = c ? c.stops[Math.min(done, 4)] : null;
@@ -140,7 +167,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
         <section className={s.scene}>
           {c ? (
             <>
-              <CourseMap course={c} route={route} routeState={routeState} done={done} focus={focus} me={me}
+              <CourseMap course={c} route={route} routeState={routeState} done={done} focus={focus} me={me} ride={riding} onRide={onRide}
                 onNode={(i) => flash(i <= done ? `${i + 1}. ${c.stops[i].name}` : "앞 칸을 먼저 인증하면 열려요")} />
               <div className={s.chips} aria-label="코스 요약">
                 <span><b>{(c.meters / 1000).toFixed(1)}</b>km</span>
@@ -160,6 +187,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
               <div className={s.nextChip} role="status">
                 {done > 4 ? <>🎉 완주! <b>{c.points}P</b></>
                   : done === 0 ? <>🚲 <b>{startName}</b>에서 타슈를 빌려 출발해요</>
+                  : riding !== null ? <>🚲 <b>{c.stops[done].name}</b>까지 가는 중 · 남은 <b>{((legM * rideLeft) / 1000).toFixed(1)}km</b></>
                   : <>다음 <b>{c.stops[done].name}</b>까지 <b>{(legM / 1000).toFixed(1)}km</b> · 약 {Math.max(1, Math.round((legM / 1000 / 12) * 60))}분</>}
               </div>
             </>
@@ -202,7 +230,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                   </div>
                   <h3>{cur.name}</h3>
                   {cur.reason && <p className={s.reason}><span aria-hidden>💬</span> {cur.reason}</p>}
-                  <VerifyBox key={`${c.key}-${done}`} stop={cur} step={done} demo={demo} onPass={pass} onBusy={setVerifying} />
+                  <VerifyBox key={`${c.key}-${done}`} stop={cur} step={done} demo={demo} moving={riding !== null} onPass={pass} onBusy={setVerifying} />
                 </>
               )}
             </div>
