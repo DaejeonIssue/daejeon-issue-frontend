@@ -4,7 +4,7 @@
 
 ## 프로젝트 한 줄 소개
 
-**타슈 타고 대전 한 바퀴.** 대전 공영자전거 타슈로 원도심을 도는 여행 코스를 만들어 주는 앱입니다. 토스 만보기처럼 언덕 길 위 5칸을 하나씩 열면서 포인트를 쌓습니다. 대전×AI 해커톤(2026-12-21, 120분) 출품작입니다.
+**타슈 타고 대전 한 바퀴.** 대전 공영자전거 타슈로 지금 있는 곳 근처를 도는 여행 코스를 만들어 주는 앱입니다. 시연 시나리오는 원도심(성심당 쏠림 분산)입니다. 토스 만보기처럼 언덕 길 위 5칸을 하나씩 열면서 포인트를 쌓습니다. 대전×AI 해커톤(2026-12-21, 120분) 출품작입니다.
 
 코스 5칸은 항상 이 순서입니다.
 
@@ -30,6 +30,7 @@ npx tsc --noEmit
 환경 변수는 `.env.local`에 둡니다. `.env.example`을 복사해서 쓰세요.
 
 - `ANTHROPIC_API_KEY`: 없어도 앱은 돌아갑니다. 없으면 문장 → 조건 추출이 키워드 규칙으로, 추천 이유가 `desc` 기반 대체 문구로 바뀝니다.
+- `ORS_API_KEY`: OpenRouteService 키(서버 전용). 있으면 지도 경로선을 자전거 길(cycling-regular)로 그리고, 화면의 총 거리·시간·구간 거리도 실제 경로 기준으로 바뀝니다. 없거나 실패하면 직선과 엔진 거리(직선×1.3)로 대체됩니다. 무료 키는 하루 2,000번이라 서버 메모리에 같은 좌표 결과를 담아 둡니다.
 - `NEXT_PUBLIC_KAKAO_MAP_KEY`: 카카오맵 JavaScript 키. 없으면 지도가 OpenStreetMap(Leaflet)으로 나옵니다. 카카오 개발자 콘솔의 플랫폼 > Web에 `http://localhost:3000`과 배포 주소를 등록해야 합니다. 브라우저에 노출되는 공개 키라 `NEXT_PUBLIC_`이 붙습니다.
 
 프롬프트를 고쳤으면 `npx tsx --env-file=.env.local scripts/eval-ai.ts`로 점검합니다(실제 호출 약 10번).
@@ -52,9 +53,10 @@ npx tsc --noEmit
 
 | 위치 | 역할 |
 |---|---|
-| `src/data/places.json` | 성심당 반경 3km 장소 4,049곳 (볼거리 37, 식사 3,068, 카페·디저트 944). 체인 제외. 손으로 쓴 `desc`는 처음 40곳만이고, 나머지는 공공데이터로 만든 자동 설명(`desc_src`에 "자동") |
-| `scripts/build-data.py` | 프로젝트 파일의 `candidates_3km.csv`, `tashu_stations_coords.csv`로 `places.json`·`stations.json`을 다시 만든다. 손으로 쓴 `desc`는 id 기준으로 지킨다 |
-| `src/data/starts.json` | 출발지로 고를 수 있는 대여소 758곳(4km 안에 식사 장소가 있는 곳). 클라이언트에서 검색하려고 작게 만든 목록 |
+| `src/data/places.json` | 대전 전체 장소 16,153곳 (볼거리 154, 식사 12,440, 카페·디저트 3,559). 체인·주점·구내식당 제외. 손으로 쓴 `desc`는 처음 40곳만이고, 나머지는 공공데이터로 만든 자동 설명(`desc_src`에 "자동"). 약 6MB라 서버에서만 읽는다 |
+| `scripts/build-candidates-all.py` | 성심당 3km 후보(`candidates_3km.csv`)에 팀원 원본 CSV(소상공인 음식, TourAPI 관광)로 3km 밖을 더해 `candidates_all.csv`를 만든다 |
+| `scripts/build-data.py` | `candidates_all.csv`, `tashu_stations_coords.csv`로 `places.json`·`stations.json`·`starts.json`을 다시 만든다. 손으로 쓴 `desc`는 id 기준으로 지키고, 지점명 때문에 체인 규칙을 빠져나간 대형 프랜차이즈는 이름 목록으로 뺀다 |
+| `src/data/starts.json` | 출발지로 고를 수 있는 대여소(4km 안에 식사 장소가 있는 곳, 지금은 대전 전체 1,383곳). 클라이언트에서 검색하려고 작게 만든 목록 |
 | `src/lib/starts.ts` | 출발 대여소 이름 검색, 가까운 대여소 찾기 (클라이언트에서도 씀) |
 | `src/components/StartPicker.tsx` | 출발 대여소 고르기 시트: 자주 쓰는 4곳, 이름 검색, 내 위치에서 가까운 곳 |
 | `src/data/stations.json` | 대전 전체 타슈 대여소 1,383곳 좌표와 26년 10월 대여 수 (정비·관제용 제외) |
@@ -70,7 +72,10 @@ npx tsc --noEmit
 | `src/lib/keywordPrefs.ts` | AI를 못 쓸 때 쓰는 키워드 대체 파서 |
 | `src/app/api/plan/route.ts` | `POST /api/plan` 코스 생성 API |
 | `src/components/CourseMountain.tsx` | 언덕 길 5칸 화면 |
-| `src/components/CourseMap.tsx` | 실제 지도 화면: 5칸 번호 핀 + 칸 사이 직선 경로(지나온 구간 실선, 남은 구간 점선). 카카오 키 있으면 카카오맵, 없으면 Leaflet+OSM |
+| `src/components/CourseMap.tsx` | 실제 지도 화면: 5칸 번호 핀 + 자전거 길 경로선(지나온 구간 실선, 남은 구간 점선, 경로 못 받으면 직선). 카카오 키 있으면 카카오맵, 없으면 Leaflet+OSM |
+| `src/lib/ors.ts` | OpenRouteService 자전거 경로 호출(서버 전용). 구간별 경로 좌표·거리 |
+| `src/app/api/route/route.ts` | `POST /api/route` 코스 5칸 좌표 → 자전거 길 경로. 실패하면 `{ route: null }` |
+| `src/lib/useBikeRoute.ts` | 코스가 바뀌면 `/api/route`를 불러 거리·시간을 실제 경로로 바꾼 코스를 돌려주는 훅 |
 | `src/app/page.tsx` | 서버 컴포넌트. 첫 코스를 키워드 규칙으로 만들어 `Home`에 넘긴다. 장소 데이터(약 1.7MB)를 브라우저로 보내지 않으려고 나눴다 |
 | `src/app/Home.tsx` | 메인 화면 (휴대폰 폭 한 화면: 코스 그림 → 요약 → 지금 칸 → 코스 목록, 설정 시트에 시연 모드). 클라이언트 컴포넌트라 `places.json`·`stations.json`을 import하지 않는다 |
 | `src/components/ChatSheet.tsx` | 오른쪽 아래 말풍선 버튼으로 여는 AI 대화창. 문장을 보내면 `/api/plan`으로 코스를 만든다 |
@@ -83,7 +88,8 @@ npx tsc --noEmit
 |---|---|
 | 총 이동 거리 | 목표 거리(3/5/8/10km)의 50~100%, 최소 2km, 최대 10km |
 | 구간 하나 | 4km 이하 |
-| 거리 계산 | 직선거리 × 1.3 (도로 보정), 타슈 시속 12km |
+| 거리 계산 | 코스 고를 때는 직선거리 × 1.3 (도로 보정), 타슈 시속 12km. 화면 표시는 자전거 길 경로가 있으면 그 거리 |
+| 되돌아감 | 순서(식사→카페→볼거리)가 고정이라, 세 곳을 가장 짧게 도는 순서보다 더 달린 1km마다 1.5점 감점 (`backtrackPerKm`) |
 | 앵커(유명 가게) | 코스당 최대 1곳, "붐비는 곳 피하기"면 0곳 |
 | 점수 | 숨은 가게 가산, 취향 일치 가산, 거리가 짧을수록 약간 가산 |
 | 포인트 | 출발 10, 앵커 30, 숨은 검증 80, 숨은 일반 120, 볼거리 50, 완주 200 |
@@ -122,7 +128,7 @@ npx tsc --noEmit
 
 ## 아직 안 된 것 (당일 구현 예정)
 
-- 지도 경로선은 칸 사이 직선입니다. 실제 자전거 도로 경로가 아닙니다(거리는 엔진의 직선 × 1.3).
+- 코스를 고를 때 거리 조건(목표 거리, 구간 4km)은 직선 × 1.3으로 판단합니다. 실제 자전거 길 거리는 고른 뒤에 받아 표시만 하므로 목표보다 조금 길게 나올 수 있습니다.
 - 숨은 가게 영업 여부 확인 (4천여 곳은 공공데이터 기준이라 폐업한 곳이 섞여 있을 수 있음)
 - 자동 설명만 있는 곳은 추천 이유가 "업종·구·대여소 거리" 수준으로 짧게 나옴
 
