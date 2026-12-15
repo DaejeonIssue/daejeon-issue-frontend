@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import type { BikeRoute } from "@/lib/bikeRoute";
 import type { Course } from "@/lib/types";
+import type { RouteState } from "@/lib/useBikeRoute";
 
 /**
  * 코스 5칸을 실제 지도 위에 마커와 경로선으로 보여 준다.
@@ -31,7 +32,7 @@ function pinHtml(i: number, done: number, shift = 0) {
   </div>`;
 }
 
-export default function CourseMap({ course, route, done, onNode }: { course: Course; route?: BikeRoute | null; done: number; onNode: (i: number) => void }) {
+export default function CourseMap({ course, route, routeState, done, onNode }: { course: Course; route?: BikeRoute | null; routeState?: RouteState; done: number; onNode: (i: number) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [err, setErr] = useState("");
   const pts = course.stops.map((s) => [s.lat, s.lng] as [number, number]);
@@ -63,6 +64,12 @@ export default function CourseMap({ course, route, done, onNode }: { course: Cou
   return (
     <div style={{ position: "relative" }}>
       <div ref={box} style={{ width: "100%", height: "clamp(260px, 40dvh, 400px)" }} role="img" aria-label="코스 지도: 출발 대여소, 식사, 카페, 볼거리, 반납 대여소" />
+      {routeState && (
+        <p title={routeState.kind === "line" ? routeState.reason : undefined}
+          style={{ position: "absolute", left: 8, bottom: 8, zIndex: 500, margin: 0, padding: "3px 8px", borderRadius: 10, background: "#fffffff0", boxShadow: "0 1px 3px #0003", fontSize: 11, fontWeight: 700, color: routeState.kind === "bike" ? "#0b7a3c" : "#7a5a00" }}>
+          {routeState.kind === "bike" ? "자전거 길 경로" : routeState.kind === "loading" ? "자전거 길 찾는 중…" : "직선 연결 (자전거 길을 못 받았어요)"}
+        </p>
+      )}
       {err && <p style={{ position: "absolute", inset: "auto 8px 8px", margin: 0, padding: 8, borderRadius: 8, background: "#fff", color: "#a00", fontSize: 13 }}>지도를 불러오지 못했어요: {err}</p>}
     </div>
   );
@@ -101,8 +108,10 @@ const drawLeaflet: Draw = async (el, pts, paths, done, click, alive) => {
   }).addTo(map);
   const [passed, left] = split(paths, done);
   // 지나온 구간은 진하게, 남은 구간은 점선
-  if (passed.length) L.polyline(passed, { color: "#0f9f4f", weight: 6, opacity: 0.9 }).addTo(map);
-  if (left.length) L.polyline(left, { color: "#0f9f4f", weight: 4, opacity: 0.75, dashArray: "8 8" }).addTo(map);
+  // 흰 테두리를 먼저 깔아 지도 위에서 선이 잘 보이게 한다
+  [passed, left].forEach((xs) => { if (xs.length) L.polyline(xs, { color: "#fff", weight: 11, opacity: 0.9 }).addTo(map); });
+  if (passed.length) L.polyline(passed, { color: "#0b7a3c", weight: 7, opacity: 1 }).addTo(map);
+  if (left.length) L.polyline(left, { color: "#0f9f4f", weight: 6, opacity: 1, dashArray: "10 8" }).addTo(map);
   const sh = shifts(pts);
   // 뒤 칸부터 그려서 앞 칸(출발)이 위에 오게
   [...pts.keys()].reverse().forEach((i) => {
@@ -140,8 +149,10 @@ const drawKakao: Draw = async (el, pts, paths, done, click, alive) => {
   map.setZoomable(true);
   const [passed, left] = split(paths, done).map((xs) => xs.map(([a, b]) => new kakao.maps.LatLng(a, b)));
   const lines: Kakao[] = [];
-  if (passed.length) lines.push(new kakao.maps.Polyline({ map, path: passed, strokeWeight: 6, strokeColor: "#0f9f4f", strokeOpacity: 0.9 }));
-  if (left.length) lines.push(new kakao.maps.Polyline({ map, path: left, strokeWeight: 4, strokeColor: "#0f9f4f", strokeOpacity: 0.75, strokeStyle: "dash" }));
+  // 흰 테두리를 먼저 깔아 지도 위에서 선이 잘 보이게 한다
+  [passed, left].forEach((xs) => { if (xs.length) lines.push(new kakao.maps.Polyline({ map, path: xs, strokeWeight: 11, strokeColor: "#ffffff", strokeOpacity: 0.9 })); });
+  if (passed.length) lines.push(new kakao.maps.Polyline({ map, path: passed, strokeWeight: 7, strokeColor: "#0b7a3c", strokeOpacity: 1 }));
+  if (left.length) lines.push(new kakao.maps.Polyline({ map, path: left, strokeWeight: 6, strokeColor: "#0f9f4f", strokeOpacity: 1, strokeStyle: "shortdash" }));
   const sh = shifts(pts);
   const overlays = ll.map((pos: Kakao, i: number) => {
     const node = document.createElement("div");

@@ -12,7 +12,9 @@ export async function POST(req: Request) {
   try {
     return Response.json({ route: await bikeRoute(pts as [number, number][]) });
   } catch (e) {
-    console.error("자전거 경로 실패, 직선으로 대체", e);
-    return Response.json({ route: null });
+    const reason = e instanceof Error ? e.message.slice(0, 300) : String(e);
+    console.error("자전거 경로 실패, 직선으로 대체:", reason);
+    // 왜 직선인지 화면(지도 아래 작은 글씨)과 개발자 도구에서 볼 수 있게 이유를 같이 보낸다
+    return Response.json({ route: null, reason });
   }
 }

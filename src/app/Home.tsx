@@ -92,7 +92,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     return () => window.removeEventListener("scroll", on);
   }, []);
   // 자전거 길 경로를 받으면 거리·시간·구간 거리를 실제 경로 기준으로 바꿔 보여 준다 (못 받으면 직선×1.3)
-  const { course: c, route } = useBikeRoute(res?.course);
+  const { course: c, route, state: routeState } = useBikeRoute(res?.course);
   // 인증하면 다음 칸이 열리고 그 칸의 포인트가 쌓인다
   const pass = (p: Proof) => {
     if (!c) return;
@@ -128,7 +128,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
             </div>
           )}
           {c ? (view === "map"
-            ? <CourseMap course={c} route={route} done={done} onNode={(i) => flash(`${i + 1}. ${c.stops[i].name}`)} />
+            ? <CourseMap course={c} route={route} routeState={routeState} done={done} onNode={(i) => flash(`${i + 1}. ${c.stops[i].name}`)} />
             : <CourseMountain course={c} done={done} onNode={(i) => flash(i <= done ? c.stops[i].name : "앞 칸을 먼저 인증하면 열려요")} />)
             : <p className={s.empty}>조건에 맞는 코스가 없어요. 목표 거리를 늘려 보세요.</p>}
           {busy && !chatOpen && (

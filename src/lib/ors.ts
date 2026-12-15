@@ -2,7 +2,7 @@ import type { BikeRoute } from "./bikeRoute";
 
 /**
  * OpenRouteService 자전거(cycling-regular) 경로. 서버에서만 쓴다 (ORS_API_KEY).
- * 키가 없거나 실패하면 null → 화면은 직선 경로와 엔진 거리(직선×1.3)로 대체한다.
+ * 키가 없거나 실패하면 오류를 던진다 → 화면은 직선 경로와 엔진 거리(직선×1.3)로 대체한다.
  * 무료 키는 하루 2,000번이라 같은 좌표 묶음은 메모리에 담아 둔다.
  */
 // 2026-11-24부터 api.openrouteservice.org는 410(Deprecated HeiGIT API URL). 키는 그대로 새 주소에서 쓴다
@@ -11,7 +11,8 @@ const cache = new Map<string, BikeRoute>();
 
 export async function bikeRoute(pts: [number, number][]): Promise<BikeRoute | null> {
   const key = process.env.ORS_API_KEY;
-  if (!key || pts.length < 2) return null;
+  if (!key) throw new Error("ORS_API_KEY 없음 (.env.local에 넣고 dev 서버를 다시 켜야 함)");
+  if (pts.length < 2) return null;
   const ck = pts.map(([a, b]) => `${a.toFixed(5)},${b.toFixed(5)}`).join("|");
   const hit = cache.get(ck);
   if (hit) return hit;
@@ -27,11 +28,11 @@ export async function bikeRoute(pts: [number, number][]): Promise<BikeRoute | nu
     features?: { geometry: { coordinates: [number, number][] }; properties: { way_points?: number[]; segments?: { distance: number }[] } }[];
   };
   const f = j.features?.[0];
-  if (!f) return null;
+  if (!f) throw new Error(`ORS 응답에 경로 없음: ${JSON.stringify(j).slice(0, 200)}`);
   const line = f.geometry.coordinates.map(([lng, lat]) => [lat, lng] as [number, number]);
   const wp = f.properties.way_points ?? [];
   const segs = f.properties.segments ?? [];
-  if (wp.length !== pts.length || segs.length !== pts.length - 1) return null;
+  if (wp.length !== pts.length || segs.length !== pts.length - 1) throw new Error(`ORS 구간 수가 안 맞음: way_points ${wp.length}, segments ${segs.length}, 칸 ${pts.length}`);
   const paths = segs.map((_, i) => line.slice(wp[i], wp[i + 1] + 1));
   const legs = segs.map((s) => Math.round(s.distance));
   const out: BikeRoute = { paths, legs, meters: legs.reduce((a, b) => a + b, 0) };
