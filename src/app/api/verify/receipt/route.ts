@@ -9,7 +9,7 @@ const TYPES: ReceiptMediaType[] = ["image/jpeg", "image/png", "image/webp", "ima
 // 클라이언트가 긴 변 1568px JPEG로 줄여 보내므로 보통 1MB 안쪽이다
 const MAX_BYTES = 3 * 1024 * 1024;
 
-interface Body { name?: string; image?: string; mediaType?: string }
+interface Body { id?: string; name?: string; image?: string; mediaType?: string }
 
 const reply = (r: ReceiptCheck, status = 200) => Response.json(r, { status });
 
@@ -17,7 +17,9 @@ const reply = (r: ReceiptCheck, status = 200) => Response.json(r, { status });
 export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as Body;
   // 가게 정보는 클라이언트 값을 믿지 않고 places.json에서 찾는다
-  const place = P.find((p) => p.name === b.name && (RECEIPT_KINDS as readonly string[]).includes(p.slot));
+  // 같은 상호가 여러 곳 있으니 id로 먼저 찾는다
+  const ok = (p: Place) => (RECEIPT_KINDS as readonly string[]).includes(p.slot);
+  const place = (b.id ? P.find((p) => p.id === b.id && ok(p)) : undefined) ?? P.find((p) => p.name === b.name && ok(p));
   if (!place) return reply({ ok: false, message: "영수증 인증은 식사·카페 칸에서만 할 수 있어요." }, 400);
   if (!b.image || !TYPES.includes(b.mediaType as ReceiptMediaType)) return reply({ ok: false, message: "사진 파일을 다시 골라 주세요." }, 400);
   if ((b.image.length * 3) / 4 > MAX_BYTES) return reply({ ok: false, message: "사진이 너무 커요. 다시 찍어 주세요." }, 413);

@@ -40,6 +40,7 @@ export interface Prefs {
 export type StopKind = "출발" | "식사" | "카페·디저트" | "볼거리" | "도착";
 
 export interface Stop {
+  id?: string; // places.json id (식사·카페·볼거리 칸만)
   kind: StopKind;
   name: string;
   sub: string;
