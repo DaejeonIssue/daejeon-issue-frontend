@@ -5,7 +5,8 @@ import type { BikeRoute } from "./bikeRoute";
  * 키가 없거나 실패하면 null → 화면은 직선 경로와 엔진 거리(직선×1.3)로 대체한다.
  * 무료 키는 하루 2,000번이라 같은 좌표 묶음은 메모리에 담아 둔다.
  */
-const URL = "https://api.openrouteservice.org/v2/directions/cycling-regular/geojson";
+// 2026-11-24부터 api.openrouteservice.org는 410(Deprecated HeiGIT API URL). 키는 그대로 새 주소에서 쓴다
+const URL = "https://api.heigit.org/openrouteservice/v2/directions/cycling-regular/geojson";
 const cache = new Map<string, BikeRoute>();
 
 export async function bikeRoute(pts: [number, number][]): Promise<BikeRoute | null> {
