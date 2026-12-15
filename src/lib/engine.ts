@@ -33,7 +33,7 @@ function toStop(p: Place, stations: Record<string, Station>): Stop {
 export type CourseList = Course[] & { total: number };
 
 /** 후보가 수천 곳이라 칸별로 미리 점수를 매겨 상위 몇 곳만 조합한다 (식사 × 카페 × 볼거리 전부 돌리면 1억 번이 넘는다) */
-export const TOP_K = { meal: 90, cafe: 90 };
+export const TOP_K = { meal: 90, cafe: 90, sight: 40 };
 
 /**
  * 출발 대여소 → 식사 → 카페·디저트 → 볼거리 → 볼거리 옆 대여소(반납) 코스를 점수순으로 돌려준다.
@@ -69,12 +69,13 @@ export function planCourses(
         return { ...x, sc };
       })
       .sort((a, b) => b.sc - a.sc);
-    return k ? xs.slice(0, k) : xs;
+    // 꼭 갈 곳은 상위 k에 못 들어도 남긴다
+    return k ? xs.slice(0, k).concat(xs.slice(k).filter((x) => must(x.p))) : xs;
   };
   // 식사는 첫 구간이라 4km 안, 카페·볼거리는 총거리 안
   const meals = pick("식사", prefs.food, 5, -3, TOP_K.meal, Math.min(RULES.maxLegM, T));
   const cafes = pick("카페·디저트", prefs.cafe, 4, 0, TOP_K.cafe, T);
-  const sights = pick("볼거리", prefs.sight, 4, 0, 0, T);
+  const sights = pick("볼거리", prefs.sight, 4, 0, TOP_K.sight, T);
   const mustSlot = prefs.mustVisit ? places.find(must)?.slot : undefined;
 
   // 볼거리 → 반납 대여소 거리는 볼거리마다 한 번만 계산

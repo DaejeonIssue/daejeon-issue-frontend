@@ -4,7 +4,7 @@
 
 ## 프로젝트 한 줄 소개
 
-**타슈 타고 대전 한 바퀴.** 대전 공영자전거 타슈로 원도심을 도는 여행 코스를 만들어 주는 앱입니다. 토스 만보기처럼 언덕 길 위 5칸을 하나씩 열면서 포인트를 쌓습니다. 대전×AI 해커톤(2026-12-21, 120분) 출품작입니다.
+**타슈 타고 대전 한 바퀴.** 대전 공영자전거 타슈로 지금 있는 곳 근처를 도는 여행 코스를 만들어 주는 앱입니다. 시연 시나리오는 원도심(성심당 쏠림 분산)입니다. 토스 만보기처럼 언덕 길 위 5칸을 하나씩 열면서 포인트를 쌓습니다. 대전×AI 해커톤(2026-12-21, 120분) 출품작입니다.
 
 코스 5칸은 항상 이 순서입니다.
 
@@ -52,9 +52,10 @@ npx tsc --noEmit
 
 | 위치 | 역할 |
 |---|---|
-| `src/data/places.json` | 성심당 반경 3km 장소 4,049곳 (볼거리 37, 식사 3,068, 카페·디저트 944). 체인 제외. 손으로 쓴 `desc`는 처음 40곳만이고, 나머지는 공공데이터로 만든 자동 설명(`desc_src`에 "자동") |
-| `scripts/build-data.py` | 프로젝트 파일의 `candidates_3km.csv`, `tashu_stations_coords.csv`로 `places.json`·`stations.json`을 다시 만든다. 손으로 쓴 `desc`는 id 기준으로 지킨다 |
-| `src/data/starts.json` | 출발지로 고를 수 있는 대여소 758곳(4km 안에 식사 장소가 있는 곳). 클라이언트에서 검색하려고 작게 만든 목록 |
+| `src/data/places.json` | 대전 전체 장소 16,153곳 (볼거리 154, 식사 12,440, 카페·디저트 3,559). 체인·주점·구내식당 제외. 손으로 쓴 `desc`는 처음 40곳만이고, 나머지는 공공데이터로 만든 자동 설명(`desc_src`에 "자동"). 약 6MB라 서버에서만 읽는다 |
+| `scripts/build-candidates-all.py` | 성심당 3km 후보(`candidates_3km.csv`)에 팀원 원본 CSV(소상공인 음식, TourAPI 관광)로 3km 밖을 더해 `candidates_all.csv`를 만든다 |
+| `scripts/build-data.py` | `candidates_all.csv`, `tashu_stations_coords.csv`로 `places.json`·`stations.json`·`starts.json`을 다시 만든다. 손으로 쓴 `desc`는 id 기준으로 지키고, 지점명 때문에 체인 규칙을 빠져나간 대형 프랜차이즈는 이름 목록으로 뺀다 |
+| `src/data/starts.json` | 출발지로 고를 수 있는 대여소(4km 안에 식사 장소가 있는 곳, 지금은 대전 전체 1,383곳). 클라이언트에서 검색하려고 작게 만든 목록 |
 | `src/lib/starts.ts` | 출발 대여소 이름 검색, 가까운 대여소 찾기 (클라이언트에서도 씀) |
 | `src/components/StartPicker.tsx` | 출발 대여소 고르기 시트: 자주 쓰는 4곳, 이름 검색, 내 위치에서 가까운 곳 |
 | `src/data/stations.json` | 대전 전체 타슈 대여소 1,383곳 좌표와 26년 10월 대여 수 (정비·관제용 제외) |

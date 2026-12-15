@@ -1,9 +1,9 @@
 """준비한 데이터 전체로 src/data/places.json, stations.json을 다시 만든다.
 
 사용법 (저장소 루트에서):
-  python3 scripts/build-data.py <candidates_3km.csv> <tashu_stations_coords.csv>
+  python3 scripts/build-data.py <candidates_all.csv> <tashu_stations_coords.csv>
 
-- 장소: 성심당 반경 3km 후보 중 체인(대전 안 같은 상호 3곳 이상)을 뺀 전부.
+- 장소: 대전 전체 후보(build-candidates-all.py가 만든 것) 중 체인(대전 안 같은 상호 3곳 이상)을 뺀 전부.
 - 지금 places.json에 손으로 쓴 desc가 있는 곳은 그 desc를 그대로 둔다(id 기준).
 - desc가 없는 곳은 공공데이터(업종·구·백년가게·가까운 대여소)로만 한 줄을 만든다. 지어낸 내용 없음.
 - 대여소: 대전 전체 타슈 대여소(정비·관제용 제외).
@@ -20,6 +20,15 @@ def gu(addr: str) -> str:
     m = re.search(r"(동구|중구|서구|유성구|대덕구)", addr)
     return m.group(1) if m else "대전"
 
+CHAIN_BRANDS = """뚜레쥬르 파리바게뜨 크리스피크림 와플대학 스타벅스 투썸 이디야 메가엠지씨 메가커피 컴포즈 빽다방 배스킨라빈스 던킨 비알던킨
+맥도날드 한국맥도날드 롯데리아 버거킹 맘스터치 프랭크버거 교촌 비비큐 BBQ 비에이치씨 bhc 네네치킨 굽네 처갓집 호식이 또봉이 60계 노랑통닭
+푸라닭 자담치킨 지코바 멕시카나 페리카나 본죽 본도시락 김밥천국 고봉민 한솥 이삭토스트 써브웨이 도미노 피자헛 파파존스 피자스쿨 피자알볼로
+공차 할리스 엔제리너스 파스쿠찌 커피빈 더벤티 매머드 감성커피 텐퍼센트 요거트아이스크림의정석 설빙 홍콩반점 명륜진사갈비 역전우동 신전떡볶이
+동대문엽기떡볶이 엽기떡볶이 청년다방 쥬씨 탐앤탐스 카페베네 디저트39 프라임베이커리 플라잉스콘 아임일리터 커피에반하다 백채김치찌개 두찜
+명랑핫도그 명랑쌀핫도그 못난이꽈배기 역전할머니맥주 하삼동커피 카페봄봄 빌리엔젤 커피온리 셀렉토 그라찌에 와플칸 오니기리와이규동 미스사이공
+샐러디 포케올데이 서브웨이 KFC 케이에프씨 노브랜드버거 버거킹 원할머니 유가네 본수원갈비 육쌈냉면 홍루이젠 오레시피 정관장 설빙 이랜드""".split()
+CHAIN_RE = re.compile("^(" + "|".join(map(re.escape, sorted(set(CHAIN_BRANDS), key=len, reverse=True))) + ")", re.I)
+
 places = []
 for r in csv.DictReader(open(places_csv, encoding="utf-8-sig")):
     if r["tier"] == "체인(제외)":
@@ -29,6 +38,9 @@ for r in csv.DictReader(open(places_csv, encoding="utf-8-sig")):
         continue
     r["name"] = r["name"].split(";")[0].strip()
     o = old.get(r["id"])
+    # 이름에 지점명이 붙어 "같은 상호 3곳" 규칙을 빠져나간 대형 프랜차이즈 (손으로 고른 곳은 남긴다)
+    if not o and r["slot"] != "볼거리" and CHAIN_RE.match(re.sub(r"\s", "", r["name"])):
+        continue
     bn = r["baeknyeon"] == "Y"
     tm = int(float(r["tashu_m"]))
     if o:

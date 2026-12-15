@@ -1,6 +1,6 @@
 import raw from "@/data/starts.json";
 
-// 출발지로 고를 수 있는 타슈 대여소 (4km 안에 식사 장소가 있는 곳만, scripts/build-data.py가 만든다).
+// 출발지로 고를 수 있는 타슈 대여소 (4km 안에 식사 장소가 있는 곳, scripts/build-data.py가 만든다. 지금은 대전 전체).
 // 작게 만들어 두어서 클라이언트에서 검색·가까운 곳 찾기에 쓴다
 
 export interface StartStation { id: string; name: string; lat: number; lng: number; rentals: number }
@@ -16,6 +16,10 @@ export const QUICK: [string, string][] = [
   ["ST1067", "중앙로역 (성심당 앞)"],
   ["ST0043", "중구청역"],
   ["ST0408", "서대전역"],
+  ["ST0012", "시청역 (둔산동)"],
+  ["ST0770", "유성온천역"],
+  ["ST1016", "충남대학교"],
+  ["ST0398", "엑스포과학공원"],
 ];
 
 export const startName = (id: string) => QUICK.find(([q]) => q === id)?.[1] ?? BY_ID.get(id)?.name ?? "대여소";
