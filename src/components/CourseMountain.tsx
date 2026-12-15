@@ -17,35 +17,48 @@ export default function CourseMountain({ course, done, onNode }: { course: Cours
   const cum = course.legs.reduce<number[]>((a, l) => [...a, a[a.length - 1] + l], [0]);
   const prog = Math.min(done, 4) / 4;
   return (
-    <svg viewBox="0 0 400 520" role="img" aria-label="코스 진행 지도" style={{ display: "block", width: "100%", height: "auto" }}>
-      <circle cx="330" cy="70" r="26" fill="#fff6c9" opacity=".9" />
-      <path d="M-10 330 Q 90 120 190 250 T 410 230 V520 H-10Z" fill="var(--h1)" />
-      <path d="M60 380 Q 200 20 330 300 T 420 330 V520 H60Z" fill="var(--h2)" />
-      <path d="M-10 420 Q 120 300 250 400 T 410 380 V520 H-10Z" fill="var(--h3)" />
-      <path d="M-10 490 Q 120 450 220 480 T 410 465 V520 H-10Z" fill="var(--river)" opacity=".85" />
+    <svg viewBox="0 0 400 520" role="img" aria-label="코스 진행 지도" overflow="visible" style={{ display: "block", width: "100%", height: "clamp(260px, 40dvh, 400px)" }}>
+      <defs>
+        <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c9ecf7" /><stop offset="1" stopColor="#eaf8d6" /></linearGradient>
+      </defs>
+      <rect x="-300" width="1000" height="520" fill="url(#skyG)" />
+      <circle cx="330" cy="78" r="24" fill="#fff6c9" />
+      {/* 대전 도심 실루엣 (한빛탑 + 빌딩) */}
+      <g fill="#9fd3a9" opacity=".7">
+        <path d="M18 250v-46h18v-14h16v60zM60 250v-70h22v70zM88 250v-38h16v38zM300 250v-58h20v58zM326 250v-84h18v84zM350 250v-40h30v40z" />
+        <path d="M118 250v-36h6v-40l6-28 6 28v40h6v36z" />
+        <circle cx="130" cy="146" r="6" />
+      </g>
+      <path d="M-300 330 H-10 Q 90 120 190 250 T 410 230 H700 V520 H-300Z" fill="var(--h1)" />
+      <path d="M60 380 Q 200 20 330 300 T 420 330 H700 V520 H60Z" fill="var(--h2)" />
+      <path d="M-300 420 H-10 Q 120 300 250 400 T 410 380 H700 V520 H-300Z" fill="var(--h3)" />
+      <path d="M-300 490 H-10 Q 120 450 220 480 T 410 465 H700 V520 H-300Z" fill="var(--river)" opacity=".85" />
       <text x="20" y="508" fontSize="13" fill="#fff" opacity=".9">대전천</text>
-      <path d={PATH} fill="none" stroke="#ffffff66" strokeWidth="12" strokeLinecap="round" />
-      <path d={PATH} fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" pathLength={100} strokeDasharray={`${prog * 100} 100`} />
+      {/* 자전거 도로: 회색 길 + 가운데 흰 점선, 지나온 구간은 초록으로 칠한다 */}
+      <path d={PATH} fill="none" stroke="#ffffff" strokeWidth="22" strokeLinecap="round" opacity=".55" />
+      <path d={PATH} fill="none" stroke="#6f7f75" strokeWidth="16" strokeLinecap="round" />
+      <path d={PATH} fill="none" stroke="#0f9f4f" strokeWidth="16" strokeLinecap="round" pathLength={100} strokeDasharray={`${prog * 100} 100`} />
+      <path d={PATH} fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="7 8" opacity=".9" />
       {course.stops.map((s, i) => {
         const [x, y] = POS[i];
         const open = i <= done, cur = i === done, fin = i < done;
-        const fill = fin ? "#0f9d58" : cur ? "#ffc531" : "#ffffff";
-        const col = fin ? "#fff" : cur ? "#3a2a00" : "#5f8f74";
+        const fill = fin ? "#0f9f4f" : cur ? "#b4de2c" : "#ffffff";
+        const col = fin ? "#fff" : cur ? "#213400" : "#5f8f74";
         return (
           <g key={i} className="node" tabIndex={0} role="button" aria-label={`${i + 1}번 ${s.kind} ${open ? s.name : "잠김"}`}
-            opacity={open ? 1 : 0.55} onClick={() => onNode(i)}
+            opacity={open ? 1 : 0.92} onClick={() => onNode(i)}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onNode(i); } }}>
             <g transform={`translate(${x} ${y})`}>
               <g className={cur ? "pulse" : undefined}>
-                <circle r="30" fill={fill} stroke="#ffffffaa" strokeWidth="6" />
+                <circle r="30" fill={fill} stroke={open ? "#ffffff" : "#b9d3bf"} strokeWidth={open ? 6 : 3} />
                 <path d={open ? ICON[s.kind] : LOCK} fill="none" stroke={col} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
               </g>
             </g>
-            <text x={x} y={y + 50} textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff" stroke="#0b4a2c" strokeWidth="3" paintOrder="stroke">
+            <text x={x} y={y + 50} textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff" stroke="#0a5a2c" strokeWidth="3" paintOrder="stroke">
               {i === 0 ? "출발" : `${(cum[i] / 1000).toFixed(1)}km`}
             </text>
             {cur && (
-              <text x={x} y={y - 40} textAnchor="middle" fontSize="15" fontWeight="700" fill="#fff" stroke="#0b4a2c" strokeWidth="3" paintOrder="stroke">
+              <text x={x} y={y - 40} textAnchor="middle" fontSize="15" fontWeight="700" fill="#fff" stroke="#0a5a2c" strokeWidth="3" paintOrder="stroke">
                 {done === 0 ? "여기서 출발!" : "다음은 여기!"}
               </text>
             )}
@@ -53,7 +66,7 @@ export default function CourseMountain({ course, done, onNode }: { course: Cours
         );
       })}
       <g transform="translate(18 395)">
-        <rect width="58" height="50" rx="10" fill={done > 4 ? "#ffc531" : "#0f9d58"} />
+        <rect width="58" height="50" rx="10" fill={done > 4 ? "#b4de2c" : "#0f9f4f"} />
         <path d="M6 14h46M29 14v36M29 14c-8-14-22-6-10 0M29 14c8-14 22-6 10 0" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" />
       </g>
     </svg>

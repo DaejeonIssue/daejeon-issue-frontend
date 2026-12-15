@@ -67,7 +67,8 @@ npx tsc --noEmit
 | `src/app/api/plan/route.ts` | `POST /api/plan` 코스 생성 API |
 | `src/components/CourseMountain.tsx` | 언덕 길 5칸 화면 |
 | `src/components/CourseMap.tsx` | 실제 지도 화면: 5칸 번호 핀 + 칸 사이 직선 경로(지나온 구간 실선, 남은 구간 점선). 카카오 키 있으면 카카오맵, 없으면 Leaflet+OSM |
-| `src/app/page.tsx` | 메인 화면 |
+| `src/app/page.tsx` | 메인 화면 (휴대폰 폭 한 화면: 코스 그림 → 요약 → 지금 칸 → 코스 목록, 설정 시트에 시연 모드) |
+| `src/components/ChatSheet.tsx` | 오른쪽 아래 말풍선 버튼으로 여는 AI 대화창. 문장을 보내면 `/api/plan`으로 코스를 만든다 |
 
 ## 코스 규칙 v1
 
@@ -90,7 +91,7 @@ npx tsc --noEmit
 |---|---|---|
 | 위치 | 다섯 칸 모두 | 장소 반경 100m 안. GPS 오차(accuracy)는 최대 50m까지 더해 줌 |
 | 영수증 사진 | 식사, 카페·디저트 | Claude 비전이 영수증 상호(또는 법인명이면 주소)가 그 가게와 같다고 판단. 가게 정보는 서버가 `places.json`에서 찾음 |
-| 시연 모드 | 다섯 칸 모두 | 화면의 체크박스를 켜면 위치 확인 없이 통과. 영수증 인증은 시연 모드에서도 실제 AI가 확인 |
+| 시연 모드 | 다섯 칸 모두 | 오른쪽 위 설정에서 켜면 위치 확인 없이 통과. 영수증 인증은 시연 모드에서도 실제 AI가 확인 |
 
 - 영수증 날짜는 읽어 오지만 아직 통과 조건에 쓰지 않습니다(시연 때 지난 영수증을 쓰기 위해).
 - 위치 인증은 HTTPS 또는 localhost에서만 됩니다. 휴대폰으로 `http://내 IP:3000`에 접속하면 위치 권한이 막히니 배포 주소나 시연 모드를 쓰세요.

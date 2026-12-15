@@ -1,10 +1,12 @@
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1b26);--ink:light-dark(#14212b,#e8f0f5);--mute:light-dark(#5b6b77,#9fb1bf);--card:light-dark(#f2f6f8,#162836);--line:light-dark(#dbe4ea,#24394a);--sky:light-dark(#9fdcf5,#16314a);--h1:light-dark(#5cc489,#2e7a56);--h2:light-dark(#43ad73,#24654a);--h3:light-dark(#2f9460,#1b5139);--river:light-dark(#4fb3e8,#2a6f9e);--acc:#ffc531;--brand:#0f9d58}
+/* 타슈 느낌: 초록 + 연두, 흰 바탕. 앱 화면처럼 밝은 톤 하나로 쓴다 */
+:root{color-scheme:light;--bg:#f4f8ee;--ink:#15241b;--mute:#5d6e63;--card:#ffffff;--soft:#f1f6ea;--line:#e2eadb;--sky:#dff3c9;--h1:#bfe47a;--h2:#8fcf5a;--h3:#4fb04a;--river:#6cc3e0;--brand:#0f9f4f;--brand-d:#0a7a3b;--lime:#b4de2c;--lime-l:#eef8d3;--acc:#b4de2c;--acc-ink:#213400}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-noto),system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--font-jua),sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1,h2,h3{font-family:var(--font-jua),sans-serif;font-weight:400;line-height:1.15;margin:0}
 button,input,select,textarea{font:inherit;font-size:16px}
-button{min-height:44px;border-radius:12px;border:0;padding:0 16px;cursor:pointer;font-weight:700}
-button:focus-visible,select:focus-visible,textarea:focus-visible,.node:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{min-height:44px;border-radius:14px;border:0;padding:0 16px;cursor:pointer;font-weight:700}
+button:disabled{cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,.node:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .node{cursor:pointer}
 .pulse{animation:pulse 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{50%{transform:scale(1.08)}}
