@@ -39,7 +39,7 @@ export default function VerifyBox({ stop, step, demo, moving, onPass, onBusy }: 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const shop = (RECEIPT_KINDS as readonly string[]).includes(stop.kind);
-  const label = step === 0 ? "타슈 대여하고 출발" : step === 4 ? "반납하고 보상 받기" : "위치로 도착 인증";
+  const label = step === 0 ? "타슈 대여하고 출발" : step === 4 ? "반납하고 보상 받기" : "도착 인증";
 
   async function byLocation() {
     if (demo) { onPass({ method: "시연" }); return; }
@@ -79,17 +79,15 @@ export default function VerifyBox({ stop, step, demo, moving, onPass, onBusy }: 
         <button className={s.go} disabled={!!busy || moving} onClick={byLocation}>
           {moving ? "🚲 이동 중…" : busy === "위치" ? <><span className={`${s.spinner} ${s.spinSm} ${s.spinW}`} aria-hidden /> 내 위치 확인 중…</> : `${label}${demo ? " (시연)" : ""} +${stop.points}P`}
         </button>
+        {shop && (
+          <button className={s.ghostBtn} aria-label="영수증 사진으로 인증 (AI)" title="영수증 사진으로 인증 (AI)" disabled={!!busy || moving} onClick={() => file.current?.click()}>
+            {busy === "영수증" ? <span className={`${s.spinner} ${s.spinSm}`} aria-hidden /> : "🧾 영수증"}
+          </button>
+        )}
         <a className={s.ghost} href={`https://map.kakao.com/link/to/${encodeURIComponent(stop.name)},${stop.lat},${stop.lng}`} target="_blank" rel="noopener noreferrer">길찾기</a>
       </div>
-      {shop && (
-        <>
-          <button className={`${s.ghostBtn} ${s.wide}`} disabled={!!busy || moving} onClick={() => file.current?.click()}>
-            {busy === "영수증" ? <span className={s.inline}><span className={`${s.spinner} ${s.spinSm}`} aria-hidden /> AI가 영수증 읽는 중…</span> : "영수증 사진으로 인증 (AI)"}
-          </button>
-          <input ref={file} type="file" accept="image/*" capture="environment" hidden
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) byReceipt(f); }} />
-        </>
-      )}
+      {shop && <input ref={file} type="file" accept="image/*" capture="environment" hidden
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) byReceipt(f); }} />}
       {msg && <p className={`${s.verifyMsg} ${msg.ok ? "" : s.bad}`} role="status">{busy && <span className={`${s.spinner} ${s.spinSm}`} aria-hidden />}{msg.text}</p>}
     </>
   );

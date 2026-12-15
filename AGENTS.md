@@ -76,7 +76,7 @@ npx tsc --noEmit
 | `src/app/api/route/route.ts` | `POST /api/route` 코스 5칸 좌표 → 자전거 길 경로. 실패하면 `{ route: null }` |
 | `src/lib/useBikeRoute.ts` | 코스가 바뀌면 `/api/route`를 불러 거리·시간을 실제 경로로 바꾼 코스를 돌려주는 훅 |
 | `src/app/page.tsx` | 서버 컴포넌트. 첫 코스를 키워드 규칙으로 만들어 `Home`에 넘긴다. 장소 데이터(약 1.7MB)를 브라우저로 보내지 않으려고 나눴다 |
-| `src/app/Home.tsx` | 메인 화면 (휴대폰 폭 한 화면: 지도(요약 칩, 다음 칸까지 거리) → 5칸 진행 줄 → 지금 칸 카드 → 접힌 "코스 전체 보기"(목록, 출발/거리, 다른 코스), 설정 시트에 시연 모드). 클라이언트 컴포넌트라 `places.json`·`stations.json`을 import하지 않는다 |
+| `src/app/Home.tsx` | 메인 화면 (휴대폰 폭 한 화면: 지도(요약 칩, 다음 칸까지 거리) → 5칸 진행 줄 → 지금 칸 카드 → "코스 전체 보기" 시트(목록, 출발/거리, 다른 코스). 지도가 남는 세로 공간을 다 씀, 설정 시트에 시연 모드). 클라이언트 컴포넌트라 `places.json`·`stations.json`을 import하지 않는다 |
 | `src/components/ChatSheet.tsx` | 오른쪽 아래 말풍선 버튼으로 여는 AI 대화창. 문장을 보내면 `/api/plan`으로 코스를 만든다 |
 
 ## 코스 규칙 v1

@@ -90,13 +90,6 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
 
   const flash = (t: string) => { setToast(t); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 1800); };
   useEffect(() => () => clearTimeout(toastTimer.current), []);
-  // 스크롤을 내리면 말풍선 버튼을 동그라미로 줄여 아래 버튼을 덜 가리게 한다
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
   // 자전거 길 경로를 받으면 거리·시간·구간 거리를 실제 경로 기준으로 바꿔 보여 준다 (못 받으면 직선×1.3)
   const { course: c, route, state: routeState } = useBikeRoute(res?.course);
   // 인증하면 다음 칸이 열리고 그 칸의 포인트가 쌓인다
@@ -192,6 +185,12 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
               </div>
             </>
           ) : <p className={s.empty}>조건에 맞는 코스가 없어요. 목표 거리를 늘려 보세요.</p>}
+          {!chatOpen && (
+            <button className={s.fab} aria-label="AI에게 말하기" onClick={() => setChatOpen(true)}>
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h.01M12 10h.01M16 10h.01" strokeWidth="3" /></svg>
+              {!talked && done === 0 && <span className={s.fabLabel}>AI에게 코스 부탁하기</span>}
+            </button>
+          )}
           {busy && !chatOpen && (
             <div className={s.sceneLoad} role="status"><span className={s.spinner} aria-hidden />코스를 새로 짜는 중이에요…</div>
           )}
@@ -235,47 +234,49 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
               )}
             </div>
 
-            <button className={s.more} aria-expanded={listOpen} onClick={() => setListOpen(!listOpen)}>
-              {listOpen ? "접기" : "코스 전체 보기 · 출발/거리 바꾸기"}<span aria-hidden>{listOpen ? "▴" : "▾"}</span>
+            <button className={s.more} onClick={() => setListOpen(true)}>
+              코스 전체 보기 · 출발/거리 바꾸기<span aria-hidden>▴</span>
             </button>
-            {listOpen && (
-              <div className={s.moreBody}>
-                <ol className={s.list}>
-                  {c.stops.map((x, j) => (
-                    <li key={j} className={j < done ? s.done : j === done ? s.cur : undefined}>
-                      <span className={s.n}>{j < done ? "✓" : j + 1}</span>
-                      <div className={s.liBody}>
-                        <b>{x.name}</b>
-                        <small>{KIND_SHORT[x.kind]} · {x.sub}{proofs[j] && <> · <span className={s.proof}>{proofLabel(proofs[j])}</span></>}</small>
-                      </div>
-                      <span className={s.km}>{j ? `${(c.legs[j - 1] / 1000).toFixed(1)}km` : ""}<b>+{x.points}P</b></span>
-                    </li>
-                  ))}
-                </ol>
-                <div className={s.opts}>
-                  <div className={s.selWrap}>
-                    <span className={s.optLabel}>출발</span>
-                    <button className={s.startBtn} aria-label={`출발 대여소: ${startName}. 바꾸기`} disabled={busy} onClick={() => setPickOpen(true)}>
-                      <span>{startName}</span><span aria-hidden>▾</span>
-                    </button>
-                  </div>
-                  <div className={s.seg} role="group" aria-label="목표 거리">
-                    {TARGETS.map((t) => <button key={t} aria-pressed={t === target} disabled={busy} onClick={() => { setTarget(t); plan({ km: t }); }}>{t}km</button>)}
-                  </div>
-                </div>
-                <button className={`${s.ghostBtn} ${s.wide}`} disabled={busy} onClick={() => plan({ reroll: true })}>
-                  {busy ? "만드는 중…" : "다른 코스 받기"}
-                </button>
-              </div>
-            )}
           </section>
         )}
 
-        {!chatOpen && (
-          <button className={s.fab} aria-label="AI에게 말하기" onClick={() => setChatOpen(true)}>
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h.01M12 10h.01M16 10h.01" strokeWidth="3" /></svg>
-            {!talked && !scrolled && done === 0 && <span className={s.fabLabel}>AI에게 코스 부탁하기</span>}
-          </button>
+
+        {listOpen && c && (
+          <div className={s.backdrop} onClick={() => setListOpen(false)}>
+            <div className={s.modal} role="dialog" aria-label="코스 전체 보기" onClick={(e) => e.stopPropagation()}>
+                  <div className={s.moreBody}>
+                    <div className={s.grab} />
+                    <h2>{talked ? "내 코스" : "예시 코스"}</h2>
+                    <ol className={s.list}>
+                      {c.stops.map((x, j) => (
+                        <li key={j} className={j < done ? s.done : j === done ? s.cur : undefined}>
+                          <span className={s.n}>{j < done ? "✓" : j + 1}</span>
+                          <div className={s.liBody}>
+                            <b>{x.name}</b>
+                            <small>{KIND_SHORT[x.kind]} · {x.sub}{proofs[j] && <> · <span className={s.proof}>{proofLabel(proofs[j])}</span></>}</small>
+                          </div>
+                          <span className={s.km}>{j ? `${(c.legs[j - 1] / 1000).toFixed(1)}km` : ""}<b>+{x.points}P</b></span>
+                        </li>
+                      ))}
+                    </ol>
+                    <div className={s.opts}>
+                      <div className={s.selWrap}>
+                        <span className={s.optLabel}>출발</span>
+                        <button className={s.startBtn} aria-label={`출발 대여소: ${startName}. 바꾸기`} disabled={busy} onClick={() => { setListOpen(false); setPickOpen(true); }}>
+                          <span>{startName}</span><span aria-hidden>▾</span>
+                        </button>
+                      </div>
+                      <div className={s.seg} role="group" aria-label="목표 거리">
+                        {TARGETS.map((t) => <button key={t} aria-pressed={t === target} disabled={busy} onClick={() => { setListOpen(false); setTarget(t); plan({ km: t }); }}>{t}km</button>)}
+                      </div>
+                    </div>
+                    <button className={`${s.ghostBtn} ${s.wide}`} disabled={busy} onClick={() => { setListOpen(false); plan({ reroll: true }); }}>
+                      {busy ? "만드는 중…" : "다른 코스 받기"}
+                    </button>
+                  </div>
+              <button className={s.go} onClick={() => setListOpen(false)}>닫기</button>
+            </div>
+          </div>
         )}
 
         <ChatSheet open={chatOpen} onClose={() => setChatOpen(false)} msgs={msgs} busy={busy} onSend={send}
