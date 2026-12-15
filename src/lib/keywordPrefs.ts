@@ -33,6 +33,10 @@ export function keywordPrefs(t: string, targetKm: number): Prefs {
   else if (/대전역/.test(t)) p.startId = "ST0065";
   else if (/중앙로|성심당 앞/.test(t)) p.startId = "ST1067";
   else if (/중구청/.test(t)) p.startId = "ST0043";
+  else if (/유성온천/.test(t)) p.startId = "ST0770";
+  else if (/시청역|대전시청/.test(t)) p.startId = "ST0012";
+  else if (/충남대/.test(t)) p.startId = "ST1016";
+  else if (/엑스포/.test(t)) p.startId = "ST0398";
   const k = t.match(/(\d+)\s*(km|킬로)/);
   if (k) p.targetKm = Math.min(10, Math.max(3, +k[1]));
   return p;

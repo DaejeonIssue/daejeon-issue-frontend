@@ -14,7 +14,7 @@ npm run dev                  # http://localhost:3000
 
 | 위치 | 내용 |
 |---|---|
-| `src/data/places.json` | 원도심 시연 40곳 (볼거리 12, 식사 14, 카페·디저트 14). `desc`(설명 한 줄)는 비어 있음 |
+| `src/data/places.json` | 대전 전체 장소 16,153곳. 만드는 법은 AGENTS.md 참고 |
 | `src/data/stations.json` | 코스에 쓰이는 타슈 대여소 31곳 좌표 (2026년 10월 대여이력에서 추출) |
 | `src/lib/engine.ts` | 코스 규칙 v1. 순수 함수 `planCourses` |
 | `src/lib/aiPrefs.ts` | 사용자 문장 → 조건 JSON (Claude 구조화 출력) |

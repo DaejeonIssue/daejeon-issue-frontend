@@ -19,7 +19,7 @@ export default function StartPicker({ value, onPick, onClose }: { value: string;
       (p) => {
         const r = nearestStarts(p.coords.latitude, p.coords.longitude);
         setNear(r);
-        setGeoMsg(r[0] && r[0].m > 4000 ? "원도심에서 멀어서 가장 가까운 대여소도 4km 넘게 떨어져 있어요." : "");
+        setGeoMsg(r[0] && r[0].m > 4000 ? "대전 밖이라 가장 가까운 대여소도 4km 넘게 떨어져 있어요." : "");
       },
       () => setGeoMsg("위치 권한이 없어요. 이름으로 찾아 주세요."),
       { enableHighAccuracy: true, timeout: 10000 },
