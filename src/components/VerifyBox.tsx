@@ -31,7 +31,7 @@ const GEO_ERR: Record<number, string> = {
   3: "위치를 찾는 데 시간이 오래 걸려요. 다시 눌러 주세요.",
 };
 
-export default function VerifyBox({ stop, step, demo, onPass, onBusy }: { stop: Stop; step: number; demo: boolean; onPass: (p: Proof) => void; onBusy?: (b: string) => void }) {
+export default function VerifyBox({ stop, step, demo, moving, onPass, onBusy }: { stop: Stop; step: number; demo: boolean; moving?: boolean; onPass: (p: Proof) => void; onBusy?: (b: string) => void }) {
   const [busy, setBusy] = useState<"" | "위치" | "영수증">("");
   // 부모(상단 로딩 막대)에 진행 상태를 알린다. 칸이 바뀌어 사라질 때는 꺼 준다
   useEffect(() => { onBusy?.(busy); }, [busy, onBusy]);
@@ -39,7 +39,7 @@ export default function VerifyBox({ stop, step, demo, onPass, onBusy }: { stop: 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const shop = (RECEIPT_KINDS as readonly string[]).includes(stop.kind);
-  const label = step === 0 ? "타슈 대여하고 출발" : step === 4 ? "반납하고 보상 받기" : "위치로 도착 인증";
+  const label = step === 0 ? "타슈 대여하고 출발" : step === 4 ? "반납하고 보상 받기" : "도착 인증";
 
   async function byLocation() {
     if (demo) { onPass({ method: "시연" }); return; }
@@ -76,20 +76,18 @@ export default function VerifyBox({ stop, step, demo, onPass, onBusy }: { stop: 
   return (
     <>
       <div className={s.row}>
-        <button className={s.go} disabled={!!busy} onClick={byLocation}>
-          {busy === "위치" ? <><span className={`${s.spinner} ${s.spinSm} ${s.spinW}`} aria-hidden /> 내 위치 확인 중…</> : `${label}${demo ? " (시연)" : ""} +${stop.points}P`}
+        <button className={s.go} disabled={!!busy || moving} onClick={byLocation}>
+          {moving ? "🚲 이동 중…" : busy === "위치" ? <><span className={`${s.spinner} ${s.spinSm} ${s.spinW}`} aria-hidden /> 내 위치 확인 중…</> : `${label}${demo ? " (시연)" : ""} +${stop.points}P`}
         </button>
+        {shop && (
+          <button className={s.ghostBtn} aria-label="영수증 사진으로 인증 (AI)" title="영수증 사진으로 인증 (AI)" disabled={!!busy || moving} onClick={() => file.current?.click()}>
+            {busy === "영수증" ? <span className={`${s.spinner} ${s.spinSm}`} aria-hidden /> : "🧾 영수증"}
+          </button>
+        )}
         <a className={s.ghost} href={`https://map.kakao.com/link/to/${encodeURIComponent(stop.name)},${stop.lat},${stop.lng}`} target="_blank" rel="noopener noreferrer">길찾기</a>
       </div>
-      {shop && (
-        <>
-          <button className={`${s.ghostBtn} ${s.wide}`} disabled={!!busy} onClick={() => file.current?.click()}>
-            {busy === "영수증" ? <span className={s.inline}><span className={`${s.spinner} ${s.spinSm}`} aria-hidden /> AI가 영수증 읽는 중…</span> : "영수증 사진으로 인증 (AI)"}
-          </button>
-          <input ref={file} type="file" accept="image/*" capture="environment" hidden
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) byReceipt(f); }} />
-        </>
-      )}
+      {shop && <input ref={file} type="file" accept="image/*" capture="environment" hidden
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) byReceipt(f); }} />}
       {msg && <p className={`${s.verifyMsg} ${msg.ok ? "" : s.bad}`} role="status">{busy && <span className={`${s.spinner} ${s.spinSm}`} aria-hidden />}{msg.text}</p>}
     </>
   );
