@@ -49,6 +49,8 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const [msgs, setMsgs] = useState<ChatMsg[]>([HELLO]);
   const [setOpen, setSetOpen] = useState(false);
   const [talked, setTalked] = useState(false);
+  // 도착 인증 중 ("위치" | "영수증" | ""): 상단 로딩 막대에 같이 쓴다
+  const [verifying, setVerifying] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const plan = useCallback(async (o: { text?: string; reroll?: boolean; start?: string; km?: number }) => {
@@ -102,6 +104,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const earned = c ? c.stops.slice(0, done).reduce((a, x) => a + x.points, 0) : 0;
   const cur = c ? c.stops[Math.min(done, 4)] : null;
   const startName = STARTS.find(([id]) => id === startId)?.[1] ?? "대여소";
+  const loading = busy || !!verifying;
 
   return (
     <div className={s.page}>
@@ -116,6 +119,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
           </button>
         </header>
+        <div className={`${s.loadBar} ${loading ? s.loadOn : ""}`} role="progressbar" aria-hidden={!loading} aria-label="처리 중" />
 
         <section className={s.scene}>
           {c && (
@@ -128,10 +132,13 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
             ? <CourseMap course={c} done={done} onNode={(i) => flash(`${i + 1}. ${c.stops[i].name}`)} />
             : <CourseMountain course={c} done={done} onNode={(i) => flash(i <= done ? c.stops[i].name : "앞 칸을 먼저 인증하면 열려요")} />)
             : <p className={s.empty}>조건에 맞는 코스가 없어요. 목표 거리를 늘려 보세요.</p>}
+          {busy && !chatOpen && (
+            <div className={s.sceneLoad} role="status"><span className={s.spinner} aria-hidden />코스를 새로 짜는 중이에요…</div>
+          )}
         </section>
 
         {c && cur && (
-          <section className={s.sheet}>
+          <section className={`${s.sheet} ${busy ? s.dim : ""}`} aria-busy={busy}>
             <div className={s.stats}>
               <div><b>{(c.meters / 1000).toFixed(1)}</b><span>km</span><small>총 거리</small></div>
               <div><b>{c.minutes}</b><span>분</span><small>타슈 이동</small></div>
@@ -157,7 +164,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                   <div className={s.trophy} aria-hidden>🎉</div>
                   <h3>대전 한 바퀴 완주!</h3>
                   <p>{c.points}P를 받았어요.</p>
-                  <button className={s.go} onClick={() => plan({ reroll: true })}>새 코스 받기</button>
+                  <button className={s.go} disabled={busy} onClick={() => plan({ reroll: true })}>{busy ? <><span className={`${s.spinner} ${s.spinSm} ${s.spinW}`} aria-hidden /> 만드는 중…</> : "새 코스 받기"}</button>
                 </div>
               ) : (
                 <>
@@ -171,7 +178,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                   </div>
                   {cur.reason && <p className={s.reason}><span aria-hidden>💬</span> {cur.reason}</p>}
                   {cur.tashuName && <div className={s.small}>🚲 가까운 타슈 {cur.tashuName} · {cur.tashuM}m</div>}
-                  <VerifyBox key={`${c.key}-${done}`} stop={cur} step={done} demo={demo} onPass={pass} />
+                  <VerifyBox key={`${c.key}-${done}`} stop={cur} step={done} demo={demo} onPass={pass} onBusy={setVerifying} />
                 </>
               )}
             </div>
@@ -179,7 +186,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
             <div className={s.listHead}>
               <h2>{talked ? "내 코스" : "예시 코스"}</h2>
               <button className={s.textBtn} disabled={busy} onClick={() => plan({ reroll: true })}>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>
+                {busy ? <span className={`${s.spinner} ${s.spinSm}`} aria-hidden /> : <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>}
                 {busy ? "만드는 중…" : "다른 코스"}
               </button>
             </div>
