@@ -1,6 +1,6 @@
 import places from "@/data/places.json";
 import stations from "@/data/stations.json";
-import { aiPrefs, aiReasons } from "@/lib/aiPrefs";
+import { aiPrefs, aiReasons, resolveStart } from "@/lib/aiPrefs";
 import { fillReasons, reasonInputs } from "@/lib/reasons";
 import { planCourses } from "@/lib/engine";
 import { keywordPrefs } from "@/lib/keywordPrefs";
@@ -24,7 +24,13 @@ export async function POST(req: Request) {
   if (!b.useText && b.prefs) prefs = { ...b.prefs, startId: undefined };
   prefs ??= keywordPrefs(b.useText ? b.text ?? "" : "", targetKm);
   if (!b.useText) prefs.targetKm = targetKm;
-  const startId = (b.useText && prefs.startId) || b.startId || "ST0065";
+  // AI 없이 키워드로 읽을 때도 "OO에서 출발"이면 그곳 옆 대여소를 찾아본다
+  if (b.useText && source === "keyword" && !prefs.startId) {
+    const m = (b.text ?? "").match(/([가-힣A-Za-z0-9]+?)\s*(?:에서|부터)\s*(?:출발|시작)/);
+    if (m) prefs.startId = resolveStart(m[1]);
+  }
+  const picked = b.startId && S[b.startId] ? b.startId : undefined;
+  const startId = (b.useText && prefs.startId) || picked || "ST0065";
   // "다른 코스"는 앞서 본 코스의 식사·카페를 빼고 새 가게로 짠다 (가게가 수천 곳이라 충분하다).
   // 볼거리는 37곳뿐이라 다시 나와도 된다. 빼고 나서 코스가 없으면 빼지 않고 다시 찾는다
   const skip = new Set(b.skip ?? []);

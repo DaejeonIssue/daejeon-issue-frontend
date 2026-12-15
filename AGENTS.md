@@ -54,6 +54,9 @@ npx tsc --noEmit
 |---|---|
 | `src/data/places.json` | 성심당 반경 3km 장소 4,049곳 (볼거리 37, 식사 3,068, 카페·디저트 944). 체인 제외. 손으로 쓴 `desc`는 처음 40곳만이고, 나머지는 공공데이터로 만든 자동 설명(`desc_src`에 "자동") |
 | `scripts/build-data.py` | 프로젝트 파일의 `candidates_3km.csv`, `tashu_stations_coords.csv`로 `places.json`·`stations.json`을 다시 만든다. 손으로 쓴 `desc`는 id 기준으로 지킨다 |
+| `src/data/starts.json` | 출발지로 고를 수 있는 대여소 758곳(4km 안에 식사 장소가 있는 곳). 클라이언트에서 검색하려고 작게 만든 목록 |
+| `src/lib/starts.ts` | 출발 대여소 이름 검색, 가까운 대여소 찾기 (클라이언트에서도 씀) |
+| `src/components/StartPicker.tsx` | 출발 대여소 고르기 시트: 자주 쓰는 4곳, 이름 검색, 내 위치에서 가까운 곳 |
 | `src/data/stations.json` | 대전 전체 타슈 대여소 1,383곳 좌표와 26년 10월 대여 수 (정비·관제용 제외) |
 | `src/lib/types.ts` | 공용 타입 (`Place`, `Prefs`, `Course` 등) |
 | `src/lib/engine.ts` | 코스 엔진. 순수 함수 `planCourses`. 칸별 점수 상위 `TOP_K`(식사·카페 각 90곳)만 조합해서 한 번에 0.2초 안쪽 |
@@ -111,7 +114,7 @@ npx tsc --noEmit
 - `engine.ts`는 **순수 함수로 유지**합니다. 네트워크 호출이나 React 코드를 넣지 마세요.
 - AI 호출은 `aiPrefs.ts` 한 곳에서만 합니다. 실패하거나 키가 없으면 반드시 대체되어야 합니다(조건은 `keywordPrefs`, 추천 이유는 `reasonFallback`, 영수증은 위치·시연 인증 안내). 시연 중에 AI가 죽어도 앱은 돌아가야 합니다.
 - 추천 이유는 `desc`에 있는 사실만 씁니다. 메뉴·가격·맛 평가를 지어내지 않게 프롬프트로 막아 두었으니 이 규칙을 지우지 마세요.
-- AI가 고를 수 있는 분류(`FOOD`, `CAFE`)는 `places.json`의 업종(`sub`)이나 이름에 실제로 들어 있는 글자여야 합니다. 볼거리(`sight`)는 `places.json`의 이름에서 자동으로 만들어지고, 볼거리 `desc`가 프롬프트에 들어갑니다. 꼭 갈 곳(`mustVisit`)은 가게가 수천 곳이라 enum 대신 문자열로 받아 `findShop`으로 찾습니다.
+- AI가 고를 수 있는 분류(`FOOD`, `CAFE`)는 `places.json`의 업종(`sub`)이나 이름에 실제로 들어 있는 글자여야 합니다. 볼거리(`sight`)는 `places.json`의 이름에서 자동으로 만들어지고, 볼거리 `desc`가 프롬프트에 들어갑니다. 출발지(`start`)는 사용자가 말한 그대로 받아 `resolveStart`가 대여소 이름 → 가게·볼거리 옆 대여소 순으로 찾습니다. 꼭 갈 곳(`mustVisit`)은 가게가 수천 곳이라 enum 대신 문자열로 받아 `findShop`으로 찾습니다.
 - 클라이언트 컴포넌트에서 `places.json`·`stations.json`을 import하지 마세요. 번들이 약 2MB 커집니다.
 - **API 키는 서버에서만** 씁니다. 클라이언트 컴포넌트에서 키를 읽거나 Claude를 직접 부르지 마세요.
 - `places.json`의 가게를 지우거나 등급을 바꾸는 일은 팀과 먼저 확인합니다. 영업 확인이 안 된 숨은 가게가 있습니다.

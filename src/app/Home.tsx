@@ -3,17 +3,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ChatSheet, { type ChatMsg } from "@/components/ChatSheet";
 import CourseMap from "@/components/CourseMap";
 import CourseMountain from "@/components/CourseMountain";
+import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
 import { DEFAULT_TEXT, type PlanResult } from "@/lib/planResult";
+import { startName as nameOfStart } from "@/lib/starts";
 import { proofLabel, type Proof } from "@/lib/verify";
 import s from "./page.module.css";
 
-const STARTS = [
-  ["ST0065", "대전역"],
-  ["ST1067", "중앙로역 (성심당 앞)"],
-  ["ST0043", "중구청역"],
-  ["ST0408", "서대전역"],
-] as const;
 const TARGETS = [3, 5, 8, 10];
 const KIND_SHORT: Record<string, string> = { 출발: "출발", 식사: "식사", "카페·디저트": "카페", 볼거리: "볼거리", 도착: "반납" };
 
@@ -48,6 +44,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [msgs, setMsgs] = useState<ChatMsg[]>([HELLO]);
   const [setOpen, setSetOpen] = useState(false);
+  const [pickOpen, setPickOpen] = useState(false);
   const [talked, setTalked] = useState(false);
   // 도착 인증 중 ("위치" | "영수증" | ""): 상단 로딩 막대에 같이 쓴다
   const [verifying, setVerifying] = useState("");
@@ -103,7 +100,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   };
   const earned = c ? c.stops.slice(0, done).reduce((a, x) => a + x.points, 0) : 0;
   const cur = c ? c.stops[Math.min(done, 4)] : null;
-  const startName = STARTS.find(([id]) => id === startId)?.[1] ?? "대여소";
+  const startName = nameOfStart(startId);
   const loading = busy || !!verifying;
 
   return (
@@ -147,12 +144,12 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
             <div className={s.progress} aria-label={`${done}/5칸 완료`}><i style={{ width: `${(done / 5) * 100}%` }} /></div>
 
             <div className={s.opts}>
-              <label className={s.selWrap}>
+              <div className={s.selWrap}>
                 <span className={s.optLabel}>출발</span>
-                <select aria-label="출발 대여소" value={startId} disabled={busy} onChange={(e) => { setStartId(e.target.value); plan({ start: e.target.value }); }}>
-                  {STARTS.map(([id, n]) => <option key={id} value={id}>{n}</option>)}
-                </select>
-              </label>
+                <button className={s.startBtn} aria-label={`출발 대여소: ${startName}. 바꾸기`} disabled={busy} onClick={() => setPickOpen(true)}>
+                  <span>{startName}</span><span aria-hidden>▾</span>
+                </button>
+              </div>
               <div className={s.seg} role="group" aria-label="목표 거리">
                 {TARGETS.map((t) => <button key={t} aria-pressed={t === target} disabled={busy} onClick={() => { setTarget(t); plan({ km: t }); }}>{t}km</button>)}
               </div>
@@ -215,6 +212,11 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
 
         <ChatSheet open={chatOpen} onClose={() => setChatOpen(false)} msgs={msgs} busy={busy} onSend={send}
           suggestions={[DEFAULT_TEXT, "서대전역에서 출발, 국수 먹고 커피 마시고 공원 산책하고 싶어요", "중앙로역 근처에서 3km만 가볍게, 디저트 맛집 위주로"]} />
+
+        {pickOpen && (
+          <StartPicker value={startId} onClose={() => setPickOpen(false)}
+            onPick={(id) => { setPickOpen(false); if (id !== startId) { setStartId(id); plan({ start: id }); } }} />
+        )}
 
         {setOpen && (
           <div className={s.backdrop} onClick={() => setSetOpen(false)}>

@@ -2,7 +2,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import places from "@/data/places.json";
+import { keywordPrefs } from "./keywordPrefs";
 import type { ReasonInput } from "./reasons";
+import { nearestStarts, searchStarts } from "./starts";
 import type { Place, Prefs } from "./types";
 
 const P = places as Place[];
@@ -15,7 +17,6 @@ const FOOD = [
 ] as const;
 const CAFE = ["카페", "빵/도넛", "떡/한과"] as const;
 const SIGHTS = P.filter((p) => p.slot === "볼거리").map((p) => p.name) as [string, ...string[]];
-const STARTS = ["ST0065", "ST1067", "ST0043", "ST0408"] as const;
 const KM = [3, 5, 8, 10] as const;
 
 const PrefsSchema = z.object({
@@ -26,7 +27,7 @@ const PrefsSchema = z.object({
   mustVisit: z.string().nullable().describe("꼭 가고 싶다고 한 가게 이름. 사용자가 말한 그대로"),
   avoidAnchor: z.boolean(),
   targetKm: z.number(),
-  startId: z.enum(STARTS).nullable(),
+  start: z.string().nullable().describe("출발지로 말한 곳 그대로(역, 동, 대여소, 가게 이름 등). 말이 없으면 null"),
 });
 
 const sightList = P.filter((p) => p.slot === "볼거리").map((p) => `- ${p.name}: ${p.desc}`).join("\n");
@@ -54,13 +55,13 @@ ${sightList}
 - targetKm: 총 자전거 이동 거리. 3, 5, 8, 10 중 하나. 숫자를 말하면 가장 가까운 값. "가볍게/짧게/금방/아이와 함께/더워서" 3,
   "적당히" 5, "오래/많이/운동 삼아/하루 종일" 8~10. 거리 언급이 전혀 없으면 사용자 메시지의 기본 목표 거리를 그대로 쓴다.
   시간으로 말하면 타슈 시속 12km로 환산하되 머무는 시간을 감안해 넉넉히 줄인다(예: "2시간" → 5).
-- startId: 대전역·동광장·소제동 쪽 → ST0065, 중앙로역·성심당·은행동 → ST1067, 중구청역·대흥동 → ST0043, 서대전역 → ST0408, 언급 없으면 null.
+- start: 출발하겠다고 말한 곳을 말한 그대로 짧게(예: "대전역", "서대전역", "선화동", "오룡역", "성심당", "충남대병원"). 앱이 대전 타슈 대여소 중 가장 가까운 곳으로 바꾼다. 목적지나 가고 싶은 곳은 넣지 않는다. 언급 없으면 null.
 
 ## 예시
 "성심당은 줄이 너무 길어서 싫어요. 대전역에서 칼국수 먹고 빵 사고 싶어요"
-→ food ["국수/칼국수"], cafe ["빵/도넛"], sight [], mustVisit null, avoidAnchor true, targetKm 기본값, startId "ST0065"
+→ food ["국수/칼국수"], cafe ["빵/도넛"], sight [], mustVisit null, avoidAnchor true, targetKm 기본값, start "대전역"
 "성심당 튀소는 꼭 먹어야 해요! 커피 한잔하고 옛날 건물 구경, 3킬로 정도로"
-→ food [], cafe ["카페"], sight ["대전근현대사전시관", "헤레디움", "테미오래"], mustVisit "성심당", avoidAnchor false, targetKm 3, startId null`;
+→ food [], cafe ["카페"], sight ["대전근현대사전시관", "헤레디움", "테미오래"], mustVisit "성심당", avoidAnchor false, targetKm 3, start null`;
 
 // 같은 상호가 여러 곳이면 유명 가게(앵커) → 숨은 검증 → 나머지 순으로 고른다
 const TIER_ORDER: Record<string, number> = { 앵커: 0, "숨은 검증": 1, "숨은 일반": 2 };
@@ -73,6 +74,22 @@ export function findShop(name: string): Place | undefined {
   if (!q) return undefined;
   return SHOPS.find((p) => p.name === name) ?? SHOPS.find((p) => squash(p.name) === q)
     ?? (q.length >= 2 ? SHOPS.find((p) => squash(p.name).includes(q) || (squash(p.name).length >= 3 && q.includes(squash(p.name)))) : undefined);
+}
+
+/**
+ * 사용자가 말한 출발지 → 출발 대여소 id. 순서: 자주 쓰는 역 이름 → 대여소 이름 검색 → 장소(가게·볼거리) 이름이면 그 옆 대여소.
+ * 못 찾으면 undefined (화면에서 고른 출발지를 그대로 쓴다)
+ */
+export function resolveStart(said: string): string | undefined {
+  const t = said.trim();
+  if (!t) return undefined;
+  const alias = keywordPrefs(t, 5).startId;
+  if (alias) return alias;
+  const st = searchStarts(t, 1)[0];
+  if (st) return st.id;
+  const place = P.find((p) => p.name === t) ?? findShop(t) ?? P.find((p) => p.slot === "볼거리" && p.name.includes(t));
+  if (place) return nearestStarts(place.lat, place.lng, 1)[0]?.id;
+  return undefined;
 }
 
 const nearestKm = (km: number) => KM.reduce((a, b) => (Math.abs(b - km) < Math.abs(a - km) ? b : a));
@@ -98,7 +115,7 @@ export async function aiPrefs(text: string, defaultKm: number): Promise<AiPrefs 
     food: [...o.food], cafe: [...o.cafe], sight: [...o.sight],
     // 꼭 가고 싶은 곳이 유명 가게면 "유명한 곳 피하기"와 부딪히므로 그 한 곳은 허용한다
     avoidAnchor: o.avoidAnchor, mustVisit,
-    targetKm: nearestKm(o.targetKm), startId: o.startId ?? undefined,
+    targetKm: nearestKm(o.targetKm), startId: o.start ? resolveStart(o.start) : undefined,
   };
 }
 
