@@ -59,7 +59,7 @@ export default function VerifyBox({ stop, step, demo, onPass }: { stop: Stop; st
       const image = await shrink(f);
       const r = (await fetch("/api/verify/receipt", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: stop.name, image, mediaType: "image/jpeg" }),
+        body: JSON.stringify({ id: stop.id, name: stop.name, image, mediaType: "image/jpeg" }),
       }).then((x) => x.json())) as ReceiptCheck;
       if (r.ok) onPass({ method: "영수증", storeName: r.storeName || stop.name });
       else setMsg({ ok: false, text: r.storeName ? `영수증 상호: ${r.storeName}. ${r.message}` : r.message });

@@ -52,10 +52,11 @@ npx tsc --noEmit
 
 | 위치 | 역할 |
 |---|---|
-| `src/data/places.json` | 시연용 원도심 40곳 (볼거리 12, 식사 14, 카페·디저트 14) |
-| `src/data/stations.json` | 코스에 쓰는 타슈 대여소 좌표 |
+| `src/data/places.json` | 성심당 반경 3km 장소 4,049곳 (볼거리 37, 식사 3,068, 카페·디저트 944). 체인 제외. 손으로 쓴 `desc`는 처음 40곳만이고, 나머지는 공공데이터로 만든 자동 설명(`desc_src`에 "자동") |
+| `scripts/build-data.py` | 프로젝트 파일의 `candidates_3km.csv`, `tashu_stations_coords.csv`로 `places.json`·`stations.json`을 다시 만든다. 손으로 쓴 `desc`는 id 기준으로 지킨다 |
+| `src/data/stations.json` | 대전 전체 타슈 대여소 1,383곳 좌표와 26년 10월 대여 수 (정비·관제용 제외) |
 | `src/lib/types.ts` | 공용 타입 (`Place`, `Prefs`, `Course` 등) |
-| `src/lib/engine.ts` | 코스 엔진. 순수 함수 `planCourses` |
+| `src/lib/engine.ts` | 코스 엔진. 순수 함수 `planCourses`. 칸별 점수 상위 `TOP_K`(식사·카페 각 90곳)만 조합해서 한 번에 0.2초 안쪽 |
 | `src/lib/aiPrefs.ts` | Claude 호출 세 가지: 사용자 문장 → 조건 JSON, 코스 세 곳의 추천 이유 한 줄, 영수증 사진 → 가게 확인(비전). 모두 구조화 출력 |
 | `src/lib/verify.ts` | 도착 인증 규칙: 반경 100m 거리 계산, 인증 기록 타입 (클라이언트에서도 씀) |
 | `src/app/api/verify/receipt/route.ts` | `POST /api/verify/receipt` 영수증 사진 인증 API |
@@ -67,7 +68,8 @@ npx tsc --noEmit
 | `src/app/api/plan/route.ts` | `POST /api/plan` 코스 생성 API |
 | `src/components/CourseMountain.tsx` | 언덕 길 5칸 화면 |
 | `src/components/CourseMap.tsx` | 실제 지도 화면: 5칸 번호 핀 + 칸 사이 직선 경로(지나온 구간 실선, 남은 구간 점선). 카카오 키 있으면 카카오맵, 없으면 Leaflet+OSM |
-| `src/app/page.tsx` | 메인 화면 (휴대폰 폭 한 화면: 코스 그림 → 요약 → 지금 칸 → 코스 목록, 설정 시트에 시연 모드) |
+| `src/app/page.tsx` | 서버 컴포넌트. 첫 코스를 키워드 규칙으로 만들어 `Home`에 넘긴다. 장소 데이터(약 1.7MB)를 브라우저로 보내지 않으려고 나눴다 |
+| `src/app/Home.tsx` | 메인 화면 (휴대폰 폭 한 화면: 코스 그림 → 요약 → 지금 칸 → 코스 목록, 설정 시트에 시연 모드). 클라이언트 컴포넌트라 `places.json`·`stations.json`을 import하지 않는다 |
 | `src/components/ChatSheet.tsx` | 오른쪽 아래 말풍선 버튼으로 여는 AI 대화창. 문장을 보내면 `/api/plan`으로 코스를 만든다 |
 
 ## 코스 규칙 v1
@@ -109,7 +111,8 @@ npx tsc --noEmit
 - `engine.ts`는 **순수 함수로 유지**합니다. 네트워크 호출이나 React 코드를 넣지 마세요.
 - AI 호출은 `aiPrefs.ts` 한 곳에서만 합니다. 실패하거나 키가 없으면 반드시 대체되어야 합니다(조건은 `keywordPrefs`, 추천 이유는 `reasonFallback`, 영수증은 위치·시연 인증 안내). 시연 중에 AI가 죽어도 앱은 돌아가야 합니다.
 - 추천 이유는 `desc`에 있는 사실만 씁니다. 메뉴·가격·맛 평가를 지어내지 않게 프롬프트로 막아 두었으니 이 규칙을 지우지 마세요.
-- AI가 고를 수 있는 분류(`FOOD`, `CAFE`)는 `places.json`에 실제로 있는 값과 맞아야 합니다. 볼거리(`sight`)와 꼭 갈 곳(`mustVisit`)은 `places.json`의 이름에서 자동으로 만들어지고, 볼거리 `desc`가 프롬프트에 들어갑니다.
+- AI가 고를 수 있는 분류(`FOOD`, `CAFE`)는 `places.json`의 업종(`sub`)이나 이름에 실제로 들어 있는 글자여야 합니다. 볼거리(`sight`)는 `places.json`의 이름에서 자동으로 만들어지고, 볼거리 `desc`가 프롬프트에 들어갑니다. 꼭 갈 곳(`mustVisit`)은 가게가 수천 곳이라 enum 대신 문자열로 받아 `findShop`으로 찾습니다.
+- 클라이언트 컴포넌트에서 `places.json`·`stations.json`을 import하지 마세요. 번들이 약 2MB 커집니다.
 - **API 키는 서버에서만** 씁니다. 클라이언트 컴포넌트에서 키를 읽거나 Claude를 직접 부르지 마세요.
 - `places.json`의 가게를 지우거나 등급을 바꾸는 일은 팀과 먼저 확인합니다. 영업 확인이 안 된 숨은 가게가 있습니다.
 - 커밋 전에 `npm run build`와 `npm run lint`가 통과해야 합니다.
@@ -117,7 +120,8 @@ npx tsc --noEmit
 ## 아직 안 된 것 (당일 구현 예정)
 
 - 지도 경로선은 칸 사이 직선입니다. 실제 자전거 도로 경로가 아닙니다(거리는 엔진의 직선 × 1.3).
-- 숨은 가게 18곳 영업 여부 확인
+- 숨은 가게 영업 여부 확인 (4천여 곳은 공공데이터 기준이라 폐업한 곳이 섞여 있을 수 있음)
+- 자동 설명만 있는 곳은 추천 이유가 "업종·구·대여소 거리" 수준으로 짧게 나옴
 
 ## Next.js 주의 사항
 

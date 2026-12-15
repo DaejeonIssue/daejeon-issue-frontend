@@ -9,10 +9,12 @@ const P = places as Place[];
 
 // 엔진은 장소의 sub(업종) 또는 이름에 이 문자열이 들어 있으면 취향 일치로 본다.
 // 그래서 AI에게는 데이터에 실제로 있는 값만 고르게 한다.
-const FOOD = ["국수/칼국수", "돼지고기", "소고기", "중국집", "분식", "백반/한정식", "베트남", "음식점"] as const;
-const CAFE = ["카페", "빵/도넛"] as const;
+const FOOD = [
+  "국수/칼국수", "냉면", "돼지고기", "소고기", "닭/오리", "곱창", "족발/보쌈", "중국집", "마라탕", "분식", "백반/한정식", "국/탕/찌개",
+  "치킨", "경양식", "돈가스", "일식", "횟집", "해산물", "베트남", "피자", "파스타", "음식점",
+] as const;
+const CAFE = ["카페", "빵/도넛", "떡/한과"] as const;
 const SIGHTS = P.filter((p) => p.slot === "볼거리").map((p) => p.name) as [string, ...string[]];
-const VISITABLE = P.filter((p) => p.slot !== "볼거리").map((p) => p.name) as [string, ...string[]];
 const STARTS = ["ST0065", "ST1067", "ST0043", "ST0408"] as const;
 const KM = [3, 5, 8, 10] as const;
 
@@ -21,7 +23,7 @@ const PrefsSchema = z.object({
   food: z.array(z.enum(FOOD)),
   cafe: z.array(z.enum(CAFE)),
   sight: z.array(z.enum(SIGHTS)),
-  mustVisit: z.enum(VISITABLE).nullable(),
+  mustVisit: z.string().nullable().describe("꼭 가고 싶다고 한 가게 이름. 사용자가 말한 그대로"),
   avoidAnchor: z.boolean(),
   targetKm: z.number(),
   startId: z.enum(STARTS).nullable(),
@@ -38,14 +40,16 @@ const SYSTEM = `너는 대전 원도심 타슈(공영자전거) 여행 앱에서
 ## 필드별 규칙
 - summary: 사용자가 원하는 것을 존댓말 한 문장으로. 조건에 담지 못한 요청(예: 비 오는 날, 아이 동반)이 있으면 여기에 남긴다.
 - food: 먹고 싶다고 말하거나 분명히 암시한 음식만. 말이 없으면 빈 배열.
-  국수/칼국수(냉면·우동·면 포함), 돼지고기(삼겹살·두루치기·고깃집), 소고기(한우·소고기 구이), 중국집(짜장·짬뽕·탕수육),
-  분식(떡볶이·김밥·만두), 백반/한정식(집밥·한식 백반), 베트남(쌀국수·동남아),
+  국수/칼국수(우동·면 포함), 냉면(냉면·밀면), 돼지고기(삼겹살·두루치기·고깃집), 소고기(한우·소고기 구이), 닭/오리(닭갈비·오리구이),
+  곱창(곱창·막창), 족발/보쌈, 중국집(짜장·짬뽕·탕수육), 마라탕(마라탕·훠궈), 분식(떡볶이·김밥·만두), 백반/한정식(집밥·한식 백반),
+  국/탕/찌개(국밥·해장국·찌개·삼계탕), 치킨, 경양식(옛날 돈가스·함박스테이크), 돈가스(일식 돈가스·카레·덮밥), 일식(초밥·라멘·일식 전반),
+  횟집(회), 해산물(조개구이·해물찜·생선구이), 베트남(쌀국수·동남아), 피자, 파스타(파스타·스테이크·양식),
   음식점(대전 대표 노포·유명 맛집을 원할 때만. 이 분류는 ${anchorNames} 같은 유명 가게다).
   "고기"처럼 넓게 말하면 돼지고기와 소고기를 둘 다 넣는다.
-- cafe: 카페(커피·음료·쉬어 가기), 빵/도넛(빵집·디저트·도넛·계란빵). 말이 없으면 빈 배열.
+- cafe: 카페(커피·음료·쉬어 가기), 빵/도넛(빵집·디저트·도넛·계란빵), 떡/한과(떡집·전통 디저트). 말이 없으면 빈 배열.
 - sight: 아래 볼거리 중 사용자가 원하는 분위기와 맞는 곳의 이름. 이름을 직접 말하지 않아도 설명을 보고 골라도 된다(예: "옛날 건물" → 일제강점기·근대 건축이 언급된 곳). 0~4곳. 말이 없으면 빈 배열.
 ${sightList}
-- mustVisit: 사용자가 특정 가게 이름을 대며 "꼭 가고 싶다"고 했을 때만 그 이름. 아니면 null. 피하고 싶다고 한 가게는 절대 넣지 않는다.
+- mustVisit: 사용자가 특정 가게 이름을 대며 "꼭 가고 싶다"고 했을 때만 그 가게 이름을 말한 그대로. 아니면 null. 볼거리는 여기에 넣지 않고 sight에 넣는다. 피하고 싶다고 한 가게는 절대 넣지 않는다.
 - avoidAnchor: 붐비는 곳, 웨이팅, 줄 서기, 관광객 많은 곳, 유명한 곳을 피하고 싶다는 뜻이 있거나 "숨은 곳", "현지인만 아는 곳"을 원하면 true. 아니면 false.
 - targetKm: 총 자전거 이동 거리. 3, 5, 8, 10 중 하나. 숫자를 말하면 가장 가까운 값. "가볍게/짧게/금방/아이와 함께/더워서" 3,
   "적당히" 5, "오래/많이/운동 삼아/하루 종일" 8~10. 거리 언급이 전혀 없으면 사용자 메시지의 기본 목표 거리를 그대로 쓴다.
@@ -57,6 +61,19 @@ ${sightList}
 → food ["국수/칼국수"], cafe ["빵/도넛"], sight [], mustVisit null, avoidAnchor true, targetKm 기본값, startId "ST0065"
 "성심당 튀소는 꼭 먹어야 해요! 커피 한잔하고 옛날 건물 구경, 3킬로 정도로"
 → food [], cafe ["카페"], sight ["대전근현대사전시관", "헤레디움", "테미오래"], mustVisit "성심당", avoidAnchor false, targetKm 3, startId null`;
+
+// 같은 상호가 여러 곳이면 유명 가게(앵커) → 숨은 검증 → 나머지 순으로 고른다
+const TIER_ORDER: Record<string, number> = { 앵커: 0, "숨은 검증": 1, "숨은 일반": 2 };
+const SHOPS = P.filter((p) => p.slot !== "볼거리").sort((a, b) => (TIER_ORDER[a.tier] ?? 3) - (TIER_ORDER[b.tier] ?? 3));
+const squash = (t: string) => t.replace(/\s|본점|\(.*?\)/g, "");
+
+/** AI가 돌려준 가게 이름을 실제 장소로 바꾼다. 정확히 같은 이름 → 공백·"본점" 빼고 같은 이름 → 한쪽이 다른 쪽을 포함 */
+export function findShop(name: string): Place | undefined {
+  const q = squash(name);
+  if (!q) return undefined;
+  return SHOPS.find((p) => p.name === name) ?? SHOPS.find((p) => squash(p.name) === q)
+    ?? (q.length >= 2 ? SHOPS.find((p) => squash(p.name).includes(q) || (squash(p.name).length >= 3 && q.includes(squash(p.name)))) : undefined);
+}
 
 const nearestKm = (km: number) => KM.reduce((a, b) => (Math.abs(b - km) < Math.abs(a - km) ? b : a));
 
@@ -75,7 +92,7 @@ export async function aiPrefs(text: string, defaultKm: number): Promise<AiPrefs 
   });
   if (res.stop_reason === "refusal" || !res.parsed_output) return null;
   const o = res.parsed_output;
-  const mustVisit = o.mustVisit ? P.find((p) => p.name === o.mustVisit)?.id : undefined;
+  const mustVisit = o.mustVisit ? findShop(o.mustVisit)?.id : undefined;
   return {
     summary: o.summary,
     food: [...o.food], cafe: [...o.cafe], sight: [...o.sight],
