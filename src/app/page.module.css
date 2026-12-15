@@ -60,7 +60,7 @@
 
 /* 버튼 (VerifyBox도 씀) */
 .row{display:flex;gap:8px;margin-top:12px}
-.go{background:var(--brand);color:#fff;flex:1}
+.go{background:var(--brand);color:#fff;flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .go:hover:not(:disabled){background:var(--brand-d)}
 .go:disabled{opacity:.6}
 .ghost,.ghostBtn{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);color:var(--ink);background:var(--card);text-decoration:none;font-weight:700}
@@ -112,7 +112,8 @@
 .mine .bubble{background:var(--brand);color:#fff;border-radius:18px 18px 4px 18px}
 .fallback{display:block;margin-top:6px;font-size:12px;color:var(--mute)}
 .bubbleBtn{display:block;width:100%;margin-top:10px;min-height:40px;background:var(--lime);color:var(--acc-ink);font-size:15px}
-.typing{display:flex;gap:4px;padding:14px 16px}
+.typing{display:flex;align-items:center;gap:4px;padding:12px 14px}
+.typing span{margin-left:6px;font-size:14px;color:var(--mute)}
 .typing i{width:7px;height:7px;border-radius:50%;background:var(--brand);animation:blink 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}
 .typing i:nth-child(3){animation-delay:.3s}
@@ -141,3 +142,31 @@
 
 .toast{position:fixed;z-index:60;left:50%;top:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
 .on{opacity:1}
+
+/* 로딩 표시 */
+.spinner{display:inline-block;width:22px;height:22px;border-radius:50%;border:3px solid #0f9f4f33;border-top-color:var(--brand);animation:spin .8s linear infinite;flex:none;vertical-align:-5px}
+.spinSm{width:16px;height:16px;border-width:2.5px;vertical-align:-3px}
+.spinW{border-color:#ffffff55;border-top-color:#fff}
+.verifyMsg .spinner{margin-right:6px}
+.inline{display:inline-flex;align-items:center;gap:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loadBar{position:sticky;top:64px;z-index:19;height:3px;margin-bottom:-3px;overflow:hidden;opacity:0;transition:opacity .2s}
+.loadBar::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,var(--lime),var(--brand),transparent);animation:slide 1s ease-in-out infinite}
+.loadOn{opacity:1}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.sceneLoad{position:absolute;z-index:1001;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:#ffffffb3;backdrop-filter:blur(2px);font-weight:700;color:var(--brand-d)}
+.dim .card,.dim .list{opacity:.55;transition:opacity .2s}
+@media(prefers-reduced-motion:reduce){.spinner{animation-duration:2s}.loadBar::after{animation:none;width:100%}}
+
+/* 출발 대여소 고르기 */
+.startBtn{flex:1;min-height:42px;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:15px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.startBtn{min-width:0}
+.startBtn span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.startBtn span:last-child{flex:none;color:var(--mute)}
+.selWrap{min-width:0}
+.ghostBtn{min-height:46px;border-radius:14px;background:var(--card);border:1.5px solid var(--brand);color:var(--brand-d);font-weight:700;font-size:15px}
+.startSearch{min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;color:var(--ink)}
+.startList{display:flex;flex-direction:column;gap:6px}
+.startRow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:15px;text-align:left}
+.startRow small{color:var(--mute);font-size:13px;flex:none}
+.startRow[aria-pressed=true]{border-color:var(--brand);background:#eaf7e6;font-weight:700}

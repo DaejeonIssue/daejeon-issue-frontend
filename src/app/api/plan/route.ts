@@ -1,6 +1,6 @@
 import places from "@/data/places.json";
 import stations from "@/data/stations.json";
-import { aiPrefs, aiReasons } from "@/lib/aiPrefs";
+import { aiPrefs, aiReasons, resolveStart } from "@/lib/aiPrefs";
 import { fillReasons, reasonInputs } from "@/lib/reasons";
 import { planCourses } from "@/lib/engine";
 import { keywordPrefs } from "@/lib/keywordPrefs";
@@ -24,9 +24,19 @@ export async function POST(req: Request) {
   if (!b.useText && b.prefs) prefs = { ...b.prefs, startId: undefined };
   prefs ??= keywordPrefs(b.useText ? b.text ?? "" : "", targetKm);
   if (!b.useText) prefs.targetKm = targetKm;
-  const startId = (b.useText && prefs.startId) || b.startId || "ST0065";
-  const all = planCourses(P, S, startId, prefs, { seed: b.seed });
+  // AI 없이 키워드로 읽을 때도 "OO에서 출발"이면 그곳 옆 대여소를 찾아본다
+  if (b.useText && source === "keyword" && !prefs.startId) {
+    const m = (b.text ?? "").match(/([가-힣A-Za-z0-9]+?)\s*(?:에서|부터)\s*(?:출발|시작)/);
+    if (m) prefs.startId = resolveStart(m[1]);
+  }
+  const picked = b.startId && S[b.startId] ? b.startId : undefined;
+  const startId = (b.useText && prefs.startId) || picked || "ST0065";
+  // "다른 코스"는 앞서 본 코스의 식사·카페를 빼고 새 가게로 짠다 (가게가 수천 곳이라 충분하다).
+  // 볼거리는 37곳뿐이라 다시 나와도 된다. 빼고 나서 코스가 없으면 빼지 않고 다시 찾는다
   const skip = new Set(b.skip ?? []);
+  const seenShops = [...skip].flatMap((k) => k.split("-").slice(0, 2)).filter((id) => id !== prefs.mustVisit);
+  let all = planCourses(P, S, startId, prefs, { seed: b.seed, exclude: seenShops });
+  if (!all.length && seenShops.length) all = planCourses(P, S, startId, prefs, { seed: b.seed });
   const course = all.find((c) => !skip.has(c.key)) ?? all[0] ?? null;
 
   // 추천 이유 한 줄: 식사·카페·볼거리 세 칸. AI가 실패해도 설명 기반 문구로 채운다
@@ -37,5 +47,5 @@ export async function POST(req: Request) {
     catch (e) { console.error("추천 이유 생성 실패, 설명으로 대체", e); }
     fillReasons(course, reasons);
   }
-  return Response.json({ prefs: { ...prefs, startId }, source, reasonSource, count: all.length, course });
+  return Response.json({ prefs: { ...prefs, startId }, source, reasonSource, count: all.total, course });
 }

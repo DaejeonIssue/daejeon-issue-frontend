@@ -58,7 +58,7 @@ export default function ChatSheet({ open, onClose, msgs, busy, onSend, suggestio
             </div>
           ))}
           {busy && (
-            <div className={s.bubbleRow}><div className={`${s.bubble} ${s.typing}`} aria-label="코스 만드는 중"><i /><i /><i /></div></div>
+            <div className={s.bubbleRow}><div className={`${s.bubble} ${s.typing}`} role="status"><i /><i /><i /><span>AI가 코스를 짜는 중이에요</span></div></div>
           )}
           {fresh && !busy && (
             <div className={s.sugs}>

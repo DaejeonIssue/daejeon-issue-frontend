@@ -23,11 +23,17 @@ const hit = (keys: string[], p: Place) => keys.some((k) => p.sub.includes(k) || 
 
 function toStop(p: Place, stations: Record<string, Station>): Stop {
   return {
-    kind: p.slot, name: p.name, sub: p.sub, tier: p.tier, note: p.note, desc: p.desc, address: p.address, lat: p.lat, lng: p.lng,
+    id: p.id, kind: p.slot, name: p.name, sub: p.sub, tier: p.tier, note: p.note, desc: p.desc, address: p.address, lat: p.lat, lng: p.lng,
     tashuName: stations[p.tashu_id]?.name, tashuM: p.tashu_m,
     points: p.slot === "볼거리" ? RULES.points["볼거리"] : RULES.points[p.tier],
   };
 }
+
+/** 점수순 코스 (위쪽 limit개만) + 조건을 만족한 전체 조합 수 */
+export type CourseList = Course[] & { total: number };
+
+/** 후보가 수천 곳이라 칸별로 미리 점수를 매겨 상위 몇 곳만 조합한다 (식사 × 카페 × 볼거리 전부 돌리면 1억 번이 넘는다) */
+export const TOP_K = { meal: 90, cafe: 90 };
 
 /**
  * 출발 대여소 → 식사 → 카페·디저트 → 볼거리 → 볼거리 옆 대여소(반납) 코스를 점수순으로 돌려준다.
@@ -35,48 +41,83 @@ function toStop(p: Place, stations: Record<string, Station>): Stop {
  */
 export function planCourses(
   places: Place[], stations: Record<string, Station>, startId: string, prefs: Prefs,
-  opts: { seed?: number; exclude?: string[] } = {},
-): Course[] {
+  opts: { seed?: number; exclude?: string[]; limit?: number } = {},
+): CourseList {
   const start = stations[startId];
-  if (!start) return [];
+  if (!start) return Object.assign([], { total: 0 });
   const ex = new Set(opts.exclude ?? []);
-  const by = (s: string) => places.filter((p) => p.slot === s && !ex.has(p.id));
-  const meals = by("식사"), cafes = by("카페·디저트"), sights = by("볼거리");
   const T = Math.min(RULES.maxTotalM, (prefs.targetKm || 5) * 1000);
   const min = Math.max(RULES.minTotalM, T * 0.5);
   let rnd = opts.seed || 1;
   const noise = () => ((rnd = (rnd * 16807) % 2147483647), rnd / 2147483647);
-  const out: Course[] = [];
+  const S: [number, number] = [start.lat, start.lng];
+  const dist = (a: Place | Station, b: Place | Station) => haversine([a.lat, a.lng], [b.lat, b.lng]) * RULES.road;
+  const fromStart = (p: Place) => haversine(S, [p.lat, p.lng]) * RULES.road;
+  const must = (p: Place) => p.id === prefs.mustVisit;
 
-  for (const m of meals) for (const c of cafes) for (const s of sights) {
-    if (prefs.mustVisit && ![m.id, c.id, s.id].includes(prefs.mustVisit)) continue;
-    // 꼭 가고 싶다고 한 곳은 앵커 수에서 뺀다
-    const anchors = [m, c].filter((p) => p.tier === "앵커" && p.id !== prefs.mustVisit).length;
-    if (anchors > (prefs.avoidAnchor ? 0 : RULES.maxAnchor)) continue;
-    const end = stations[s.tashu_id];
-    if (!end) continue;
-    const pts: [number, number][] = [[start.lat, start.lng], [m.lat, m.lng], [c.lat, c.lng], [s.lat, s.lng], [end.lat, end.lng]];
-    const legs = pts.slice(1).map((p, i) => haversine(pts[i], p) * RULES.road);
-    const d = legs.reduce((a, b) => a + b, 0);
-    if (d > T || d < min || legs.some((l) => l > RULES.maxLegM)) continue;
+  // 칸별 개별 점수: 등급 + 취향 + 출발지에서 가까움 + "다른 코스"용 흔들기
+  const pick = (slot: string, keys: string[], hitBonus: number, missPenalty: number, k: number, maxFromStart: number) => {
+    const xs = places
+      .filter((p) => p.slot === slot && !ex.has(p.id))
+      .map((p) => ({ p, d0: fromStart(p) }))
+      .filter((x) => x.d0 <= maxFromStart || must(x.p))
+      .map((x) => {
+        let sc = (RULES.tierScore[x.p.tier] ?? 0) - (0.4 * x.d0) / 1000;
+        if (keys.length) sc += hit(keys, x.p) ? hitBonus : missPenalty;
+        if (must(x.p)) sc += 1000;
+        sc += noise() * (opts.seed ? 3 : 0.01);
+        return { ...x, sc };
+      })
+      .sort((a, b) => b.sc - a.sc);
+    return k ? xs.slice(0, k) : xs;
+  };
+  // 식사는 첫 구간이라 4km 안, 카페·볼거리는 총거리 안
+  const meals = pick("식사", prefs.food, 5, -3, TOP_K.meal, Math.min(RULES.maxLegM, T));
+  const cafes = pick("카페·디저트", prefs.cafe, 4, 0, TOP_K.cafe, T);
+  const sights = pick("볼거리", prefs.sight, 4, 0, 0, T);
+  const mustSlot = prefs.mustVisit ? places.find(must)?.slot : undefined;
 
-    let score = RULES.tierScore[m.tier] + RULES.tierScore[c.tier] - (0.4 * d) / 1000;
-    if (prefs.food.length) score += hit(prefs.food, m) ? 5 : -3;
-    if (prefs.cafe.length && hit(prefs.cafe, c)) score += 4;
-    if (prefs.sight.length && hit(prefs.sight, s)) score += 4;
-    score += noise() * (opts.seed ? 3 : 0.01);
+  // 볼거리 → 반납 대여소 거리는 볼거리마다 한 번만 계산
+  const sightEnd = sights.map(({ p }) => { const end = stations[p.tashu_id]; return end ? { end, d: dist(p, end) } : null; });
+  // 조합은 수십만 개가 나오므로 숫자만 모아 정렬하고, 위쪽 limit개만 Course로 만든다
+  const hits: { score: number; m: Place; c: Place; s: Place; end: Station; legs: number[]; d: number }[] = [];
 
-    const stops: Stop[] = [
-      { kind: "출발", name: start.name, sub: "타슈 대여소", tier: "출발", lat: start.lat, lng: start.lng, points: RULES.points["출발"] },
-      toStop(m, stations), toStop(c, stations), toStop(s, stations),
-      { kind: "도착", name: end.name, sub: "타슈 반납 대여소", tier: "도착", lat: end.lat, lng: end.lng, points: RULES.points["도착"] },
-    ];
-    out.push({
-      stops, legs: legs.map(Math.round), meters: Math.round(d),
-      minutes: Math.round((d / 1000 / RULES.bikeKmh) * 60),
-      points: stops.reduce((a, x) => a + x.points, 0),
-      key: [m.id, c.id, s.id].join("-"), score,
-    });
+  for (const M of meals) {
+    if (mustSlot === "식사" && !must(M.p)) continue;
+    for (const C of cafes) {
+      if (mustSlot === "카페·디저트" && !must(C.p)) continue;
+      // 꼭 가고 싶다고 한 곳은 앵커 수에서 뺀다
+      const anchors = [M.p, C.p].filter((p) => p.tier === "앵커" && !must(p)).length;
+      if (anchors > (prefs.avoidAnchor ? 0 : RULES.maxAnchor)) continue;
+      const l2 = dist(M.p, C.p);
+      if (l2 > RULES.maxLegM || M.d0 + l2 > T) continue;
+      sights.forEach((X, si) => {
+        if (mustSlot === "볼거리" && !must(X.p)) return;
+        const e = sightEnd[si];
+        if (!e) return;
+        const l3 = dist(C.p, X.p);
+        const legs = [M.d0, l2, l3, e.d];
+        const d = M.d0 + l2 + l3 + e.d;
+        if (d > T || d < min || l3 > RULES.maxLegM || e.d > RULES.maxLegM) return;
+        // 개별 점수에 이미 출발지 거리가 들어가 있으니 여기선 남은 구간만 뺀다
+        const score = M.sc + C.sc + X.sc - (0.4 * (l2 + l3 + e.d)) / 1000;
+        hits.push({ score, m: M.p, c: C.p, s: X.p, end: e.end, legs, d });
+      });
+    }
   }
-  return out.sort((a, b) => b.score - a.score);
+  hits.sort((a, b) => b.score - a.score);
+  const out = hits.slice(0, opts.limit ?? 200).map(({ score, m, c, s, end, legs, d }): Course => {
+        const stops: Stop[] = [
+          { kind: "출발", name: start.name, sub: "타슈 대여소", tier: "출발", lat: start.lat, lng: start.lng, points: RULES.points["출발"] },
+          toStop(m, stations), toStop(c, stations), toStop(s, stations),
+          { kind: "도착", name: end.name, sub: "타슈 반납 대여소", tier: "도착", lat: end.lat, lng: end.lng, points: RULES.points["도착"] },
+        ];
+        return {
+          stops, legs: legs.map(Math.round), meters: Math.round(d),
+          minutes: Math.round((d / 1000 / RULES.bikeKmh) * 60),
+          points: stops.reduce((a, x) => a + x.points, 0),
+          key: [m.id, c.id, s.id].join("-"), score,
+        };
+  });
+  return Object.assign(out, { total: hits.length });
 }

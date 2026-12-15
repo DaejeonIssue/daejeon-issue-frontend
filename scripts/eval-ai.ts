@@ -8,6 +8,7 @@ import stations from "../src/data/stations.json";
 import { aiPrefs, aiReasons } from "../src/lib/aiPrefs";
 import { planCourses } from "../src/lib/engine";
 import { reasonInputs } from "../src/lib/reasons";
+import { startName } from "../src/lib/starts";
 import type { Place, Prefs, Station } from "../src/lib/types";
 
 const P = places as Place[];
@@ -31,6 +32,7 @@ const CASES: [string, Record<string, Check>][] = [
   }],
   ["관광객 많은 데 말고 현지인만 아는 골목 느낌으로", { "앵커 피함": (p) => p.avoidAnchor, "볼거리 고름": (p) => p.sight.length > 0 }],
   ["사진 찍기 좋은 벽화 보고 싶어요", { "벽화마을": (p) => p.sight.includes("대동벽화마을") }],
+  ["선화동에서 출발해서 국밥 한 그릇 먹고 싶어요", { "선화동 출발": (p) => !!p.startId && startName(p.startId).includes("선화"), "국밥": (p) => p.food.includes("국/탕/찌개") }],
   ["그냥 아무거나 추천해 주세요", { "조건 비움": (p) => !p.food.length && !p.cafe.length && !p.avoidAnchor && p.targetKm === 5 }],
 ];
 
