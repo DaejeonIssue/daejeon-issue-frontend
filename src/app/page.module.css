@@ -14,26 +14,36 @@
 .iconBtn:hover{background:#ffffff22}
 .demoBadge{font-size:12px;font-weight:700;background:var(--lime);color:var(--acc-ink);padding:3px 8px;border-radius:99px}
 
-/* 코스 그림 */
-.scene{position:relative;background:#eaf8d6;overflow:hidden;isolation:isolate}
+/* 지도 (코스 길 스타일) + 위에 뜨는 칩 */
+.scene{position:relative;height:clamp(320px,56dvh,540px);background:#eaf8d6;overflow:hidden;isolation:isolate}
 .empty{padding:40px 20px;margin:0}
-.viewTabs{position:absolute;z-index:1000;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:99px;background:#ffffffcc;box-shadow:0 2px 8px #0002}
-.viewTabs button{min-height:34px;padding:0 16px;border-radius:99px;background:transparent;color:var(--mute);font-size:14px}
-.viewTabs button[aria-selected=true]{background:var(--brand);color:#fff}
+.chips{position:absolute;z-index:700;top:10px;left:10px;display:flex;gap:4px;pointer-events:none}
+.chips span{padding:4px 10px;border-radius:99px;background:#fffffff2;box-shadow:0 2px 8px #0b3a1a26;font-size:12px;color:var(--mute);white-space:nowrap}
+.chips b{font:400 17px/1 var(--font-jua),sans-serif;color:var(--ink);margin-right:2px}
+.ptsChip b{color:var(--brand)}
+.mapBtns{position:absolute;z-index:700;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.mapBtns button{min-width:44px;min-height:40px;padding:0 10px;border-radius:12px;background:#fffffff2;color:var(--brand-d);font-size:13px;box-shadow:0 2px 8px #0b3a1a26;display:grid;place-items:center}
+.mapBtns button[aria-pressed=true]{background:#1a73e8;color:#fff}
+.nextChip{position:absolute;z-index:700;left:10px;right:10px;bottom:24px;margin:0 auto;width:fit-content;max-width:calc(100% - 20px);padding:8px 14px;border-radius:14px;background:#0a5a2cf0;color:#fff;font-size:14px;line-height:1.35;text-align:center;box-shadow:0 4px 14px #0004;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nextChip b{color:var(--lime)}
 
-/* 아래 시트: 그림 위로 살짝 겹친다 */
-.sheet{position:relative;margin-top:-14px;background:var(--bg);border-radius:24px 24px 0 0;padding:16px 14px 0}
-.stats{display:grid;grid-template-columns:1fr 1fr 1.2fr;background:var(--card);border-radius:18px;padding:12px 4px;box-shadow:0 2px 10px #0b3a1a12}
-.stats>div{text-align:center;border-left:1px solid var(--line)}
-.stats>div:first-child{border:0}
-.stats b{font:400 30px/1 var(--font-jua),sans-serif}
-.stats span{font-size:14px;color:var(--mute);margin-left:3px}
-.stats small{display:block;font-size:12px;color:var(--mute);margin-top:4px}
-.ptsBox b{color:var(--brand)}
-.progress{height:8px;border-radius:99px;background:var(--line);margin:10px 4px 0;overflow:hidden}
-.progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--brand),var(--lime));transition:width .4s}
+/* 아래 시트: 지도 위로 살짝 겹친다 */
+.sheet{position:relative;z-index:1;margin-top:-16px;background:var(--bg);border-radius:20px 20px 0 0;padding:12px 14px 0}
+/* 5칸 진행 줄 */
+.strip{list-style:none;margin:0 4px;padding:0;display:flex;justify-content:space-between;position:relative}
+.strip::before{content:"";position:absolute;left:16px;right:16px;top:15px;height:4px;border-radius:2px;background:var(--line)}
+.strip li{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+.strip button{min-height:0;width:32px;height:32px;padding:0;border-radius:50%;background:var(--card);border:2px solid var(--line);color:var(--mute);font-size:13px}
+.strip .done button{background:var(--brand);border-color:var(--brand);color:#fff}
+.strip .cur button{background:var(--lime);border-color:#fff;color:var(--acc-ink);box-shadow:0 0 0 3px var(--lime)}
+.strip small{font-size:11px;color:var(--mute)}
+.strip .cur small{color:var(--brand-d);font-weight:700}
+.more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;background:transparent;color:var(--brand-d);font-size:14px}
+.moreBody{padding-bottom:6px}
+.tagsInline{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.tagsInline .tag{font-size:12px;padding:2px 8px;font-weight:500}
 
-.opts{display:flex;gap:8px;margin-top:12px;align-items:stretch;flex-wrap:wrap}
+.opts{display:flex;gap:8px;margin-top:8px;align-items:stretch;flex-wrap:wrap}
 .selWrap{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 4px 0 12px;flex:1 1 150px}
 .optLabel{font-size:13px;font-weight:700;color:var(--brand)}
 .selWrap select{flex:1;min-height:42px;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:15px}
@@ -42,8 +52,8 @@
 .seg button[aria-pressed=true]{background:var(--brand);color:#fff}
 
 /* 지금 칸 카드 */
-.card{background:var(--card);border-radius:20px;padding:16px;margin-top:12px;box-shadow:0 4px 16px #0b3a1a14;border:2px solid var(--lime)}
-.card h3{font-size:25px;margin:6px 0 8px}
+.card{background:var(--card);border-radius:20px;padding:14px 16px;margin-top:10px;box-shadow:0 4px 16px #0b3a1a14;border:2px solid var(--lime)}
+.card h3{font-size:24px;margin:4px 0 8px}
 .step{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--brand-d)}
 .step em{font-style:normal;font-weight:500;color:var(--mute);margin-left:auto;font-size:13px}
 .stepNo{background:var(--lime);color:var(--acc-ink);padding:2px 9px;border-radius:99px;font-size:13px}
@@ -69,9 +79,6 @@
 .bad{background:#ffe3e0;color:#7a1d12}
 
 /* 코스 목록: 세로 타임라인 */
-.listHead{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 4px}
-.listHead h2{font-size:20px}
-.textBtn{display:flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border-radius:99px;background:var(--lime-l);color:var(--brand-d);font-size:14px}
 .list{list-style:none;margin:0;padding:0}
 .list li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 2px}
 .list li:not(:last-child)::after{content:"";position:absolute;left:17px;top:42px;bottom:-10px;width:2px;background:var(--line)}
@@ -85,7 +92,6 @@
 .km{font-size:12px;color:var(--mute);text-align:right;line-height:1.4}
 .km b{display:block;color:var(--brand);font-size:13px}
 .proof{color:var(--brand);font-weight:700}
-.hint{margin:12px 2px 0;font-size:13px;color:var(--mute);text-align:center}
 
 /* 말풍선 버튼 */
 .fab{position:fixed;z-index:30;bottom:20px;right:max(16px,calc(50% - 230px + 16px));display:flex;align-items:center;gap:8px;min-height:60px;min-width:60px;justify-content:center;padding:0 17px;border-radius:99px;background:var(--brand);color:#fff;box-shadow:0 8px 24px #0a5a2a55,0 0 0 4px #ffffffcc}
@@ -155,7 +161,7 @@
 .loadOn{opacity:1}
 @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .sceneLoad{position:absolute;z-index:1001;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:#ffffffb3;backdrop-filter:blur(2px);font-weight:700;color:var(--brand-d)}
-.dim .card,.dim .list{opacity:.55;transition:opacity .2s}
+.dim .card,.dim .list,.dim .strip{opacity:.55;transition:opacity .2s}
 @media(prefers-reduced-motion:reduce){.spinner{animation-duration:2s}.loadBar::after{animation:none;width:100%}}
 
 /* 출발 대여소 고르기 */

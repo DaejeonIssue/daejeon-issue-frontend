@@ -1,8 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ChatSheet, { type ChatMsg } from "@/components/ChatSheet";
-import CourseMap from "@/components/CourseMap";
-import CourseMountain from "@/components/CourseMountain";
+import CourseMap, { type Focus } from "@/components/CourseMap";
 import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
 import { DEFAULT_TEXT, type PlanResult } from "@/lib/planResult";
@@ -40,8 +39,9 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const [proofs, setProofs] = useState<Proof[]>([]);
   // 시연 모드: 위치 확인 없이 인증 (발표장이 원도심이 아니라서). 영수증 인증은 시연 모드에서도 실제 AI로 확인한다
   const [demo, setDemo] = useState(false);
-  // 언덕 길 화면과 실제 지도 화면 전환
-  const [view, setView] = useState<"hill" | "map">("hill");
+  // 지도 보기: 타고 가는 중엔 지금 구간을 확대, 버튼으로 전체 코스
+  const [focus, setFocus] = useState<Focus>("leg");
+  const [listOpen, setListOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [msgs, setMsgs] = useState<ChatMsg[]>([HELLO]);
   const [setOpen, setSetOpen] = useState(false);
@@ -99,20 +99,37 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     flash(`${c.stops[done].name} 인증 완료 +${c.stops[done].points}P`);
     setProofs([...proofs, p]);
     setDone(done + 1);
+    setFocus("leg");
   };
   const earned = c ? c.stops.slice(0, done).reduce((a, x) => a + x.points, 0) : 0;
   const cur = c ? c.stops[Math.min(done, 4)] : null;
   const startName = nameOfStart(startId);
   const loading = busy || !!verifying;
 
+  // 내 위치: 버튼을 누르면 위치를 계속 받아 지도에 파란 점으로 보여 준다
+  const [me, setMe] = useState<[number, number] | null>(null);
+  const watch = useRef<number | null>(null);
+  const toggleMe = () => {
+    if (watch.current !== null) { navigator.geolocation.clearWatch(watch.current); watch.current = null; setMe(null); return; }
+    if (!navigator.geolocation) { flash("위치를 지원하지 않는 브라우저예요"); return; }
+    watch.current = navigator.geolocation.watchPosition(
+      (p) => setMe([p.coords.latitude, p.coords.longitude]),
+      () => { flash("내 위치를 못 찾았어요. 위치 권한을 확인해 주세요"); if (watch.current !== null) navigator.geolocation.clearWatch(watch.current); watch.current = null; setMe(null); },
+      { enableHighAccuracy: true, maximumAge: 5000 },
+    );
+  };
+  useEffect(() => () => { if (watch.current !== null) navigator.geolocation.clearWatch(watch.current); }, []);
+  const onLeg = !!c && done >= 1 && done <= 4;
+  const legM = onLeg ? c.legs[done - 1] : 0;
+
   return (
     <div className={s.page}>
       <div className={s.app}>
         <header className={s.bar}>
           <div className={s.logo} aria-hidden>
-            <svg viewBox="0 0 40 28" width="34" height="24"><g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="19" r="6.5" /><circle cx="32" cy="19" r="6.5" /><path d="M8 19 15 7h12l5 12M15 7l6 12h-13M24 3h5" /></g></svg>
+            <svg viewBox="0 0 40 28" width="30" height="21"><g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="19" r="6.5" /><circle cx="32" cy="19" r="6.5" /><path d="M8 19 15 7h12l5 12M15 7l6 12h-13M24 3h5" /></g></svg>
           </div>
-          <div className={s.title}><b>타슈 타고 대전 한 바퀴</b><span>대여소 → 식사 → 카페 → 볼거리 → 반납</span></div>
+          <div className={s.title}><b>타슈 타고 대전 한 바퀴</b></div>
           {demo && <span className={s.demoBadge}>시연</span>}
           <button className={s.iconBtn} aria-label="설정" onClick={() => setSetOpen(true)}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
@@ -121,16 +138,32 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
         <div className={`${s.loadBar} ${loading ? s.loadOn : ""}`} role="progressbar" aria-hidden={!loading} aria-label="처리 중" />
 
         <section className={s.scene}>
-          {c && (
-            <div className={s.viewTabs} role="tablist" aria-label="코스 보기 방식">
-              <button role="tab" aria-selected={view === "hill"} onClick={() => setView("hill")}>코스 길</button>
-              <button role="tab" aria-selected={view === "map"} onClick={() => setView("map")}>지도</button>
-            </div>
-          )}
-          {c ? (view === "map"
-            ? <CourseMap course={c} route={route} routeState={routeState} done={done} onNode={(i) => flash(`${i + 1}. ${c.stops[i].name}`)} />
-            : <CourseMountain course={c} done={done} onNode={(i) => flash(i <= done ? c.stops[i].name : "앞 칸을 먼저 인증하면 열려요")} />)
-            : <p className={s.empty}>조건에 맞는 코스가 없어요. 목표 거리를 늘려 보세요.</p>}
+          {c ? (
+            <>
+              <CourseMap course={c} route={route} routeState={routeState} done={done} focus={focus} me={me}
+                onNode={(i) => flash(i <= done ? `${i + 1}. ${c.stops[i].name}` : "앞 칸을 먼저 인증하면 열려요")} />
+              <div className={s.chips} aria-label="코스 요약">
+                <span><b>{(c.meters / 1000).toFixed(1)}</b>km</span>
+                <span><b>{c.minutes}</b>분</span>
+                <span className={s.ptsChip}><b>{earned}</b>/{c.points}P</span>
+              </div>
+              <div className={s.mapBtns}>
+                {onLeg && (
+                  <button aria-label={focus === "leg" ? "전체 코스 보기" : "지금 구간 보기"} onClick={() => setFocus(focus === "leg" ? "all" : "leg")}>
+                    {focus === "leg" ? "전체" : "구간"}
+                  </button>
+                )}
+                <button aria-label={me ? "내 위치 끄기" : "내 위치 보기"} aria-pressed={!!me} onClick={toggleMe}>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+                </button>
+              </div>
+              <div className={s.nextChip} role="status">
+                {done > 4 ? <>🎉 완주! <b>{c.points}P</b></>
+                  : done === 0 ? <>🚲 <b>{startName}</b>에서 타슈를 빌려 출발해요</>
+                  : <>다음 <b>{c.stops[done].name}</b>까지 <b>{(legM / 1000).toFixed(1)}km</b> · 약 {Math.max(1, Math.round((legM / 1000 / 12) * 60))}분</>}
+              </div>
+            </>
+          ) : <p className={s.empty}>조건에 맞는 코스가 없어요. 목표 거리를 늘려 보세요.</p>}
           {busy && !chatOpen && (
             <div className={s.sceneLoad} role="status"><span className={s.spinner} aria-hidden />코스를 새로 짜는 중이에요…</div>
           )}
@@ -138,24 +171,17 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
 
         {c && cur && (
           <section className={`${s.sheet} ${busy ? s.dim : ""}`} aria-busy={busy}>
-            <div className={s.stats}>
-              <div><b>{(c.meters / 1000).toFixed(1)}</b><span>km</span><small>총 거리</small></div>
-              <div><b>{c.minutes}</b><span>분</span><small>타슈 이동</small></div>
-              <div className={s.ptsBox}><b>{earned}</b><span>/ {c.points}P</span><small>모은 포인트</small></div>
-            </div>
-            <div className={s.progress} aria-label={`${done}/5칸 완료`}><i style={{ width: `${(done / 5) * 100}%` }} /></div>
-
-            <div className={s.opts}>
-              <div className={s.selWrap}>
-                <span className={s.optLabel}>출발</span>
-                <button className={s.startBtn} aria-label={`출발 대여소: ${startName}. 바꾸기`} disabled={busy} onClick={() => setPickOpen(true)}>
-                  <span>{startName}</span><span aria-hidden>▾</span>
-                </button>
-              </div>
-              <div className={s.seg} role="group" aria-label="목표 거리">
-                {TARGETS.map((t) => <button key={t} aria-pressed={t === target} disabled={busy} onClick={() => { setTarget(t); plan({ km: t }); }}>{t}km</button>)}
-              </div>
-            </div>
+            <ol className={s.strip} aria-label={`${Math.min(done, 5)}/5칸 완료`}>
+              {c.stops.map((x, j) => (
+                <li key={j} className={j < done ? s.done : j === done ? s.cur : undefined}>
+                  <button aria-label={`${j + 1}. ${KIND_SHORT[x.kind]} ${j <= done ? x.name : "잠김"}`}
+                    onClick={() => flash(j <= done ? `${j + 1}. ${x.name}` : "앞 칸을 먼저 인증하면 열려요")}>
+                    {j < done ? "✓" : j + 1}
+                  </button>
+                  <small>{KIND_SHORT[x.kind]}</small>
+                </li>
+              ))}
+            </ol>
 
             <div className={s.card}>
               {done > 4 ? (
@@ -167,48 +193,60 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                 </div>
               ) : (
                 <>
-                  <div className={s.step}><span className={s.stepNo}>{done + 1}/5</span>{cur.kind}{done > 0 && <em>이전 칸에서 {(c.legs[done - 1] / 1000).toFixed(1)}km</em>}</div>
-                  <h3>{cur.name}</h3>
-                  <div className={s.tags}>
-                    <span className={s.tag}>{cur.sub}</span>
-                    {/숨은/.test(cur.tier) && <span className={`${s.tag} ${s.hid}`}>{cur.tier}</span>}
-                    {cur.tier === "앵커" && <span className={`${s.tag} ${s.anc}`}>인기 가게</span>}
-                    {cur.note && <span className={`${s.tag} ${s.hid}`}>{cur.note}</span>}
+                  <div className={s.step}><span className={s.stepNo}>{done + 1}/5</span>{cur.kind}
+                    <span className={s.tagsInline}>
+                      <span className={s.tag}>{cur.sub}</span>
+                      {/숨은/.test(cur.tier) && <span className={`${s.tag} ${s.hid}`}>{cur.tier}</span>}
+                      {cur.tier === "앵커" && <span className={`${s.tag} ${s.anc}`}>인기 가게</span>}
+                    </span>
                   </div>
+                  <h3>{cur.name}</h3>
                   {cur.reason && <p className={s.reason}><span aria-hidden>💬</span> {cur.reason}</p>}
-                  {cur.tashuName && <div className={s.small}>🚲 가까운 타슈 {cur.tashuName} · {cur.tashuM}m</div>}
                   <VerifyBox key={`${c.key}-${done}`} stop={cur} step={done} demo={demo} onPass={pass} onBusy={setVerifying} />
                 </>
               )}
             </div>
 
-            <div className={s.listHead}>
-              <h2>{talked ? "내 코스" : "예시 코스"}</h2>
-              <button className={s.textBtn} disabled={busy} onClick={() => plan({ reroll: true })}>
-                {busy ? <span className={`${s.spinner} ${s.spinSm}`} aria-hidden /> : <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>}
-                {busy ? "만드는 중…" : "다른 코스"}
-              </button>
-            </div>
-            <ol className={s.list}>
-              {c.stops.map((x, j) => (
-                <li key={j} className={j < done ? s.done : j === done ? s.cur : undefined}>
-                  <span className={s.n}>{j < done ? "✓" : j + 1}</span>
-                  <div className={s.liBody}>
-                    <b>{x.name}</b>
-                    <small>{KIND_SHORT[x.kind]} · {x.sub}{proofs[j] && <> · <span className={s.proof}>{proofLabel(proofs[j])}</span></>}</small>
+            <button className={s.more} aria-expanded={listOpen} onClick={() => setListOpen(!listOpen)}>
+              {listOpen ? "접기" : "코스 전체 보기 · 출발/거리 바꾸기"}<span aria-hidden>{listOpen ? "▴" : "▾"}</span>
+            </button>
+            {listOpen && (
+              <div className={s.moreBody}>
+                <ol className={s.list}>
+                  {c.stops.map((x, j) => (
+                    <li key={j} className={j < done ? s.done : j === done ? s.cur : undefined}>
+                      <span className={s.n}>{j < done ? "✓" : j + 1}</span>
+                      <div className={s.liBody}>
+                        <b>{x.name}</b>
+                        <small>{KIND_SHORT[x.kind]} · {x.sub}{proofs[j] && <> · <span className={s.proof}>{proofLabel(proofs[j])}</span></>}</small>
+                      </div>
+                      <span className={s.km}>{j ? `${(c.legs[j - 1] / 1000).toFixed(1)}km` : ""}<b>+{x.points}P</b></span>
+                    </li>
+                  ))}
+                </ol>
+                <div className={s.opts}>
+                  <div className={s.selWrap}>
+                    <span className={s.optLabel}>출발</span>
+                    <button className={s.startBtn} aria-label={`출발 대여소: ${startName}. 바꾸기`} disabled={busy} onClick={() => setPickOpen(true)}>
+                      <span>{startName}</span><span aria-hidden>▾</span>
+                    </button>
                   </div>
-                  <span className={s.km}>{j ? `${(c.legs[j - 1] / 1000).toFixed(1)}km` : startName}<b>+{x.points}P</b></span>
-                </li>
-              ))}
-            </ol>
-            {!talked && <p className={s.hint}>오른쪽 아래 말풍선을 눌러 오늘 상황을 말하면 AI가 코스를 새로 짜 줘요.</p>}
+                  <div className={s.seg} role="group" aria-label="목표 거리">
+                    {TARGETS.map((t) => <button key={t} aria-pressed={t === target} disabled={busy} onClick={() => { setTarget(t); plan({ km: t }); }}>{t}km</button>)}
+                  </div>
+                </div>
+                <button className={`${s.ghostBtn} ${s.wide}`} disabled={busy} onClick={() => plan({ reroll: true })}>
+                  {busy ? "만드는 중…" : "다른 코스 받기"}
+                </button>
+              </div>
+            )}
           </section>
         )}
 
         {!chatOpen && (
           <button className={s.fab} aria-label="AI에게 말하기" onClick={() => setChatOpen(true)}>
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h.01M12 10h.01M16 10h.01" strokeWidth="3" /></svg>
-            {!talked && !scrolled && <span className={s.fabLabel}>AI에게 코스 부탁하기</span>}
+            {!talked && !scrolled && done === 0 && <span className={s.fabLabel}>AI에게 코스 부탁하기</span>}
           </button>
         )}
 
