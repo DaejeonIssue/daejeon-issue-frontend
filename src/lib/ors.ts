@@ -1,4 +1,5 @@
 import type { BikeRoute } from "./bikeRoute";
+import { haversine } from "./engine";
 
 /**
  * OpenRouteService 자전거(cycling-regular) 경로. 서버에서만 쓴다 (ORS_API_KEY).
@@ -32,9 +33,12 @@ export async function bikeRoute(pts: [number, number][]): Promise<BikeRoute | nu
   const line = f.geometry.coordinates.map(([lng, lat]) => [lat, lng] as [number, number]);
   const wp = f.properties.way_points ?? [];
   const segs = f.properties.segments ?? [];
-  if (wp.length !== pts.length || segs.length !== pts.length - 1) throw new Error(`ORS 구간 수가 안 맞음: way_points ${wp.length}, segments ${segs.length}, 칸 ${pts.length}`);
-  const paths = segs.map((_, i) => line.slice(wp[i], wp[i + 1] + 1));
-  const legs = segs.map((s) => Math.round(s.distance));
+  if (wp.length !== pts.length) throw new Error(`ORS 칸 수가 안 맞음: way_points ${wp.length}, 칸 ${pts.length}`);
+  const paths = wp.slice(1).map((end, i) => line.slice(wp[i], end + 1));
+  // instructions:false면 segments가 비어 온다. 그때는 경로 좌표를 따라 거리를 더한다
+  const legs = segs.length === paths.length
+    ? segs.map((s) => Math.round(s.distance))
+    : paths.map((ps) => Math.round(ps.slice(1).reduce((a, q, i) => a + haversine(ps[i], q), 0)));
   const out: BikeRoute = { paths, legs, meters: legs.reduce((a, b) => a + b, 0) };
   if (cache.size > 500) cache.clear();
   cache.set(ck, out);
