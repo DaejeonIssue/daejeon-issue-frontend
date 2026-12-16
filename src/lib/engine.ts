@@ -136,3 +136,24 @@ export function planCourses(
   });
   return Object.assign(out, { total: hits.length });
 }
+
+/**
+ * 점수순 코스 목록에서 서로 겹치지 않는 코스 n개를 고른다 (추천 리스트 "1코스, 2코스, 3코스"용).
+ * 식사·카페는 코스마다 다른 가게로, 볼거리도 되도록 다르게. 모자라면 볼거리만 겹쳐도 허용한다
+ */
+export function pickDistinct(list: Course[], n = 3): Course[] {
+  const out: Course[] = [];
+  const shops = new Set<string>(), sights = new Set<string>();
+  const take = (strictSight: boolean) => {
+    for (const c of list) {
+      if (out.length >= n) return;
+      if (out.includes(c)) continue;
+      const [m, ca, x] = c.key.split("-");
+      if (shops.has(m) || shops.has(ca) || (strictSight && sights.has(x))) continue;
+      out.push(c); shops.add(m); shops.add(ca); sights.add(x);
+    }
+  };
+  take(true);
+  take(false);
+  return out;
+}

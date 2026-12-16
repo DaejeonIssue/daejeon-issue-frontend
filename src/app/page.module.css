@@ -176,3 +176,26 @@
 .startRow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:15px;text-align:left}
 .startRow small{color:var(--mute);font-size:13px;flex:none}
 .startRow[aria-pressed=true]{border-color:var(--brand);background:#eaf7e6;font-weight:700}
+
+/* 보상: 영수증 가산 표시, 도착 감지 */
+.bonus{color:#b45309;font-weight:800}
+.km .bonus{display:block;font-size:11px;font-weight:700}
+.ghostBtn .bonus{font-size:13px}
+.arrived{background:#0b8a43;box-shadow:0 0 0 3px var(--lime);animation:arrivedPulse 1.2s ease-in-out infinite}
+@keyframes arrivedPulse{50%{box-shadow:0 0 0 6px #c6f26b88}}
+.nearMsg{margin:6px 2px 0}
+
+/* 내 주변 추천 코스 리스트 */
+.recBtn{width:100%;margin:2px 0 4px;min-height:40px;font-size:14px}
+.recLoad{display:flex;align-items:center;gap:10px;padding:18px 4px;color:var(--mute)}
+.recList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.recCard{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+.recCard:hover{border-color:var(--brand)}
+.recHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.recHead b{font-size:17px;color:var(--brand-d)}
+.recHead>span:first-of-type{font-size:13px;color:var(--mute)}
+.recHead .tag{font-size:12px;padding:2px 8px;margin-left:auto}
+.recStops{font-size:14px;line-height:1.45}
+.recPts{font-size:13px;color:var(--mute)}
+.recPts b{color:var(--brand-d)}
+@media(prefers-reduced-motion:reduce){.arrived{animation:none}}
