@@ -33,8 +33,20 @@ export interface ReceiptCheck {
   message: string; // 화면에 보여 줄 한 줄
 }
 
+/**
+ * 보상 규칙: 위치 인증(가게 반경 안에 도착)은 칸 포인트 그대로(정가),
+ * 영수증 인증은 실제로 사 먹었다는 증거라 가게 매출에 더 직접 닿으니 50%를 더 얹어 준다.
+ */
+export const RECEIPT_BONUS_RATE = 0.5;
+export const receiptBonus = (base: number) => Math.round(base * RECEIPT_BONUS_RATE);
+
 /** 인증 기록: 어떤 방법으로 통과했는지 */
 export type Proof = { method: "위치"; meters: number } | { method: "영수증"; storeName: string } | { method: "시연" };
+
+/** 이 칸에서 실제로 받는 포인트 (영수증이면 가산) */
+export function proofPoints(base: number, p: Proof): number {
+  return p.method === "영수증" ? base + receiptBonus(base) : base;
+}
 
 export function proofLabel(p: Proof): string {
   if (p.method === "위치") return `위치 인증 ${p.meters}m`;
