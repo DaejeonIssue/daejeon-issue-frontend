@@ -2,12 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import ChatSheet, { type ChatMsg } from "@/components/ChatSheet";
 import CourseMap, { type Focus } from "@/components/CourseMap";
+import RecommendSheet, { maxPoints, type RecommendResult } from "@/components/RecommendSheet";
 import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
 import { DEFAULT_TEXT, type PlanResult } from "@/lib/planResult";
 import { startName as nameOfStart } from "@/lib/starts";
 import { useBikeRoute } from "@/lib/useBikeRoute";
-import { proofLabel, type Proof } from "@/lib/verify";
+import type { Course } from "@/lib/types";
+import { proofLabel, proofPoints, receiptBonus, type Proof } from "@/lib/verify";
 import s from "./page.module.css";
 
 const TARGETS = [3, 5, 8, 10];
@@ -50,6 +52,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const [msgs, setMsgs] = useState<ChatMsg[]>([HELLO]);
   const [setOpen, setSetOpen] = useState(false);
   const [pickOpen, setPickOpen] = useState(false);
+  const [recOpen, setRecOpen] = useState(false);
   const [talked, setTalked] = useState(false);
   // 도착 인증 중 ("위치" | "영수증" | ""): 상단 로딩 막대에 같이 쓴다
   const [verifying, setVerifying] = useState("");
@@ -95,7 +98,8 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   // 인증하면 다음 칸이 열리고 그 칸의 포인트가 쌓인다
   const finish = (p: Proof) => {
     if (!c) return;
-    flash(`${c.stops[done].name} 인증 완료 +${c.stops[done].points}P`);
+    const base = c.stops[done].points, got = proofPoints(base, p);
+    flash(`${c.stops[done].name} 인증 완료 +${got}P${got > base ? ` (영수증 +${got - base}P)` : ""}`);
     setProofs([...proofs, p]);
     setDone(done + 1);
     setFocus("leg");
@@ -121,7 +125,22 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
       pending.current = null;
     }, 500);
   };
-  const earned = c ? c.stops.slice(0, done).reduce((a, x) => a + x.points, 0) : 0;
+  // 위치 인증은 칸 포인트 그대로, 영수증 인증은 가산 (verify.ts RECEIPT_BONUS_RATE)
+  const earned = c ? proofs.reduce((a, p, j) => a + proofPoints(c.stops[j].points, p), 0) : 0;
+  const bonusEarned = c ? earned - c.stops.slice(0, proofs.length).reduce((a, x) => a + x.points, 0) : 0;
+  const maxP = c ? maxPoints(c) : 0;
+  // 추천 리스트에서 코스를 고르면 그 코스로 바꾼다. 나머지 추천 코스는 "다른 코스"에서 다시 안 나오게 본 것으로 둔다
+  const pickRec = (r: RecommendResult, picked: Course) => {
+    setRecOpen(false);
+    setRes({ prefs: r.prefs, source: res?.source ?? "keyword", reasonSource: r.reasonSource, count: r.count, course: picked });
+    setStartId(r.prefs.startId);
+    setTarget(r.prefs.targetKm);
+    setSeen(r.courses.map((x) => x.key));
+    setRiding(null); pending.current = null;
+    setDone(0); setProofs([]);
+    setFocus("leg");
+    flash(`${r.courses.indexOf(picked) + 1}코스로 출발해요`);
+  };
   const cur = c ? c.stops[Math.min(done, 4)] : null;
   const startName = nameOfStart(startId);
   const loading = busy || !!verifying;
@@ -165,7 +184,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
               <div className={s.chips} aria-label="코스 요약">
                 <span><b>{(c.meters / 1000).toFixed(1)}</b>km</span>
                 <span><b>{c.minutes}</b>분</span>
-                <span className={s.ptsChip}><b>{earned}</b>/{c.points}P</span>
+                <span className={s.ptsChip}><b>{earned}</b>/{maxP}P</span>
               </div>
               <div className={s.mapBtns}>
                 {onLeg && (
@@ -178,7 +197,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                 </button>
               </div>
               <div className={s.nextChip} role="status">
-                {done > 4 ? <>🎉 완주! <b>{c.points}P</b></>
+                {done > 4 ? <>🎉 완주! <b>{earned}P</b></>
                   : done === 0 ? <>🚲 <b>{startName}</b>에서 타슈를 빌려 출발해요</>
                   : riding !== null ? <>🚲 <b>{c.stops[done].name}</b>까지 가는 중 · 남은 <b>{((legM * rideLeft) / 1000).toFixed(1)}km</b></>
                   : <>다음 <b>{c.stops[done].name}</b>까지 <b>{(legM / 1000).toFixed(1)}km</b> · 약 {Math.max(1, Math.round((legM / 1000 / 12) * 60))}분</>}
@@ -215,7 +234,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                 <div className={s.finish}>
                   <div className={s.trophy} aria-hidden>🎉</div>
                   <h3>대전 한 바퀴 완주!</h3>
-                  <p>{c.points}P를 받았어요.</p>
+                  <p>{earned}P를 받았어요.{bonusEarned > 0 && <> (영수증 보너스 +{bonusEarned}P 포함)</>}</p>
                   <button className={s.go} disabled={busy} onClick={() => plan({ reroll: true })}>{busy ? <><span className={`${s.spinner} ${s.spinSm} ${s.spinW}`} aria-hidden /> 만드는 중…</> : "새 코스 받기"}</button>
                 </div>
               ) : (
@@ -229,6 +248,9 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                   </div>
                   <h3>{cur.name}</h3>
                   {cur.reason && <p className={s.reason}><span aria-hidden>💬</span> {cur.reason}</p>}
+                  {done === 0 && !busy && (
+                    <button className={`${s.ghostBtn} ${s.recBtn}`} onClick={() => setRecOpen(true)}>📍 내 주변 추천 코스 1·2·3 보기</button>
+                  )}
                   <VerifyBox key={`${c.key}-${done}`} stop={cur} step={done} demo={demo} moving={riding !== null} onPass={pass} onBusy={setVerifying} />
                 </>
               )}
@@ -255,7 +277,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                             <b>{x.name}</b>
                             <small>{KIND_SHORT[x.kind]} · {x.sub}{proofs[j] && <> · <span className={s.proof}>{proofLabel(proofs[j])}</span></>}</small>
                           </div>
-                          <span className={s.km}>{j ? `${(c.legs[j - 1] / 1000).toFixed(1)}km` : ""}<b>+{x.points}P</b></span>
+                          <span className={s.km}>{j ? `${(c.legs[j - 1] / 1000).toFixed(1)}km` : ""}<b>+{proofs[j] ? proofPoints(x.points, proofs[j]) : x.points}P</b>{!proofs[j] && (x.kind === "식사" || x.kind === "카페·디저트") && <small className={s.bonus}>🧾+{receiptBonus(x.points)}</small>}</span>
                         </li>
                       ))}
                     </ol>
@@ -270,9 +292,12 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                         {TARGETS.map((t) => <button key={t} aria-pressed={t === target} disabled={busy} onClick={() => { setListOpen(false); setTarget(t); plan({ km: t }); }}>{t}km</button>)}
                       </div>
                     </div>
-                    <button className={`${s.ghostBtn} ${s.wide}`} disabled={busy} onClick={() => { setListOpen(false); plan({ reroll: true }); }}>
-                      {busy ? "만드는 중…" : "다른 코스 받기"}
-                    </button>
+                    <div className={s.row}>
+                      <button className={s.ghostBtn} style={{ flex: 1 }} disabled={busy} onClick={() => { setListOpen(false); setRecOpen(true); }}>📍 내 주변 추천 코스</button>
+                      <button className={s.ghostBtn} style={{ flex: 1 }} disabled={busy} onClick={() => { setListOpen(false); plan({ reroll: true }); }}>
+                        {busy ? "만드는 중…" : "다른 코스 받기"}
+                      </button>
+                    </div>
                   </div>
               <button className={s.go} onClick={() => setListOpen(false)}>닫기</button>
             </div>
@@ -285,6 +310,11 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
         {pickOpen && (
           <StartPicker value={startId} onClose={() => setPickOpen(false)}
             onPick={(id) => { setPickOpen(false); if (id !== startId) { setStartId(id); plan({ start: id }); } }} />
+        )}
+
+        {recOpen && (
+          <RecommendSheet startId={startId} target={target} prefs={talked ? res?.prefs : undefined}
+            onPick={pickRec} onClose={() => setRecOpen(false)} />
         )}
 
         {setOpen && (
