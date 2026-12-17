@@ -1,0 +1,4880 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-12-17",
+  "compared_with": "7adadc8231fe4d61a95fb67242962513b700f4a2",
+  "totals": {
+    "total": 173,
+    "by_batch": {
+      "previous_catalog": 109,
+      "additional_workbook": 29,
+      "kiwon_data_web": 7,
+      "kiwon_data_hobby": 28
+    },
+    "by_repo_status": {
+      "candidate": 109,
+      "review_possible_duplicate": 3,
+      "already_listed": 61
+    },
+    "coordinates_missing": 10
+  },
+  "places": [
+    {
+      "id": "djn-web-one-figure",
+      "name": "원피규어 대전점",
+      "address": "대전광역시 중구 중앙로170번길 28 2층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "피규어",
+        "일본 애니 굿즈",
+        "가챠",
+        "캡슐토이",
+        "제일복권",
+        "이치방쿠지"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/shop/wonpigyueo-daejeonjeom",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3283908,
+      "lng": 127.4290186,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "figure",
+        "anime_goods",
+        "gacha",
+        "ichiban_kuji"
+      ],
+      "desc": "일본 애니 굿즈와 피규어, 가챠와 제일복권을 다루는 은행동 매장"
+    },
+    {
+      "id": "djn-web-the-goods",
+      "name": "더굿즈 대전은행점",
+      "address": "대전광역시 중구 중앙로164번길 38 2층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "일본 애니 굿즈",
+        "피규어",
+        "가챠",
+        "캡슐토이",
+        "제일복권",
+        "이치방쿠지"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/shop/deogutjeu-daejeoneunhaengjeom",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.327681,
+      "lng": 127.4284244,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "anime_goods",
+        "figure",
+        "gacha",
+        "ichiban_kuji"
+      ],
+      "desc": "애니 작품별 굿즈와 피규어를 둘러볼 수 있는 은행동 매장"
+    },
+    {
+      "id": "djn-web-brother-goods",
+      "name": "브라더굿즈 대전점",
+      "address": "대전광역시 중구 중앙로164번길 37 지하 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "일본 애니 굿즈",
+        "가챠",
+        "캡슐토이",
+        "제일복권",
+        "이치방쿠지"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/shop/beuradeogutjeu-daejeonjeom",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3278149,
+      "lng": 127.4287593,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "anime_goods",
+        "gacha",
+        "ichiban_kuji"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-kuji-academy",
+      "name": "쿠지아카데미",
+      "address": "대전광역시 중구 중앙로170번길 48 2층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "제일복권",
+        "이치방쿠지",
+        "피규어",
+        "일본 애니 굿즈",
+        "가챠",
+        "캡슐토이"
+      ],
+      "sources": [
+        "https://www.daangn.com/kr/local-profile/%EC%BF%A0%EC%A7%80%EC%95%84%EC%B9%B4%EB%8D%B0%EB%AF%B8-zfrnwi6b7mbg/",
+        "https://www.youtube.com/watch?v=n-EMYFWFpIY",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3276408,
+      "lng": 127.4295713,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "ichiban_kuji",
+        "figure",
+        "anime_goods",
+        "gacha"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-anime-sekai",
+      "name": "애니세카이 대전점",
+      "address": "대전광역시 중구 대종로480번길 30 3층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "일본 애니 굿즈",
+        "가챠",
+        "캡슐토이"
+      ],
+      "sources": [
+        "https://duckarchive.kr/places/43466924-6fec-49c9-9550-282f244f38f1",
+        "https://goods-route.com/area/eunhaeng/attack-on-titan",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3278257,
+      "lng": 127.4282582,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "anime_goods",
+        "gacha"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-kichi",
+      "name": "키치키치",
+      "address": "대전광역시 중구 중앙로170번길 17",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "캐릭터굿즈",
+        "피규어",
+        "가챠",
+        "캡슐토이",
+        "문구",
+        "다꾸"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/shop/kichikichi",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3288776,
+      "lng": 127.4289544,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "character_goods",
+        "figure",
+        "gacha",
+        "stationery"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-figure-ttae",
+      "name": "피규어때",
+      "address": "대전광역시 중구 대종로 487 403호",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "피규어",
+        "제일복권",
+        "이치방쿠지",
+        "일본 애니 굿즈"
+      ],
+      "sources": [
+        "https://goods-route.com/area/eunhaeng/attack-on-titan",
+        "https://duckarchive.kr/places/69d67882-2b6d-4197-b1c8-22ccddd80905",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3277796,
+      "lng": 127.4260305,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "figure",
+        "ichiban_kuji",
+        "anime_goods"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-awesome-unit",
+      "name": "어썸유닛",
+      "address": "대전광역시 중구 중앙로170번길 24 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "일본 애니 굿즈",
+        "캐릭터굿즈"
+      ],
+      "sources": [
+        "https://goods-route.com/area/eunhaeng/chiikawa",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3285354,
+      "lng": 127.4288857,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "anime_goods",
+        "character_goods"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-jeniten",
+      "name": "제니텐",
+      "address": "대전광역시 중구 대종로488번길 45 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "일본 애니 굿즈",
+        "캐릭터굿즈",
+        "기념품점"
+      ],
+      "sources": [
+        "https://goods-route.com/area/eunhaeng/chiikawa",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3290323,
+      "lng": 127.4285321,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "anime_goods",
+        "character_goods",
+        "souvenir_shop"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-hidden-toy",
+      "name": "히든토이 대전점",
+      "address": "대전광역시 중구 대종로480번길 26 2층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "일본 애니 굿즈",
+        "피규어",
+        "프라모델",
+        "건프라",
+        "완구점"
+      ],
+      "sources": [
+        "https://goods-route.com/area/eunhaeng/jujutsu-kaisen",
+        "https://kidultdrop.com/spot/daejeon-eunhaeng/",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3277543,
+      "lng": 127.4280796,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "anime_goods",
+        "figure",
+        "model_kit",
+        "toy_store"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-the-ku",
+      "name": "더쿠 대전점",
+      "address": "대전광역시 중구 대종로 468 지하 1층 103호",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "가챠",
+        "캡슐토이",
+        "일본 애니 굿즈",
+        "피규어",
+        "제일복권",
+        "이치방쿠지"
+      ],
+      "sources": [
+        "https://www.youtube.com/watch?v=n-EMYFWFpIY",
+        "https://odigaji.kr/t/eunhaeng",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.326341,
+      "lng": 127.4276375,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "gacha",
+        "anime_goods",
+        "figure",
+        "ichiban_kuji"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-gacha-world",
+      "name": "가챠월드 대전지하상가본점",
+      "address": "대전광역시 중구 중앙로 145 지하상가 A나 29호",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "가챠",
+        "캡슐토이"
+      ],
+      "sources": [
+        "https://duckarchive.kr/places/4f4cdbd1-bae2-4f09-9b8a-304a95724a06"
+      ],
+      "lat": null,
+      "lng": null,
+      "coordinate_accuracy": "unknown",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "gacha"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-waku-daeheung",
+      "name": "와쿠와쿠 대흥점",
+      "address": "대전광역시 중구 중앙로130번길 28 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "가챠",
+        "캡슐토이",
+        "완구점"
+      ],
+      "sources": [
+        "https://duckarchive.kr/places/521df407-e213-4443-89b0-0d881623ec59",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3268651,
+      "lng": 127.4247114,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "gacha",
+        "toy_store"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-topiko",
+      "name": "토피코가챠샵 은행점",
+      "address": "대전광역시 중구 중앙로156번길 28 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "가챠",
+        "캡슐토이"
+      ],
+      "sources": [
+        "https://duckarchive.kr/places/231abc73-94c3-44b1-94e6-033dbff93098",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3278107,
+      "lng": 127.4274339,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "gacha"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-nero-goods",
+      "name": "네로굿즈",
+      "address": "대전광역시 중구 계백로1685번길 51 201호",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "제일복권",
+        "이치방쿠지"
+      ],
+      "sources": [
+        "https://duckarchive.kr/places/2d6e75aa-f81b-48f8-b2b2-693c7e213ed1",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3228868,
+      "lng": 127.4051342,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "ichiban_kuji"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-animoa",
+      "name": "애니모아",
+      "address": "대전광역시 유성구 대학로 61 1층 103호",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "일본 애니 굿즈",
+        "피규어",
+        "가챠",
+        "캡슐토이",
+        "제일복권",
+        "이치방쿠지"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/shop/aenimoa",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3592453,
+      "lng": 127.3430632,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "anime_goods",
+        "figure",
+        "gacha",
+        "ichiban_kuji"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-mir-tcg",
+      "name": "MIR TCG",
+      "address": "대전광역시 중구 대흥로75번길 6 2층",
+      "slot": "볼거리",
+      "sub": "카드샵·TCG",
+      "tags": [
+        "카드샵"
+      ],
+      "sources": [
+        "https://mirtcg.com/ko/faq",
+        "https://www.takuroad.kr/shop/mireutissiji",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.323542,
+      "lng": 127.4215417,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "tcg"
+      ],
+      "desc": "카드샵·TCG · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-hobby-figure",
+      "name": "하비피규어",
+      "address": "대전광역시 서구 문정로150번길 15",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "피규어",
+        "완구점"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/map?shop=gachyawoldeu-daejeonjihasanggabonjeom",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3476993,
+      "lng": 127.3961391,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "figure",
+        "toy_store"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-toy-plus",
+      "name": "토이플러스 대전점",
+      "address": "대전광역시 동구 은어송로 72",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "피규어",
+        "제일복권",
+        "이치방쿠지",
+        "완구점"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/map?shop=gachyawoldeu-daejeonjihasanggabonjeom",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3069704,
+      "lng": 127.4579836,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "figure",
+        "ichiban_kuji",
+        "toy_store"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-malggong",
+      "name": "말꽁상점",
+      "address": "대전광역시 유성구 은구비서로 37",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "캐릭터굿즈",
+        "가챠",
+        "캡슐토이",
+        "제일복권",
+        "이치방쿠지"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/map?shop=gachyawoldeu-daejeonjihasanggabonjeom",
+        "https://goods-route.com/works/animal-crossing",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3755021,
+      "lng": 127.3204901,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "character_goods",
+        "gacha",
+        "ichiban_kuji"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-tcg-stadium",
+      "name": "티씨지스타디움",
+      "address": "대전광역시 유성구 유성대로668번길 107",
+      "slot": "볼거리",
+      "sub": "카드샵·TCG",
+      "tags": [
+        "카드샵",
+        "완구점"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/map?shop=gachyawoldeu-daejeonjihasanggabonjeom",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3518499,
+      "lng": 127.3355666,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "tcg",
+        "toy_store"
+      ],
+      "desc": "카드샵·TCG · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-made-by",
+      "name": "메이드바이 대전점",
+      "address": "대전광역시 중구 중교로73번길 14",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "소품샵",
+        "문구",
+        "다꾸"
+      ],
+      "sources": [
+        "https://vistoria.kr/place/madeby_official_daejeon",
+        "https://kindablue.shop/notice",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3273058,
+      "lng": 127.4274869,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "lifestyle_shop",
+        "stationery"
+      ],
+      "desc": "작가 문구와 생활 소품을 둘러볼 수 있는 대전 편집숍"
+    },
+    {
+      "id": "djn-web-coucou",
+      "name": "꾸꾸",
+      "address": "대전광역시 중구 중앙로164번길 21-10 102호",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "소품샵",
+        "문구",
+        "다꾸",
+        "캐릭터굿즈"
+      ],
+      "sources": [
+        "https://odigaji.kr/place/1423954105",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.328482,
+      "lng": 127.4287184,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "review_possible_duplicate",
+      "possible_place_ids": [
+        "MA0101202502A0014474"
+      ],
+      "category_ids": [
+        "lifestyle_shop",
+        "stationery",
+        "character_goods"
+      ],
+      "desc": "문구·소품샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-artbox-eunhaeng",
+      "name": "아트박스 대전은행동점",
+      "address": "대전광역시 중구 대종로488번길 29",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "문구",
+        "다꾸",
+        "소품샵",
+        "캐릭터굿즈",
+        "관광쇼핑"
+      ],
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=146430",
+        "https://recruit.artbox.kr/Faq_StoreInfo.asp?Page=6&Rtype=1",
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://www.data.go.kr/data/15101578/openapi.do"
+      ],
+      "lat": 36.328738,
+      "lng": 127.427684,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "stationery",
+        "lifestyle_shop",
+        "character_goods",
+        "tour_shopping"
+      ],
+      "desc": "문구·소품샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-dadaruda",
+      "name": "다다르다",
+      "address": "대전광역시 중구 중교로73번길 6 1·2층",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "독립서점",
+        "서점",
+        "관광쇼핑"
+      ],
+      "sources": [
+        "https://hotspot.or.kr/gwbbs/gw_page2.php?code=141",
+        "https://c-straw.com/lounge/800",
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://www.data.go.kr/data/15101578/openapi.do"
+      ],
+      "lat": 36.3269987,
+      "lng": 127.4276968,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "indie_bookstore",
+        "bookstore",
+        "tour_shopping"
+      ],
+      "desc": "독립서점 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-okay-slowly",
+      "name": "책 오케이 슬로울리",
+      "address": "대전광역시 유성구 유성대로822번길 36-10 2층",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "독립서점",
+        "서점"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/month_djt/19"
+      ],
+      "lat": 36.3643923,
+      "lng": 127.3394645,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "indie_bookstore",
+        "bookstore"
+      ],
+      "desc": "책과 사진·디자인을 함께 살펴볼 수 있는 독립서점"
+    },
+    {
+      "id": "djn-web-vintage-king",
+      "name": "빈티지킹 대전점",
+      "address": "대전광역시 중구 중교로 75 1·2층",
+      "slot": "볼거리",
+      "sub": "빈티지샵",
+      "tags": [
+        "빈티지샵"
+      ],
+      "sources": [
+        "https://www.dhcfc.kr/csr/prm_v.php?dhh_seq=210",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3268812,
+      "lng": 127.4277741,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "vintage_fashion"
+      ],
+      "desc": "빈티지샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-brooklyn-vintage",
+      "name": "브루클린빈티지",
+      "address": "대전광역시 중구 중앙로112번길 24 2층",
+      "slot": "볼거리",
+      "sub": "빈티지샵",
+      "tags": [
+        "빈티지샵"
+      ],
+      "sources": [
+        "https://www.gujemap.com/shop/1245",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3263308,
+      "lng": 127.4229154,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "vintage_fashion"
+      ],
+      "desc": "빈티지샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-el-vintage",
+      "name": "이엘 빈티지",
+      "address": "대전광역시 유성구 은구비서로 31",
+      "slot": "볼거리",
+      "sub": "빈티지샵",
+      "tags": [
+        "빈티지샵",
+        "소품샵"
+      ],
+      "sources": [
+        "https://www.daangn.com/kr/local-profile/%EC%9D%B4%EC%97%98-%EB%B9%88%ED%8B%B0%EC%A7%80-2n91hhckokxa/",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3748893,
+      "lng": 127.3204764,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "vintage_fashion",
+        "lifestyle_shop"
+      ],
+      "desc": "빈티지샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-book-perfume",
+      "name": "책과향기 향수공방",
+      "address": "대전광역시 중구 중앙로156번길 41-10 2층",
+      "slot": "볼거리",
+      "sub": "공방·원데이클래스",
+      "tags": [
+        "공방",
+        "향수공방"
+      ],
+      "sources": [
+        "https://daejeonzine.com/7685",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.32742,
+      "lng": 127.4283116,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class",
+        "perfume_class"
+      ],
+      "desc": "공방·원데이클래스 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-rooms-a",
+      "name": "룸즈에이 대전은행점",
+      "address": "대전광역시 중구 중앙로164번길 28",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출"
+      ],
+      "sources": [
+        "https://web.bbabang.net/stores/Mq6QXqhp",
+        "https://www.playbangtal.com/cafes?region=%EB%8C%80%EC%A0%84",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3280511,
+      "lng": 127.4282483,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "escape_room"
+      ],
+      "desc": "방탈출 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-churizon",
+      "name": "방탈출 추리존",
+      "address": "대전광역시 중구 대종로480번길 24",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출"
+      ],
+      "sources": [
+        "https://www.playbangtal.com/cafes?region=%EB%8C%80%EC%A0%84",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3277007,
+      "lng": 127.4279345,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "escape_room"
+      ],
+      "desc": "방탈출 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-holmes",
+      "name": "홈즈앤루팡 보드게임카페 대전은행점",
+      "address": "대전광역시 중구 중앙로156번길 10 3층",
+      "slot": "볼거리",
+      "sub": "보드게임카페",
+      "tags": [
+        "보드게임"
+      ],
+      "sources": [
+        "https://local.lazyscheme.com/places/lsdnynmatgkgceyapu/",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3285426,
+      "lng": 127.4268922,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "board_game"
+      ],
+      "desc": "보드게임카페 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-art-cinema",
+      "name": "대전아트시네마",
+      "address": "대전광역시 동구 중앙로 192-1 3층",
+      "slot": "볼거리",
+      "sub": "전시·문화시설",
+      "tags": [
+        "독립영화",
+        "영화관"
+      ],
+      "sources": [
+        "https://www.dcaf.or.kr/web/page.do?menuIdx=568",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3301606,
+      "lng": 127.4305541,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "indie_cinema",
+        "cinema"
+      ],
+      "desc": "전시·문화시설 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-ajussi-donkatsu",
+      "name": "아저씨돈까스",
+      "address": "대전광역시 중구 중앙로164번길 22-7",
+      "slot": "식사",
+      "sub": "돈가스",
+      "tags": [
+        "돈가스",
+        "돈까스",
+        "식당"
+      ],
+      "sources": [
+        "https://hubwalk.co/ko/daejeon/jungangno/rest-ajussi-donkatsu",
+        "https://naejari.com/restaurant/place/r00d80c8479cc",
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://www.data.go.kr/data/15101578/openapi.do"
+      ],
+      "lat": 36.3281512,
+      "lng": 127.4279593,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "4077519"
+      ],
+      "category_ids": [
+        "pork_cutlet",
+        "dining"
+      ],
+      "desc": "중앙로역 인근에서 옛날 경양식 돈가스를 먹을 수 있는 식당"
+    },
+    {
+      "id": "djn-web-cooken",
+      "name": "쿠켄",
+      "address": "대전광역시 중구 중앙로121번길 30 1층",
+      "slot": "식사",
+      "sub": "돈가스",
+      "tags": [
+        "돈가스",
+        "돈까스"
+      ],
+      "sources": [
+        "https://www.diningcode.com/profile.php?rid=KFkbKqlqLWv8",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3290797,
+      "lng": 127.4228189,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220802417095"
+      ],
+      "category_ids": [
+        "pork_cutlet"
+      ],
+      "desc": "돈가스 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-jeongdong",
+      "name": "정동문화사",
+      "address": "대전광역시 동구 창조2길 11",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "디저트",
+        "카페"
+      ],
+      "sources": [
+        "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3318&menuSeq=&pageIndex=1",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3277089,
+      "lng": 127.4356414,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202409A0009283"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "dessert",
+        "cafe"
+      ],
+      "desc": "대전역 인근에서 까눌레와 휘낭시에를 살 수 있는 구움과자점"
+    },
+    {
+      "id": "djn-web-sungsimdang-main",
+      "name": "성심당 본점",
+      "address": "대전광역시 중구 대종로480번길 15",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "식당"
+      ],
+      "sources": [
+        "https://sungsimdang.co.kr/31/15?sca=%EC%A0%9C%EA%B3%BC%EC%82%AC%EC%97%85%EB%B6%80",
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://www.data.go.kr/data/15101578/openapi.do"
+      ],
+      "lat": 36.3277483,
+      "lng": 127.4272443,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "1796079"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "dining"
+      ],
+      "desc": "튀김소보로와 부추빵을 살 수 있는 은행동 성심당 본점"
+    },
+    {
+      "id": "djn-web-kumdori-house-1",
+      "name": "꿈돌이하우스 1호점",
+      "address": "대전광역시 동구 중앙로203번길 3",
+      "slot": "볼거리",
+      "sub": "기념품점",
+      "tags": [
+        "대전 굿즈",
+        "꿈돌이",
+        "캐릭터굿즈",
+        "문화시설"
+      ],
+      "sources": [
+        "https://access.visitkorea.or.kr/ms/detail.do?cotId=a46ca662-fccf-42bc-be24-17c6b34df680",
+        "https://daejeontour.co.kr/bbs/board.php?bo_table=good_shop_djt",
+        "https://www.data.go.kr/data/15101578/openapi.do"
+      ],
+      "lat": 36.3309855,
+      "lng": 127.431496,
+      "coordinate_accuracy": "tour_point",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "3337734"
+      ],
+      "category_ids": [
+        "local_goods",
+        "character_goods",
+        "culture"
+      ],
+      "desc": "기념품점 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-kumdori-house-2",
+      "name": "꿈돌이하우스 2호점",
+      "address": "대전광역시 유성구 대덕대로 480 한빛탑 앞 물빛광장",
+      "slot": "볼거리",
+      "sub": "기념품점",
+      "tags": [
+        "대전 굿즈",
+        "꿈돌이",
+        "캐릭터굿즈"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/good_shop_djt/10",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3766292,
+      "lng": 127.3872033,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "local_goods",
+        "character_goods"
+      ],
+      "desc": "기념품점 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-travel-lounge",
+      "name": "대전 트래블라운지",
+      "address": "대전광역시 동구 중앙로 187-1",
+      "slot": "볼거리",
+      "sub": "기념품점",
+      "tags": [
+        "대전 굿즈",
+        "꿈돌이",
+        "관광안내소",
+        "관광지"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/content/travel_lounge",
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://www.data.go.kr/data/15101578/openapi.do"
+      ],
+      "lat": 36.330478,
+      "lng": 127.4299879,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "2722927"
+      ],
+      "category_ids": [
+        "local_goods",
+        "visitor_center",
+        "attraction"
+      ],
+      "desc": "기념품점 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-travel-lounge-yuseong",
+      "name": "트래블라운지 유성온천역",
+      "address": "대전광역시 유성구 대학로 7 1층",
+      "slot": "볼거리",
+      "sub": "기념품점",
+      "tags": [
+        "대전 굿즈",
+        "꿈돌이",
+        "관광안내소"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/bbs/board.php?bo_table=good_shop_djt",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3545189,
+      "lng": 127.3413936,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "local_goods",
+        "visitor_center"
+      ],
+      "desc": "기념품점 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-daejeon-promotion",
+      "name": "꿀잼도시 대전홍보관",
+      "address": "대전광역시 유성구 엑스포로 1 대전신세계 7층",
+      "slot": "볼거리",
+      "sub": "기념품점",
+      "tags": [
+        "대전 굿즈",
+        "꿈돌이",
+        "관광안내소",
+        "관광지"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/bbs/board.php?bo_table=good_shop_djt",
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://www.data.go.kr/data/15101578/openapi.do"
+      ],
+      "lat": 36.3751855,
+      "lng": 127.3821814,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "3454325"
+      ],
+      "category_ids": [
+        "local_goods",
+        "visitor_center",
+        "attraction"
+      ],
+      "desc": "기념품점 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-kumdori-station",
+      "name": "꿈돌이와 대전여행 대전역점",
+      "address": "대전광역시 동구 중앙로 215 대전역 3층",
+      "slot": "볼거리",
+      "sub": "기념품점",
+      "tags": [
+        "대전 굿즈",
+        "꿈돌이",
+        "캐릭터굿즈"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/bbs/board.php?bo_table=good_shop_djt",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3344175,
+      "lng": 127.4321035,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "local_goods",
+        "character_goods"
+      ],
+      "desc": "기념품점 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-kumdori-terminal",
+      "name": "꿈돌이와 대전여행 유성복합터미널점",
+      "address": "대전광역시 유성구 유성대로 693",
+      "slot": "볼거리",
+      "sub": "기념품점",
+      "tags": [
+        "대전 굿즈",
+        "꿈돌이",
+        "캐릭터굿즈"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/bbs/board.php?bo_table=good_shop_djt",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3556139,
+      "lng": 127.330157,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "local_goods",
+        "character_goods"
+      ],
+      "desc": "기념품점 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-analogue-photo",
+      "name": "아날로그 대전점",
+      "address": "대전광역시 중구 중앙로164번길 34 1층",
+      "slot": "볼거리",
+      "sub": "셀프사진관",
+      "tags": [
+        "인생네컷"
+      ],
+      "sources": [
+        "https://www.placeview.co.kr/id/NDc0Nzk4OTQ4",
+        "https://bizsurfing.com/%EB%8C%80%EC%A0%84/%EC%A4%91%EA%B5%AC/%EC%9D%80%ED%96%89%EB%8F%99/%EC%82%AC%EC%A7%84%EA%B4%80",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3278974,
+      "lng": 127.4283699,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "self_photo"
+      ],
+      "desc": "셀프사진관 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-iyorok",
+      "name": "이요록",
+      "address": "대전광역시 중구 대종로501번길 30 3층",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "소품샵",
+        "대전 굿즈",
+        "꿈돌이",
+        "문구",
+        "다꾸"
+      ],
+      "sources": [
+        "https://odigaji.kr/place/1723541246",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3283389,
+      "lng": 127.4233495,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "lifestyle_shop",
+        "local_goods",
+        "stationery"
+      ],
+      "desc": "문구·소품샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-orange-blue-green",
+      "name": "오렌지블루그린",
+      "address": "대전광역시 중구 목척9길 27 1층",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "소품샵"
+      ],
+      "sources": [
+        "https://odigaji.kr/place/1107462636",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3298052,
+      "lng": 127.4266095,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "lifestyle_shop"
+      ],
+      "desc": "문구·소품샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-st-props",
+      "name": "에스티프롭스",
+      "address": "대전광역시 중구 중앙로156번길 43 1층",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "소품샵",
+        "일본 애니 굿즈",
+        "가챠",
+        "캡슐토이",
+        "문구",
+        "다꾸"
+      ],
+      "sources": [
+        "https://odigaji.kr/place/2042546344",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3272047,
+      "lng": 127.4280543,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "lifestyle_shop",
+        "anime_goods",
+        "gacha",
+        "stationery"
+      ],
+      "desc": "문구·소품샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-guje-bulneung",
+      "name": "구제불능",
+      "address": "대전광역시 중구 중앙로164번길 22-9 2층",
+      "slot": "볼거리",
+      "sub": "빈티지샵",
+      "tags": [
+        "빈티지샵"
+      ],
+      "sources": [
+        "https://odigaji.kr/place/1191888690",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3281068,
+      "lng": 127.4277808,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "vintage_fashion"
+      ],
+      "desc": "빈티지샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-chabo-vintage",
+      "name": "챠보빈티지",
+      "address": "대전광역시 중구 대종로488번길 45 1층",
+      "slot": "볼거리",
+      "sub": "빈티지샵",
+      "tags": [
+        "빈티지샵"
+      ],
+      "sources": [
+        "https://odigaji.kr/place/1432097346",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3290323,
+      "lng": 127.4285321,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "vintage_fashion"
+      ],
+      "desc": "빈티지샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-reuse",
+      "name": "리유즈",
+      "address": "대전광역시 중구 대종로 484",
+      "slot": "볼거리",
+      "sub": "빈티지샵",
+      "tags": [
+        "빈티지샵"
+      ],
+      "sources": [
+        "https://odigaji.kr/place/1561373373",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3277498,
+      "lng": 127.4268099,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "vintage_fashion"
+      ],
+      "desc": "빈티지샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-ordinary-donkatsu",
+      "name": "보통사람들",
+      "address": "대전광역시 중구 중앙로164번길 21-10",
+      "slot": "식사",
+      "sub": "돈가스",
+      "tags": [
+        "돈가스",
+        "돈까스"
+      ],
+      "sources": [
+        "https://odigaji.kr/place/13503356",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.328482,
+      "lng": 127.4287184,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220805772504"
+      ],
+      "category_ids": [
+        "pork_cutlet"
+      ],
+      "desc": "돈가스 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-ubuntu-books",
+      "name": "우분투북스 어은본점",
+      "address": "대전광역시 유성구 어은로51번길 53 1층",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "독립서점",
+        "서점"
+      ],
+      "sources": [
+        "https://ittagalge.com/ubuntubooks-eoeun",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3617814,
+      "lng": 127.354116,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "indie_bookstore",
+        "bookstore"
+      ],
+      "desc": "독립서점 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-hugme-ceramic",
+      "name": "허그미세라믹",
+      "address": "대전광역시 서구 계룡로339번길 26 1층 101호",
+      "slot": "볼거리",
+      "sub": "공방·원데이클래스",
+      "tags": [
+        "도자기공방",
+        "공방"
+      ],
+      "sources": [
+        "https://hugme.kr/oneday",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3553982,
+      "lng": 127.3670108,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "pottery_class",
+        "craft_class"
+      ],
+      "desc": "공방·원데이클래스 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-giyomiyo-ceramic",
+      "name": "기요미요도자기공방",
+      "address": "대전광역시 유성구 장대로 90",
+      "slot": "볼거리",
+      "sub": "공방·원데이클래스",
+      "tags": [
+        "도자기공방",
+        "공방"
+      ],
+      "sources": [
+        "https://giyomiyodojagigongbang.bizw.kr/",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3627749,
+      "lng": 127.3345995,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "pottery_class",
+        "craft_class"
+      ],
+      "desc": "공방·원데이클래스 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-red-button-eunhaeng",
+      "name": "레드버튼 대전은행점",
+      "address": "대전광역시 중구 중앙로164번길 7 지하 1층",
+      "slot": "볼거리",
+      "sub": "보드게임카페",
+      "tags": [
+        "보드게임"
+      ],
+      "sources": [
+        "https://talchulgak.alullab.com/cafe/27",
+        "https://www.diningcode.com/profile.php?rid=NUijjUg14POE",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3290428,
+      "lng": 127.42812,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "board_game"
+      ],
+      "desc": "보드게임카페 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-artbox-station",
+      "name": "아트박스 대전역사점",
+      "address": "대전광역시 동구 중앙로 215 대전역 1층",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "문구",
+        "다꾸",
+        "소품샵"
+      ],
+      "sources": [
+        "https://recruit.artbox.kr/Faq_StoreInfo.asp?Page=6&Rtype=1",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3344175,
+      "lng": 127.4321035,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "stationery",
+        "lifestyle_shop"
+      ],
+      "desc": "문구·소품샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-artbox-nc",
+      "name": "아트박스 대전중앙로역NC점",
+      "address": "대전광역시 중구 중앙로 141 1층",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "문구",
+        "다꾸",
+        "소품샵"
+      ],
+      "sources": [
+        "https://recruit.artbox.kr/Faq_StoreInfo.asp?Page=6&Rtype=1",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3288735,
+      "lng": 127.4250564,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "stationery",
+        "lifestyle_shop"
+      ],
+      "desc": "문구·소품샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-gacha-guruguru-dunsan",
+      "name": "구루구루 가챠샵 둔산점",
+      "address": "대전광역시 서구 대덕대로185번길 22",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "가챠",
+        "캡슐토이"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/map?shop=gachyawoldeu-daejeonjihasanggabonjeom",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3503767,
+      "lng": 127.3763562,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "gacha"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-donggeurak-dunsan",
+      "name": "동그락 대전둔산점",
+      "address": "대전광역시 서구 대덕대로185번길 27",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "가챠",
+        "캡슐토이"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/map?shop=gachyawoldeu-daejeonjihasanggabonjeom",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3503064,
+      "lng": 127.3757655,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "gacha"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-haruru",
+      "name": "하루루",
+      "address": "대전광역시 서구 갈마역로25번길 9-3",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "캐릭터굿즈",
+        "제일복권",
+        "이치방쿠지"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/map?shop=gachyawoldeu-daejeonjihasanggabonjeom",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3526018,
+      "lng": 127.3737266,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "character_goods",
+        "ichiban_kuji"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-eulacha",
+      "name": "으라차챠 충남대점",
+      "address": "대전광역시 유성구 궁동로18번길 40",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "가챠",
+        "캡슐토이",
+        "완구점"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/map?shop=gachyawoldeu-daejeonjihasanggabonjeom",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3626959,
+      "lng": 127.3495853,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "gacha",
+        "toy_store"
+      ],
+      "desc": "피규어·굿즈샵 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-web-lp-mania",
+      "name": "LP매니아",
+      "address": "대전광역시 동구 중앙로200번길 99",
+      "slot": "볼거리",
+      "sub": "음반점",
+      "tags": [
+        "음반점"
+      ],
+      "sources": [
+        "https://www.placeview.co.kr/id/MTM5MTk2MjM3MiAg",
+        "https://www.data.go.kr/data/15083033/fileData.do"
+      ],
+      "lat": 36.3267328,
+      "lng": 127.4339543,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "record_shop"
+      ],
+      "desc": "음반점 · 공개 장소 안내 수록"
+    },
+    {
+      "id": "djn-tour-2899637",
+      "name": "관저당",
+      "address": "대전광역시 서구 구봉산북로21번길 11 (관저동)",
+      "slot": "식사",
+      "sub": "음식점",
+      "tags": [
+        "식당",
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15101578/openapi.do",
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.2953262,
+      "lng": 127.3235571,
+      "coordinate_accuracy": "tour_point",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "2899637"
+      ],
+      "category_ids": [
+        "dining",
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "음식점 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220812482532",
+      "name": "이케엔솜",
+      "address": "대전광역시 서구 용소로 51",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3095874,
+      "lng": 127.3533677,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220812482532"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220806192661",
+      "name": "마들렌과자점",
+      "address": "대전광역시 유성구 은구비서로23번길 9 1층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3741962,
+      "lng": 127.3201838,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220806192661"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220805798526",
+      "name": "윈터커피로스터스",
+      "address": "대전광역시 중구 대흥로111번길 34 2층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3246416,
+      "lng": 127.4240422,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220805798526"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220800754099",
+      "name": "커피노리",
+      "address": "대전광역시 서구 둔산중로 38 1층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3499634,
+      "lng": 127.3872383,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220800754099"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220811502052",
+      "name": "카페비포유",
+      "address": "대전광역시 서구 도산로 251",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3300356,
+      "lng": 127.3825176,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220811502052"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220813499994",
+      "name": "젤리포에",
+      "address": "대전광역시 서구 계룡로 399-1",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.351191,
+      "lng": 127.3724387,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220813499994"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220809140545",
+      "name": "역전빵",
+      "address": "대전광역시 동구 대전로 823-2 1층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3328873,
+      "lng": 127.431605,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220809140545"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220813259946",
+      "name": "싶빵공장",
+      "address": "대전광역시 서구 도안동로11번길 42",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3059731,
+      "lng": 127.3505122,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220813259946"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220811820527",
+      "name": "오픈오븐",
+      "address": "대전광역시 서구 갈마역로25번길 7",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3527097,
+      "lng": 127.373794,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220811820527"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220803344298",
+      "name": "허니모먼트",
+      "address": "대전광역시 중구 선화로 93-1",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3295029,
+      "lng": 127.4178094,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220803344298"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220806306394",
+      "name": "써틴브레드",
+      "address": "대전광역시 유성구 노은로 174",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3752102,
+      "lng": 127.3184384,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220806306394"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220809303389",
+      "name": "보보로베이커리",
+      "address": "대전광역시 대덕구 계족산로81번길 96",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3666786,
+      "lng": 127.4373071,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220809303389"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220805317152",
+      "name": "미미제과점",
+      "address": "대전광역시 서구 갈마역로25번길 17-7",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3524864,
+      "lng": 127.3731802,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220805317152"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220812927242",
+      "name": "언니네빵집",
+      "address": "대전광역시 동구 비래서로42번길 104",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3498555,
+      "lng": 127.446582,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220812927242"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220802923164",
+      "name": "이엘베이킹",
+      "address": "대전광역시 서구 계룡로 401",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3510552,
+      "lng": 127.3726275,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220802923164"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220802741827",
+      "name": "마이쿠키리스트",
+      "address": "대전광역시 유성구 송림로48번길 6-1",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3870308,
+      "lng": 127.3228445,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220802741827"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220800147451",
+      "name": "썸띵라이크",
+      "address": "대전광역시 중구 대종로549번길 16",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3317093,
+      "lng": 127.4207838,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220800147451"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220803847428",
+      "name": "카페22도",
+      "address": "대전광역시 동구 동광장로 19-1",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3300225,
+      "lng": 127.4387728,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220803847428"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220812319567",
+      "name": "쿠키랜드",
+      "address": "대전광역시 대덕구 계족로511번길 44",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3574402,
+      "lng": 127.4302587,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220812319567"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220811748352",
+      "name": "평생직장커피",
+      "address": "대전광역시 중구 계룡로874번길 71",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3222393,
+      "lng": 127.4073915,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220811748352"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220813988261",
+      "name": "카페메이데이 반석점",
+      "address": "대전광역시 유성구 반석동로40번길 78-22 1층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3901538,
+      "lng": 127.3142304,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220813988261"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220809578407",
+      "name": "케이크퍼즐",
+      "address": "대전광역시 서구 계룡로367번길 36 1층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.354486,
+      "lng": 127.370605,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220809578407"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220803921602",
+      "name": "블라썸케이크",
+      "address": "대전광역시 서구 도산로341번길 96",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.338936,
+      "lng": 127.3863149,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220803921602"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA010120220805364095",
+      "name": "다다제과점",
+      "address": "대전광역시 중구 계백로 1691-10",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3215903,
+      "lng": 127.4074327,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220805364095"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202212A0067335",
+      "name": "오늘의빵집",
+      "address": "대전광역시 대덕구 덕암로195번길 2",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.4381477,
+      "lng": 127.4229414,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202212A0067335"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202211A0055981",
+      "name": "빵드슈",
+      "address": "대전광역시 대덕구 한남로25번길 23",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3502871,
+      "lng": 127.4246046,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202211A0055981"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202305A0063512",
+      "name": "오프위고",
+      "address": "대전광역시 중구 대전천서로 461 2층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.329925,
+      "lng": 127.428381,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202305A0063512"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202310A0083947",
+      "name": "다르코봉봉",
+      "address": "대전광역시 서구 원도안로 13-24",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.304815,
+      "lng": 127.3489817,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202310A0083947"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202311A0025392",
+      "name": "도안양과점",
+      "address": "대전광역시 서구 원도안로179번길 72",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3185813,
+      "lng": 127.3440764,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202311A0025392"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202311A0053466",
+      "name": "호두정",
+      "address": "대전광역시 중구 보문로 59 1층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3129702,
+      "lng": 127.4343902,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202311A0053466"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202311A0081288",
+      "name": "굿베이커리",
+      "address": "대전광역시 동구 동대전로 272 1층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3454319,
+      "lng": 127.4462559,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202311A0081288"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202406A0014360",
+      "name": "소솜",
+      "address": "대전광역시 서구 원도안로241번길 24-46",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3262784,
+      "lng": 127.3468166,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202406A0014360"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202406A0285910",
+      "name": "당당베이커리",
+      "address": "대전광역시 서구 문정로112번안길 47",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.345876,
+      "lng": 127.3943141,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202406A0285910"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202406A0363673",
+      "name": "리사앤플라워",
+      "address": "대전광역시 서구 관저남로25번길 23-48 1층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.2955003,
+      "lng": 127.3351581,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202406A0363673"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202409A0141638",
+      "name": "달지디저트카페",
+      "address": "대전광역시 서구 괴정로116번길 15",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3369488,
+      "lng": 127.3849351,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202409A0141638"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202409A0074654",
+      "name": "안가네대추빵",
+      "address": "대전광역시 동구 동서대로1668번길 28",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3471768,
+      "lng": 127.4349589,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202409A0074654"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202501A0069813",
+      "name": "조아유즈",
+      "address": "대전광역시 서구 용소로43번길 33",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3107,
+      "lng": 127.3519475,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202501A0069813"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202411A0000449",
+      "name": "베이크어웨이",
+      "address": "대전광역시 서구 도안중로305번안길 7-33 1층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3144635,
+      "lng": 127.3500602,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202411A0000449"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202503A0030690",
+      "name": "노마드오븐",
+      "address": "대전광역시 중구 중교로 91-15",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3278592,
+      "lng": 127.4289823,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202503A0030690"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202504A0031618",
+      "name": "라무킷도",
+      "address": "대전광역시 중구 보문로260번길 64 3층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3268175,
+      "lng": 127.425435,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202504A0031618"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202503A0029141",
+      "name": "파이가든",
+      "address": "대전광역시 중구 중앙로 124",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3275353,
+      "lng": 127.4237795,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202503A0029141"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202501A0018965",
+      "name": "두담브레드",
+      "address": "대전광역시 서구 둔산중로72번길 32 1층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리",
+        "카페"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3528876,
+      "lng": 127.3886565,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202501A0018965"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery",
+        "cafe"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0101202505A0067599",
+      "name": "마마꿍",
+      "address": "대전광역시 유성구 원신흥남로42번길 6-3 1층",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3360165,
+      "lng": 127.3386731,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202505A0067599"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "djn-sbiz-MA0106202603A1066030",
+      "name": "하레하레 둔산점",
+      "address": "대전광역시 서구 둔산로 155",
+      "slot": "카페·디저트",
+      "sub": "빵/도넛",
+      "tags": [
+        "로컬 빵집",
+        "빵지순례",
+        "베이커리"
+      ],
+      "sources": [
+        "https://www.data.go.kr/data/15083033/fileData.do",
+        "https://daejeontour.co.kr/issue_djt"
+      ],
+      "lat": 36.3523933,
+      "lng": 127.3909936,
+      "coordinate_accuracy": "business_listing",
+      "operating_status": "미확인",
+      "collection_batch": "previous_catalog",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0106202603A1066030"
+      ],
+      "category_ids": [
+        "local_bakery",
+        "bakery"
+      ],
+      "desc": "빵/도넛 · 공개 데이터 수록"
+    },
+    {
+      "id": "kiwon-16cf4bb6f85d",
+      "name": "박서방 대전본점",
+      "address": "대전광역시 서구 계룡로 616 오렌지타운 3층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "피규어",
+        "애니 굿즈",
+        "제일복권",
+        "건프라",
+        "프라모델"
+      ],
+      "sources": [
+        "https://litt.ly/psb0083"
+      ],
+      "lat": 36.3398231,
+      "lng": 127.3906412,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "건프라와 도색 재료, 피규어, 제일복권을 함께 다루는 하비숍"
+    },
+    {
+      "id": "kiwon-ed5b89acd6d3",
+      "name": "능정이의 쿠지나라",
+      "address": "대전광역시 중구 중앙로164번길 21-8 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "제일복권",
+        "이치방쿠지",
+        "애니 굿즈"
+      ],
+      "sources": [
+        "https://goods-route.com/region/daejeon/figure"
+      ],
+      "lat": 36.3284374,
+      "lng": 127.4285734,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "은행동에서 이치방쿠지와 애니 굿즈를 구경할 수 있는 매장"
+    },
+    {
+      "id": "kiwon-559fb38eaa82",
+      "name": "갓앤토이",
+      "address": "대전광역시 중구 용두로 4 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "피규어",
+        "애니 굿즈"
+      ],
+      "sources": [
+        "https://kidultdrop.com/spot/daejeon-eunhaeng/"
+      ],
+      "lat": 36.3253092,
+      "lng": 127.4109267,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "용두동의 피규어와 애니 굿즈 매장"
+    },
+    {
+      "id": "kiwon-6228997e172c",
+      "name": "가챠앤샵",
+      "address": "대전광역시 중구 중앙로164번길 44 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "가챠",
+        "캡슐토이",
+        "뽑기"
+      ],
+      "sources": [
+        "https://www.janayo.com/store/3650000_CDFF2241142025000001"
+      ],
+      "lat": 36.3274461,
+      "lng": 127.4285791,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "은행동 골목에 있는 캡슐토이 매장"
+    },
+    {
+      "id": "kiwon-d0530fd35136",
+      "name": "가챠앤샵2",
+      "address": "대전광역시 중구 중앙로122번길 31 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "가챠",
+        "캡슐토이",
+        "뽑기"
+      ],
+      "sources": [
+        "https://kidultdrop.com/spot/kd_b25f67ec39/"
+      ],
+      "lat": 36.3263524,
+      "lng": 127.4244413,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "중앙로122번길에 있는 가챠 매장"
+    },
+    {
+      "id": "kiwon-3bd858c33a1a",
+      "name": "포켓몬 카드샵 카드롤 대전",
+      "address": "대전광역시 서구 둔산로 72 등오빌딩 5층",
+      "slot": "볼거리",
+      "sub": "카드샵·TCG",
+      "tags": [
+        "포켓몬 카드",
+        "TCG",
+        "카드샵"
+      ],
+      "sources": [
+        "https://tcgnews.kr/shops/daejeon"
+      ],
+      "lat": 36.3510532,
+      "lng": 127.3818406,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "둔산동에서 포켓몬 트레이딩 카드를 찾을 수 있는 매장"
+    },
+    {
+      "id": "kiwon-4a2ed05325b2",
+      "name": "더비블리오그라피",
+      "address": "대전광역시 유성구 대학로203번길 17 301호",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "독립서점",
+        "인문사회",
+        "북큐레이션"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/month_djt/19"
+      ],
+      "lat": 36.3620572,
+      "lng": 127.3553095,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "어은동에서 인문사회과학과 예술 도서를 고르는 독립서점"
+    },
+    {
+      "id": "kiwon-92a790d28d84",
+      "name": "반달책방",
+      "address": "대전광역시 서구 월평중로3번길 44 102호",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "독립서점",
+        "지역 작가",
+        "산책"
+      ],
+      "sources": [
+        "https://ittagalge.com/bandal-wolpyeong"
+      ],
+      "lat": 36.3543877,
+      "lng": 127.3615024,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "월평동 황톳길 옆에서 지역 작가의 책을 만나는 동네 책방"
+    },
+    {
+      "id": "kiwon-619e05b36b33",
+      "name": "버찌책방",
+      "address": "대전광역시 유성구 반석로142번길 15-38 1층",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "독립서점",
+        "북클럽",
+        "북토크"
+      ],
+      "sources": [
+        "https://www.yuseong.go.kr/naraedu/_prog/download/?file_id=00c6noh0rclj79vuxy7h2o5ppqc36p"
+      ],
+      "lat": null,
+      "lng": null,
+      "coordinate_accuracy": "unknown",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "review_possible_duplicate",
+      "possible_place_ids": [
+        "MA010120220813730805"
+      ],
+      "desc": "반석동 주택에 자리한 독립서점으로 북클럽과 북토크를 연다"
+    },
+    {
+      "id": "kiwon-2c08f9b1f21a",
+      "name": "마음독립서점",
+      "address": "대전광역시 유성구 은구비서로24번길 6 지하 1층",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "독립서점",
+        "마음돌봄",
+        "책방"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/month_djt/19"
+      ],
+      "lat": 36.3741853,
+      "lng": 127.3208858,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "마음 돌봄을 주제로 고른 책을 만나는 지족동 독립서점"
+    },
+    {
+      "id": "kiwon-14239b275430",
+      "name": "삼요소",
+      "address": "대전광역시 서구 갈마역로 1 2층",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "독립서점",
+        "무인 책방",
+        "북라운지"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/month_djt/19"
+      ],
+      "lat": 36.3509455,
+      "lng": 127.3731394,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220802860804"
+      ],
+      "desc": "독립출판물과 독서 라운지가 어우러진 갈마동 무인 책방"
+    },
+    {
+      "id": "kiwon-5ab23901a2c6",
+      "name": "책방 구구절절",
+      "address": "대전광역시 중구 테미로 34-1 1층",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "문학",
+        "독립서점",
+        "북큐레이션"
+      ],
+      "sources": [
+        "https://ittagalge.com/gugujeoljeol-daeheung"
+      ],
+      "lat": null,
+      "lng": null,
+      "coordinate_accuracy": "unknown",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "대흥동에서 시와 소설을 중심으로 책을 고르는 문학 서점"
+    },
+    {
+      "id": "kiwon-69b88fba16b9",
+      "name": "머물다가게",
+      "address": "대전광역시 동구 동대전로154번길 39",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "독립서점",
+        "로컬굿즈",
+        "북카페"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/month_djt/19"
+      ],
+      "lat": null,
+      "lng": null,
+      "coordinate_accuracy": "unknown",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "자양동의 주택을 고쳐 만든 책방 겸 북카페"
+    },
+    {
+      "id": "kiwon-682eb1341fba",
+      "name": "몽상서재",
+      "address": "대전광역시 중구 중앙로109번길 7 3층",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "서재",
+        "독서",
+        "예약제"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/month_djt/19"
+      ],
+      "lat": 36.3276409,
+      "lng": 127.4219536,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "중앙로 인근에서 예약하고 이용하는 독서 공간"
+    },
+    {
+      "id": "kiwon-21dda65fadae",
+      "name": "온북",
+      "address": "대전광역시 중구 대흥로175번길 20 3층",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "그림책",
+        "무인 책방",
+        "예약제"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/month_djt/19"
+      ],
+      "lat": 36.3262934,
+      "lng": 127.4308558,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "대흥동의 성인 그림책 라운지 겸 무인 책방"
+    },
+    {
+      "id": "kiwon-d46f911d4ed5",
+      "name": "서재바 시연",
+      "address": "대전광역시 중구 선화서로 124 2층",
+      "slot": "볼거리",
+      "sub": "독립서점",
+      "tags": [
+        "독립서점",
+        "위스키바",
+        "독서모임"
+      ],
+      "sources": [
+        "https://daejeontour.co.kr/month_djt/19"
+      ],
+      "lat": 36.3340565,
+      "lng": 127.4144477,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "책을 고르거나 술 한 잔을 곁들일 수 있는 선화동 서재"
+    },
+    {
+      "id": "kiwon-ce030e2db457",
+      "name": "짙은공방",
+      "address": "대전광역시 중구 중앙로156번길 24 동화빌딩 5층",
+      "slot": "볼거리",
+      "sub": "공방·원데이클래스",
+      "tags": [
+        "반지 만들기",
+        "은반지",
+        "각인",
+        "공방"
+      ],
+      "sources": [
+        "https://mindbridge.prestlab.com/post/daejeon-eunhaengdong-isaegdeiteu-cuceon-best-5-bangtalcul-kape-sopumsyab"
+      ],
+      "lat": 36.3279462,
+      "lng": 127.4273345,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "은행동에서 반지 제작과 각인을 체험할 수 있는 공방"
+    },
+    {
+      "id": "kiwon-6813e3d51bfa",
+      "name": "고스트키",
+      "address": "대전광역시 중구 중앙로164번길 37",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출",
+        "실내놀거리",
+        "테마 체험"
+      ],
+      "sources": [
+        "https://www.playbangtal.com/cafes?region=%EB%8C%80%EC%A0%84"
+      ],
+      "lat": 36.3278149,
+      "lng": 127.4287593,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "중앙로164번길에 있는 테마형 방탈출 매장"
+    },
+    {
+      "id": "kiwon-6963251a3f3c",
+      "name": "안흥여관 방탈출",
+      "address": "대전광역시 중구 목척2길 45",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출",
+        "원도심",
+        "테마 체험"
+      ],
+      "sources": [
+        "https://www.playbangtal.com/cafes?region=%EB%8C%80%EC%A0%84"
+      ],
+      "lat": 36.330315,
+      "lng": 127.4251756,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "원도심 목척2길의 테마형 방탈출 체험"
+    },
+    {
+      "id": "kiwon-8dcbcc23eedf",
+      "name": "이스케이퍼스 대전점",
+      "address": "대전광역시 서구 둔산로 32-21 한미빌딩 4층",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출",
+        "둔산동",
+        "실내놀거리"
+      ],
+      "sources": [
+        "https://www.playbangtal.com/cafes?region=%EB%8C%80%EC%A0%84"
+      ],
+      "lat": 36.3506898,
+      "lng": 127.3770707,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "둔산동에서 예약 가능한 테마를 고르는 방탈출 매장"
+    },
+    {
+      "id": "kiwon-a77c1d646c5a",
+      "name": "플레이더월드 대전은행점",
+      "address": "대전광역시 중구 대종로480번길 7 4층",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출",
+        "은행동",
+        "실내놀거리"
+      ],
+      "sources": [
+        "https://www.playbangtal.com/cafes?region=%EB%8C%80%EC%A0%84"
+      ],
+      "lat": 36.3276139,
+      "lng": 127.4270208,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "성심당 인근 대종로480번길의 테마형 방탈출 매장"
+    },
+    {
+      "id": "kiwon-969a850c3f68",
+      "name": "마스터키 궁동점",
+      "address": "대전광역시 유성구 대학로151번길 26",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출",
+        "궁동",
+        "충남대",
+        "실내놀거리"
+      ],
+      "sources": [
+        "https://www.playbangtal.com/cafes?region=%EB%8C%80%EC%A0%84"
+      ],
+      "lat": 36.3618377,
+      "lng": 127.3503057,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "충남대 인근 궁동의 테마형 방탈출 매장"
+    },
+    {
+      "id": "kiwon-7f6ff7b508bc",
+      "name": "마스터키 은행점",
+      "address": "대전광역시 중구 중앙로156번길 40",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출",
+        "은행동",
+        "실내놀거리"
+      ],
+      "sources": [
+        "https://www.playbangtal.com/cafes?region=%EB%8C%80%EC%A0%84"
+      ],
+      "lat": 36.3273684,
+      "lng": 127.427632,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "은행동 중앙로156번길에 있는 방탈출 매장"
+    },
+    {
+      "id": "kiwon-4fb26058e46f",
+      "name": "셜록홈즈 대전둔산점",
+      "address": "대전광역시 서구 대덕대로185번길 23 4층",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출",
+        "둔산동",
+        "실내놀거리"
+      ],
+      "sources": [
+        "https://www.playbangtal.com/cafes?region=%EB%8C%80%EC%A0%84"
+      ],
+      "lat": 36.3501432,
+      "lng": 127.3760877,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "둔산동 대덕대로185번길의 방탈출 매장"
+    },
+    {
+      "id": "kiwon-29ce9e629de0",
+      "name": "셜록홈즈 대전은행점",
+      "address": "대전광역시 중구 대종로488번길 42 2층",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출",
+        "은행동",
+        "실내놀거리"
+      ],
+      "sources": [
+        "https://www.playbangtal.com/cafes?region=%EB%8C%80%EC%A0%84"
+      ],
+      "lat": 36.3287984,
+      "lng": 127.4284306,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "은행동 대종로488번길에서 즐기는 방탈출 체험"
+    },
+    {
+      "id": "kiwon-40ba2a21b645",
+      "name": "브레인 게임존 카이스트 본점",
+      "address": "대전광역시 유성구 대학로 225",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출",
+        "유성구",
+        "실내놀거리"
+      ],
+      "sources": [
+        "https://www.playbangtal.com/cafes?region=%EB%8C%80%EC%A0%84"
+      ],
+      "lat": 36.3623289,
+      "lng": 127.3578845,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "카이스트 인근 대학로에 있는 방탈출 체험 공간"
+    },
+    {
+      "id": "kiwon-c7c5980a7716",
+      "name": "ESC 대전둔산점",
+      "address": "대전광역시 서구 둔산로 32-30",
+      "slot": "볼거리",
+      "sub": "방탈출",
+      "tags": [
+        "방탈출",
+        "둔산동",
+        "실내놀거리"
+      ],
+      "sources": [
+        "https://ezcape.co.kr/venues/esc-b90cb58da45b4a41abb19a4bff17c0df"
+      ],
+      "lat": 36.3506105,
+      "lng": 127.3765133,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "둔산로에서 즐길 수 있는 테마형 방탈출 체험"
+    },
+    {
+      "id": "kiwon-c78b031d4a8c",
+      "name": "테크런 대전점",
+      "address": "대전광역시 중구 중교로 91-15 지하 1층",
+      "slot": "볼거리",
+      "sub": "레저·실내체험",
+      "tags": [
+        "실내 액티비티",
+        "움직이는 게임",
+        "이색데이트"
+      ],
+      "sources": [
+        "https://odigaji.kr/place/1630695945"
+      ],
+      "lat": 36.3278592,
+      "lng": 127.4289823,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "불이 들어오는 바닥을 밟으며 진행하는 실내 게임 체험"
+    },
+    {
+      "id": "kiwon-c95fe41dbf1e",
+      "name": "호세키카츠",
+      "address": "대전광역시 중구 대흥로127번길 11 1층",
+      "slot": "식사",
+      "sub": "돈가스",
+      "tags": [
+        "돈카츠",
+        "돈가스",
+        "대흥동"
+      ],
+      "sources": [
+        "https://www.diningcode.com/profile.php?rid=25SpObW1A5XE"
+      ],
+      "lat": 36.3245366,
+      "lng": 127.4256787,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "additional_workbook",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "desc": "대흥동에서 등심과 안심 돈카츠를 먹을 수 있는 일식점"
+    },
+    {
+      "id": "kiwon-78ae618b7e68",
+      "name": "그레이스",
+      "address": "대전광역시 중구 중앙로 지하 145 지하상가 B구역",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "캐릭터 굿즈",
+        "헬로키티",
+        "몬치치",
+        "키링"
+      ],
+      "sources": [
+        "https://www.takuroad.kr/shop/geureiseu"
+      ],
+      "lat": null,
+      "lng": null,
+      "coordinate_accuracy": "unknown",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_web",
+      "repo_status": "review_possible_duplicate",
+      "possible_place_ids": [
+        "MA010120220803444116"
+      ],
+      "category_ids": [
+        "character_goods"
+      ],
+      "desc": "중앙로 지하상가의 캐릭터 소품샵"
+    },
+    {
+      "id": "kiwon-bd06c927a449",
+      "name": "부비부",
+      "address": "대전광역시 중구 대종로480번길 46 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "캐릭터 굿즈",
+        "치이카와",
+        "몬치치",
+        "포켓몬"
+      ],
+      "sources": [
+        "https://goods-route.com/region/daejeon/pokemon"
+      ],
+      "lat": 36.3281383,
+      "lng": 127.4290618,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_web",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "character_goods"
+      ],
+      "desc": "은행동의 캐릭터 굿즈 매장"
+    },
+    {
+      "id": "kiwon-e49ddaf721c0",
+      "name": "굿즈 아카이브",
+      "address": "대전광역시 서구 탄방로 8 4층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "애니 굿즈",
+        "캐릭터 굿즈"
+      ],
+      "sources": [
+        "https://goods-route.com/region/daejeon/pokemon"
+      ],
+      "lat": 36.3460975,
+      "lng": 127.3899707,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_web",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "anime_goods",
+        "character_goods"
+      ],
+      "desc": "탄방동에서 애니와 캐릭터 굿즈를 구경할 수 있는 매장"
+    },
+    {
+      "id": "kiwon-e2257dfd1656",
+      "name": "더월드",
+      "address": "대전광역시 중구 중앙로164번길 17 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "가챠",
+        "이치방쿠지",
+        "제일복권"
+      ],
+      "sources": [
+        "https://duckarchive.kr/places/85011196-def3-4047-868d-cd1e65084b26"
+      ],
+      "lat": 36.3286186,
+      "lng": 127.4282959,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_web",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "gacha",
+        "ichiban_kuji"
+      ],
+      "desc": "은행동에서 가챠와 이치방쿠지를 다루는 매장"
+    },
+    {
+      "id": "kiwon-4983968489ff",
+      "name": "복제우주",
+      "address": "대전광역시 중구 보문로254번길 36 302호",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "피규어",
+        "피규어샵"
+      ],
+      "sources": [
+        "https://duckarchive.kr/places/7ad18cf6-9130-4a30-ae38-eb82aadb554a"
+      ],
+      "lat": 36.3258669,
+      "lng": 127.4241268,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_web",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "figure"
+      ],
+      "desc": "대전 중구 보문로 일대의 피규어 매장"
+    },
+    {
+      "id": "kiwon-10469ca9eab5",
+      "name": "지일가챠 탄방점",
+      "address": "대전광역시 서구 도솔로 445 102호",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "가챠",
+        "캡슐토이",
+        "뽑기"
+      ],
+      "sources": [
+        "https://duckarchive.kr/places/28c66052-b3ac-428d-9642-8f1cf8e7fbb9"
+      ],
+      "lat": 36.3440939,
+      "lng": 127.3936367,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_web",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "gacha"
+      ],
+      "desc": "탄방동 도솔로에 있는 캡슐토이 매장"
+    },
+    {
+      "id": "kiwon-2eec57b88610",
+      "name": "줄리엣의 편지",
+      "address": "대전광역시 유성구 대덕대로 649",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "문구",
+        "다꾸",
+        "다이어리",
+        "스티커"
+      ],
+      "sources": [
+        "https://daejeon.go.kr/its/ItsdjNormalboardView.do?boardGubun=itsdj01&boardSeq=3700&menuSeq=5934&pageIndex=3"
+      ],
+      "lat": 36.3886299,
+      "lng": 127.3753981,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_web",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202406A0525212"
+      ],
+      "category_ids": [
+        "stationery",
+        "lifestyle_shop"
+      ],
+      "desc": "도룡동에서 다이어리와 기록 소품을 살펴보는 문구점"
+    },
+    {
+      "id": "kiwon-f8c315a8c486",
+      "name": "언플러그몰",
+      "address": "대전광역시 중구 보문로291번길 12 1층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "피규어",
+        "애니 굿즈",
+        "건담",
+        "프라모델"
+      ],
+      "sources": [
+        "https://unplugmall.co.kr/index.html",
+        "https://goods-route.com/region/daejeon/gundam"
+      ],
+      "lat": null,
+      "lng": null,
+      "coordinate_accuracy": "unknown",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "figure",
+        "anime_goods",
+        "model_kit"
+      ],
+      "desc": "선화동의 피규어·프라모델 매장으로 소개된 곳"
+    },
+    {
+      "id": "kiwon-edd4a2c2cd61",
+      "name": "건담베이스 대전점",
+      "address": "대전광역시 동구 동서대로1695번길 30 대전복합터미널 동관 2층",
+      "slot": "볼거리",
+      "sub": "피규어·굿즈샵",
+      "tags": [
+        "건담",
+        "건프라",
+        "프라모델"
+      ],
+      "sources": [
+        "https://goods-route.com/region/daejeon/gundam",
+        "https://www.114.co.kr/search/detail?comp_id=595290&comp_tp_cd=INT&upjong_cd=464500"
+      ],
+      "lat": 36.3512768,
+      "lng": 127.4375218,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "model_kit"
+      ],
+      "desc": "대전복합터미널 동관의 건담 프라모델 매장"
+    },
+    {
+      "id": "kiwon-ccadb7e6de53",
+      "name": "프렐류드",
+      "address": "대전광역시 중구 중앙로129번길 30 1층",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "다꾸",
+        "문구",
+        "스티커",
+        "다이어리",
+        "꿈돌이 굿즈"
+      ],
+      "sources": [
+        "https://preludestudio.kr/",
+        "https://happy20000.com/52/?bmode=view&idx=171700962"
+      ],
+      "lat": 36.3293475,
+      "lng": 127.4235443,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "stationery",
+        "lifestyle_shop",
+        "local_goods"
+      ],
+      "desc": "선화동의 문구와 대전 캐릭터 굿즈 편집숍"
+    },
+    {
+      "id": "kiwon-9b38c94fd1fb",
+      "name": "소품샵 마중",
+      "address": "대전광역시 중구 보문로260번길 26 문화빌딩 402호",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "문구",
+        "엽서",
+        "편지지",
+        "일본 문구"
+      ],
+      "sources": [
+        "https://daejeonzine.com/5961",
+        "https://kr.trip.com/blog/daejeon-rainy-day"
+      ],
+      "lat": 36.3260762,
+      "lng": 127.42356,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "stationery",
+        "lifestyle_shop"
+      ],
+      "desc": "대흥동의 엽서와 문구 중심 소품샵"
+    },
+    {
+      "id": "kiwon-f4ebf1fe0732",
+      "name": "에쿠보야",
+      "address": "대전광역시 중구 중앙로156번길 42 4층 401호",
+      "slot": "볼거리",
+      "sub": "문구·소품샵",
+      "tags": [
+        "소품샵",
+        "소품 구경"
+      ],
+      "sources": [
+        "https://odigaji.kr/place/1649537149",
+        "https://sxo.purpleo.kr/article/6746"
+      ],
+      "lat": 36.3272508,
+      "lng": 127.4277427,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "lifestyle_shop"
+      ],
+      "desc": "은행동 중앙로156번길의 소품샵"
+    },
+    {
+      "id": "kiwon-3054fd5b6cdc",
+      "name": "레코드카페 도넛",
+      "address": "대전광역시 유성구 도안대로 575",
+      "slot": "카페·디저트",
+      "sub": "LP 카페",
+      "tags": [
+        "LP",
+        "레코드",
+        "바이닐",
+        "커피"
+      ],
+      "sources": [
+        "https://www.tabling.co.kr/place/677ccc8f66de5f06987f51fc",
+        "https://www.diningcode.com/profile.php?rid=BTntGKOpBkF9"
+      ],
+      "lat": 36.3516204,
+      "lng": 127.3402557,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220805073555"
+      ],
+      "category_ids": [
+        "record_shop",
+        "cafe"
+      ],
+      "desc": "봉명동에서 바이닐을 구경할 수 있는 레코드 겸 카페"
+    },
+    {
+      "id": "kiwon-307554870d7d",
+      "name": "하루필름 대전은행점",
+      "address": "대전광역시 중구 중앙로164번길 21-6 1층",
+      "slot": "볼거리",
+      "sub": "셀프사진관",
+      "tags": [
+        "셀프사진",
+        "포토부스",
+        "즉석사진"
+      ],
+      "sources": [
+        "https://www.harufilm.com/stores"
+      ],
+      "lat": 36.3283478,
+      "lng": 127.4284392,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "self_photo"
+      ],
+      "desc": "은행동 중앙로164번길의 셀프사진 부스"
+    },
+    {
+      "id": "kiwon-3f7940c9bcd7",
+      "name": "모노맨션대전",
+      "address": "대전광역시 중구 중앙로156번길 28",
+      "slot": "볼거리",
+      "sub": "셀프사진관",
+      "tags": [
+        "셀프사진",
+        "포토부스",
+        "즉석사진"
+      ],
+      "sources": [
+        "https://www.daangn.com/kr/local-profile/%EB%AA%A8%EB%85%B8%EB%A7%A8%EC%85%98%EB%8C%80%EC%A0%84-yo6gmiv25y8a/",
+        "https://b02.thefoodinfo.com/24114"
+      ],
+      "lat": 36.3278107,
+      "lng": 127.4274339,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "self_photo"
+      ],
+      "desc": "은행동 중앙로156번길의 셀프사진관"
+    },
+    {
+      "id": "kiwon-7360104303d2",
+      "name": "BGM 아지트",
+      "address": "대전광역시 서구 문정로 62 프라임빌딩 3층",
+      "slot": "볼거리",
+      "sub": "보드게임카페",
+      "tags": [
+        "보드게임",
+        "머더미스터리",
+        "실내 놀거리"
+      ],
+      "sources": [
+        "https://bgmagit.co.kr/"
+      ],
+      "lat": 36.3464613,
+      "lng": 127.3861627,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202409A0250343"
+      ],
+      "category_ids": [
+        "board_game"
+      ],
+      "desc": "탄방동의 보드게임·머더미스터리 공간"
+    },
+    {
+      "id": "kiwon-0487992b09d3",
+      "name": "더홀릭보드게임카페 대전은행점",
+      "address": "대전광역시 중구 중앙로 164 지하 1층",
+      "slot": "볼거리",
+      "sub": "보드게임카페",
+      "tags": [
+        "보드게임",
+        "실내 놀거리"
+      ],
+      "sources": [
+        "https://local.lazyscheme.com/places/lscxjp4wfgnrnj6ht4/",
+        "https://www.placeview.co.kr/id/NTE3NTM0NDc5"
+      ],
+      "lat": null,
+      "lng": null,
+      "coordinate_accuracy": "unknown",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "board_game"
+      ],
+      "desc": "중앙로에 있는 은행동 보드게임카페"
+    },
+    {
+      "id": "kiwon-b081c1cef8b5",
+      "name": "마을 보드게임 만화 카페",
+      "address": "대전광역시 유성구 대학로151번길 38 지하 1층",
+      "slot": "볼거리",
+      "sub": "보드게임·만화카페",
+      "tags": [
+        "보드게임",
+        "만화카페",
+        "실내 놀거리"
+      ],
+      "sources": [
+        "https://www.daangn.com/kr/local-profile/%EB%A7%88%EC%9D%84-gzihktzk6kir/",
+        "https://local.lazyscheme.com/places/lsfxvq9t7gteelcvye/"
+      ],
+      "lat": null,
+      "lng": null,
+      "coordinate_accuracy": "unknown",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220806350880"
+      ],
+      "category_ids": [
+        "board_game",
+        "comic_cafe"
+      ],
+      "desc": "궁동 대학로에 있는 보드게임·만화카페"
+    },
+    {
+      "id": "kiwon-821afd754578",
+      "name": "벌툰 몽유도원 대전은행점",
+      "address": "대전광역시 중구 중앙로164번길 20 3층",
+      "slot": "볼거리",
+      "sub": "만화카페",
+      "tags": [
+        "만화카페",
+        "만화책",
+        "실내 놀거리"
+      ],
+      "sources": [
+        "https://local.lazyscheme.com/regions/daejeon/jung/board-game-cafe/",
+        "https://www.diningcode.com/profile.php?rid=iXJWIyFSiXqJ"
+      ],
+      "lat": 36.3283946,
+      "lng": 127.4279383,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "comic_cafe"
+      ],
+      "desc": "은행동 중앙로164번길의 만화카페"
+    },
+    {
+      "id": "kiwon-661b5ace0123",
+      "name": "버니툰 만화카페 대전송촌점",
+      "address": "대전광역시 대덕구 계족산로81번길 60",
+      "slot": "볼거리",
+      "sub": "만화카페",
+      "tags": [
+        "만화카페",
+        "만화책",
+        "실내 놀거리"
+      ],
+      "sources": [
+        "https://local.lazyscheme.com/regions/daejeon/board-game-cafe/"
+      ],
+      "lat": 36.3655105,
+      "lng": 127.4388271,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA0101202604A0055370"
+      ],
+      "category_ids": [
+        "comic_cafe"
+      ],
+      "desc": "송촌동 계족산로 일대의 만화카페"
+    },
+    {
+      "id": "kiwon-5fa811616abe",
+      "name": "시월새김",
+      "address": "대전광역시 서구 구봉산북로7번길 32-10",
+      "slot": "볼거리",
+      "sub": "수제도장 공방",
+      "tags": [
+        "수제도장",
+        "공방"
+      ],
+      "sources": [
+        "https://makery.town/mainn"
+      ],
+      "lat": null,
+      "lng": null,
+      "coordinate_accuracy": "unknown",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class"
+      ],
+      "desc": "관저동의 수제도장 공방"
+    },
+    {
+      "id": "kiwon-8e898bca82c5",
+      "name": "이타프",
+      "address": "대전광역시 유성구 반석로12번길 61",
+      "slot": "볼거리",
+      "sub": "캔들·비누 공방",
+      "tags": [
+        "비누",
+        "캔들",
+        "입욕제",
+        "공방"
+      ],
+      "sources": [
+        "https://makery.town/mainn"
+      ],
+      "lat": 36.3934226,
+      "lng": 127.3117133,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class"
+      ],
+      "desc": "반석동의 비누·캔들·입욕제 공방"
+    },
+    {
+      "id": "kiwon-8ff5f41ab466",
+      "name": "컬러키트",
+      "address": "대전광역시 서구 둔산남로180번길 22",
+      "slot": "볼거리",
+      "sub": "전사지 공방",
+      "tags": [
+        "전사지",
+        "공방"
+      ],
+      "sources": [
+        "https://makery.town/mainn"
+      ],
+      "lat": 36.3479658,
+      "lng": 127.3972879,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class"
+      ],
+      "desc": "둔산남로 일대의 전사지 공방"
+    },
+    {
+      "id": "kiwon-ec1e1d8ad292",
+      "name": "율 유리작업실",
+      "address": "대전광역시 중구 대흥로158번길 47",
+      "slot": "볼거리",
+      "sub": "유리 공방",
+      "tags": [
+        "스테인드글라스",
+        "유리공예",
+        "공방"
+      ],
+      "sources": [
+        "https://makery.town/mainn",
+        "https://linktr.ee/yul_glass"
+      ],
+      "lat": null,
+      "lng": null,
+      "coordinate_accuracy": "unknown",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class"
+      ],
+      "desc": "대흥로 일대의 스테인드글라스 공방"
+    },
+    {
+      "id": "kiwon-248fee8de166",
+      "name": "라디니떼",
+      "address": "대전광역시 유성구 문화원로10번길 53",
+      "slot": "볼거리",
+      "sub": "캔들·비누 공방",
+      "tags": [
+        "캔들",
+        "비누",
+        "입욕제",
+        "공방"
+      ],
+      "sources": [
+        "https://makery.town/mainn"
+      ],
+      "lat": 36.3592414,
+      "lng": 127.3381051,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class"
+      ],
+      "desc": "문화원로 일대의 캔들·비누·입욕제 공방"
+    },
+    {
+      "id": "kiwon-2d752e9db504",
+      "name": "후화정원",
+      "address": "대전광역시 중구 보문로260번길 30 영광빌딩",
+      "slot": "볼거리",
+      "sub": "캔들·레진 공방",
+      "tags": [
+        "캔들",
+        "레진",
+        "공방"
+      ],
+      "sources": [
+        "https://makery.town/mainn"
+      ],
+      "lat": 36.3261475,
+      "lng": 127.423772,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class"
+      ],
+      "desc": "대흥동 보문로 일대의 캔들·레진 공방"
+    },
+    {
+      "id": "kiwon-42470a5fe3db",
+      "name": "다이아 공방",
+      "address": "대전광역시 서구 탄방로 27",
+      "slot": "볼거리",
+      "sub": "귀금속 공방",
+      "tags": [
+        "귀금속",
+        "공방"
+      ],
+      "sources": [
+        "https://makery.town/mainn"
+      ],
+      "lat": 36.3444464,
+      "lng": 127.3905529,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class"
+      ],
+      "desc": "탄방로에 있는 귀금속 공방"
+    },
+    {
+      "id": "kiwon-0c285dd4e4c2",
+      "name": "웨일우드",
+      "address": "대전광역시 서구 한밭대로596번길 4",
+      "slot": "볼거리",
+      "sub": "목공방",
+      "tags": [
+        "목공",
+        "나무공예",
+        "공방"
+      ],
+      "sources": [
+        "https://makery.town/mainn"
+      ],
+      "lat": 36.357802,
+      "lng": 127.3648272,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class"
+      ],
+      "desc": "한밭대로 일대의 목공방"
+    },
+    {
+      "id": "kiwon-958e23b91c00",
+      "name": "모먼트솝",
+      "address": "대전광역시 서구 월평로13번길 27",
+      "slot": "볼거리",
+      "sub": "비누 공방",
+      "tags": [
+        "비누",
+        "비누공예",
+        "공방"
+      ],
+      "sources": [
+        "https://makery.town/mainn"
+      ],
+      "lat": 36.356534,
+      "lng": 127.3579917,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class"
+      ],
+      "desc": "월평동의 비누 공방"
+    },
+    {
+      "id": "kiwon-b6098a022052",
+      "name": "쇼콜라",
+      "address": "대전광역시 유성구 덕명서로2번길 63-3",
+      "slot": "볼거리",
+      "sub": "초콜릿 공방",
+      "tags": [
+        "초콜릿 만들기",
+        "체험",
+        "공방"
+      ],
+      "sources": [
+        "https://makery.town/mainn"
+      ],
+      "lat": 36.3590002,
+      "lng": 127.303788,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220809660158"
+      ],
+      "category_ids": [
+        "craft_class"
+      ],
+      "desc": "덕명동의 초콜릿 체험 공방"
+    },
+    {
+      "id": "kiwon-5964ce5ad3a3",
+      "name": "온소유도예공방",
+      "address": "대전광역시 대덕구 계족로598번길 37-5",
+      "slot": "볼거리",
+      "sub": "도자기 공방",
+      "tags": [
+        "도자기",
+        "도예",
+        "원데이클래스"
+      ],
+      "sources": [
+        "https://www.daangn.com/kr/local-profile/%EC%98%A8%EC%86%8C%EC%9C%A0%EB%8F%84%EC%98%88%EA%B3%B5%EB%B0%A9-rh2iy3hy6jps/"
+      ],
+      "lat": 36.3656488,
+      "lng": 127.4330338,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class",
+        "pottery_class"
+      ],
+      "desc": "법동에서 도자기 원데이클래스를 안내하는 공방"
+    },
+    {
+      "id": "kiwon-0b7715ab9e74",
+      "name": "하늘강아뜰리에",
+      "address": "대전광역시 대덕구 대청호수로1326번길 75",
+      "slot": "볼거리",
+      "sub": "도자기 공방",
+      "tags": [
+        "도예",
+        "손물레",
+        "도자기",
+        "정원",
+        "대청호"
+      ],
+      "sources": [
+        "https://haneulkang.com/",
+        "https://haneulkang.com/location"
+      ],
+      "lat": 36.4137371,
+      "lng": 127.4660128,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class",
+        "pottery_class"
+      ],
+      "desc": "대청호 인근의 도자기 공방과 민간정원"
+    },
+    {
+      "id": "kiwon-133e02dd3bf7",
+      "name": "밍글포터리",
+      "address": "대전광역시 대덕구 계족로740번길 49",
+      "slot": "볼거리",
+      "sub": "도자기 공방",
+      "tags": [
+        "도예",
+        "도자기",
+        "원데이클래스",
+        "카페"
+      ],
+      "sources": [
+        "https://daejeon.ferrorium.com/p/cafe/1654637868",
+        "https://cafe.ayo.pe.kr/cafe/e149eff1fd8079f8253b7b1d96cad32b"
+      ],
+      "lat": 36.3782407,
+      "lng": 127.4298271,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "already_listed",
+      "possible_place_ids": [
+        "MA010120220806894086"
+      ],
+      "category_ids": [
+        "craft_class",
+        "pottery_class",
+        "cafe"
+      ],
+      "desc": "읍내동에 있는 도자기 공방 겸 카페"
+    },
+    {
+      "id": "kiwon-174e33fd513c",
+      "name": "513세라믹스튜디오",
+      "address": "대전광역시 서구 계룡로219번길 16 1층",
+      "slot": "볼거리",
+      "sub": "도자기 공방",
+      "tags": [
+        "도자기",
+        "도예",
+        "원데이클래스"
+      ],
+      "sources": [
+        "https://513ceramic.kbsc.kr/"
+      ],
+      "lat": 36.352383,
+      "lng": 127.3538284,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class",
+        "pottery_class"
+      ],
+      "desc": "계룡로 일대에서 도예 원데이클래스를 안내하는 공방"
+    },
+    {
+      "id": "kiwon-661d363e2a83",
+      "name": "디아나 향기 교습소",
+      "address": "대전광역시 유성구 원신흥남로42번길 5-20 모던빌 1층",
+      "slot": "볼거리",
+      "sub": "향수 공방",
+      "tags": [
+        "향수",
+        "조향",
+        "원데이클래스"
+      ],
+      "sources": [
+        "https://www.yuseong.go.kr/naraedu/_prog/download/?file_id=00l0in0rly2kvsel1b0qsjeskqqvpi#page=1"
+      ],
+      "lat": 36.3369807,
+      "lng": 127.3386772,
+      "coordinate_accuracy": "same_building_approx",
+      "operating_status": "미확인",
+      "collection_batch": "kiwon_data_hobby",
+      "repo_status": "candidate",
+      "possible_place_ids": [],
+      "category_ids": [
+        "craft_class",
+        "perfume_class"
+      ],
+      "desc": "원신흥동의 향을 주제로 한 체험 공방"
+    }
+  ]
+}
