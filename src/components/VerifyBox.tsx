@@ -31,7 +31,7 @@ const GEO_ERR: Record<number, string> = {
   3: "위치를 찾는 데 시간이 오래 걸려요. 다시 눌러 주세요.",
 };
 
-export default function VerifyBox({ stop, step, demo, moving, onPass, onBusy }: { stop: Stop; step: number; demo: boolean; moving?: boolean; onPass: (p: Proof) => void; onBusy?: (b: string) => void }) {
+export default function VerifyBox({ stop, step, last, demo, moving, onPass, onBusy }: { stop: Stop; step: number; last: number; demo: boolean; moving?: boolean; onPass: (p: Proof) => void; onBusy?: (b: string) => void }) {
   const [busy, setBusy] = useState<"" | "위치" | "영수증">("");
   // 부모(상단 로딩 막대)에 진행 상태를 알린다. 칸이 바뀌어 사라질 때는 꺼 준다
   useEffect(() => { onBusy?.(busy); }, [busy, onBusy]);
@@ -39,7 +39,7 @@ export default function VerifyBox({ stop, step, demo, moving, onPass, onBusy }: 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const shop = (RECEIPT_KINDS as readonly string[]).includes(stop.kind);
-  const label = step === 0 ? "타슈 대여하고 출발" : step === 4 ? "반납하고 보상 받기" : "도착 인증";
+  const label = step === 0 ? "타슈 대여하고 출발" : step === last ? "반납하고 보상 받기" : "도착 인증";
   const bonus = shop ? receiptBonus(stop.points) : 0;
 
   // 도착 감지: 위치 권한을 이미 허용했다면 위치를 계속 받아, 반경 안에 들어오면 "도착했어요"를 띄우고 버튼을 강조한다.

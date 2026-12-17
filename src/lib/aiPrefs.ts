@@ -135,13 +135,11 @@ export async function aiPrefs(text: string, defaultKm: number): Promise<AiPrefs 
 // ───────────────────────── 추천 이유 한 줄 ─────────────────────────
 
 const ReasonSchema = z.object({
-  meal: z.string(),
-  cafe: z.string(),
-  sight: z.string(),
+  reasons: z.array(z.string()).describe("코스에 적힌 장소 순서 그대로, 장소마다 한 문장"),
 });
 
 const REASON_SYSTEM = `너는 대전 타슈 여행 앱에서 코스의 각 장소 카드에 붙는 "추천 이유" 한 줄을 쓴다.
-식사, 카페·디저트, 볼거리 세 곳에 대해 각각 한 문장씩 쓴다.
+코스에 적힌 장소(식사, 카페·디저트, 볼거리가 3·5·7곳)마다 순서대로 한 문장씩 쓴다. 개수를 꼭 맞춘다.
 
 - 한 문장, 35자 안팎, 해요체. 장소 이름으로 시작하지 않는다(카드 제목에 이미 이름이 있다).
 - 사실은 주어진 설명(desc)에 있는 것만 쓴다. 대표 메뉴, 가격, 영업시간, 맛 평가처럼 설명에 없는 내용은 지어내지 않는다.
@@ -149,12 +147,12 @@ const REASON_SYSTEM = `너는 대전 타슈 여행 앱에서 코스의 각 장�
 - 등급이 "숨은 검증"이면 오래 이어 온 공인 가게라는 점을, "숨은 일반"이면 관광객이 덜 찾는 동네 가게라는 점을 살린다. 단 "맛집", "현지인 추천"처럼 근거 없는 평판은 쓰지 않는다.
 - 앞뒤 장소와의 거리(다음 장소가 가깝다 등)를 활용해도 좋다.`;
 
-/** 코스 세 곳(식사, 카페·디저트, 볼거리)의 추천 이유. 키가 없거나 실패하면 null → 호출 쪽에서 reasonFallback을 쓴다. */
-export async function aiReasons(text: string, stops: [ReasonInput, ReasonInput, ReasonInput]): Promise<[string, string, string] | null> {
+/** 코스 들를 곳(3·5·7곳)의 추천 이유. 키가 없거나 실패하면 null → 호출 쪽에서 reasonFallback을 쓴다. */
+export async function aiReasons(text: string, stops: ReasonInput[]): Promise<string[] | null> {
   if (!process.env.ANTHROPIC_API_KEY) return null;
   const client = new Anthropic();
-  const lines = stops.map((s) =>
-    `- ${s.kind} | ${s.name} | 등급: ${s.tier} | 업종: ${s.sub} | 설명: ${s.desc || "(없음)"}${s.nextM ? ` | 다음 칸까지 ${(s.nextM / 1000).toFixed(1)}km` : ""}`,
+  const lines = stops.map((s, i) =>
+    `${i + 1}. ${s.kind} | ${s.name} | 등급: ${s.tier} | 업종: ${s.sub} | 설명: ${s.desc || "(없음)"}${s.nextM ? ` | 다음 칸까지 ${(s.nextM / 1000).toFixed(1)}km` : ""}`,
   ).join("\n");
   const res = await client.messages.parse({
     model: "claude-opus-5-5",
@@ -164,8 +162,9 @@ export async function aiReasons(text: string, stops: [ReasonInput, ReasonInput, 
     messages: [{ role: "user", content: `사용자 문장: ${text || "(없음)"}\n코스:\n${lines}` }],
   });
   if (res.stop_reason === "refusal" || !res.parsed_output) return null;
-  const o = res.parsed_output;
-  return [o.meal, o.cafe, o.sight];
+  const r = res.parsed_output.reasons;
+  // 개수가 안 맞으면 순서가 어긋날 수 있으니 버리고 대체 문구를 쓴다
+  return r.length === stops.length ? r : null;
 }
 
 // ───────────────────────── 영수증 사진 인증 ─────────────────────────

@@ -1,3 +1,4 @@
+import { snapSpots } from "./engine";
 import type { Prefs } from "./types";
 
 /** 데이터에 없는 장소 종류. AI 없이 읽을 때도 엉뚱한 곳으로 채우지 않고 "추천할 수 없어요"라고 알린다 */
@@ -46,6 +47,13 @@ export function keywordPrefs(t: string, targetKm: number): Prefs {
   else if (/시청역|대전시청/.test(t)) p.startId = "ST0012";
   else if (/충남대/.test(t)) p.startId = "ST1016";
   else if (/엑스포/.test(t)) p.startId = "ST0398";
+  // "7곳", "다섯 군데", "여러 군데" → 들를 곳 수 3·5·7
+  const n = t.match(/(\d+)\s*(곳|군데|개 ?장소)/);
+  const word: Record<string, number> = { 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7 };
+  const w = t.match(/(세|네|다섯|여섯|일곱)\s*(곳|군데)/);
+  if (n) p.spots = snapSpots(+n[1]);
+  else if (w) p.spots = snapSpots(word[w[1]]);
+  else if (/여러 ?(곳|군데)|많이 (돌|들르)|알차게/.test(t)) p.spots = 5;
   const k = t.match(/(\d+)\s*(km|킬로)/);
   if (k) p.targetKm = Math.min(10, Math.max(3, +k[1]));
   return p;
