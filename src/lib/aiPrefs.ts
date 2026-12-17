@@ -28,6 +28,7 @@ const PrefsSchema = z.object({
   avoidAnchor: z.boolean(),
   targetKm: z.number(),
   start: z.string().nullable().describe("출발지로 말한 곳 그대로(역, 동, 대여소, 가게 이름 등). 말이 없으면 null"),
+  unmet: z.array(z.string()).describe("원했지만 이 앱의 음식·카페 분류나 볼거리 목록으로는 맞출 수 없는 장소 종류. 짧은 이름(예: \"굿즈샵\", \"피규어 가게\"). 없으면 빈 배열"),
 });
 
 // 볼거리는 대전 전체 150여 곳. 출발지 근처를 고를 수 있게 구 이름을 붙인다
@@ -58,13 +59,20 @@ ${sightList}
 - targetKm: 총 자전거 이동 거리. 3, 5, 8, 10 중 하나. 숫자를 말하면 가장 가까운 값. "가볍게/짧게/금방/아이와 함께/더워서" 3,
   "적당히" 5, "오래/많이/운동 삼아/하루 종일" 8~10. 거리 언급이 전혀 없으면 사용자 메시지의 기본 목표 거리를 그대로 쓴다.
   시간으로 말하면 타슈 시속 12km로 환산하되 머무는 시간을 감안해 넉넉히 줄인다(예: "2시간" → 5).
+- unmet: 사용자가 가고 싶다고 한 장소 종류 중 위 food·cafe 분류와 볼거리 목록 어디에도 맞지 않는 것(예: 굿즈샵, 피규어·애니메이션 가게, 복권방, 옷가게, 소품샵, 노래방, PC방, 술집). 짧은 이름으로, 사용자가 쓴 말에 가깝게.
+  이런 요청을 비슷해 보이는 다른 곳(예: 굿즈샵 → 문화예술의거리, 피규어 가게 → 아무 카페)으로 바꿔 food·cafe·sight에 넣지 않는다. 맞는 게 없으면 unmet에만 넣고 해당 필드는 비워 둔다.
+  다른 요청(음식, 카페, 볼거리)은 평소처럼 채운다. 앱이 "그런 곳은 아직 추천할 수 없어요"라고 알리고 나머지 조건으로 코스를 짠다.
 - start: 출발하겠다고 말한 곳을 말한 그대로 짧게(예: "대전역", "서대전역", "선화동", "오룡역", "성심당", "충남대병원"). 앱이 대전 타슈 대여소 중 가장 가까운 곳으로 바꾼다. 목적지나 가고 싶은 곳은 넣지 않는다. 언급 없으면 null.
 
 ## 예시
 "성심당은 줄이 너무 길어서 싫어요. 대전역에서 칼국수 먹고 빵 사고 싶어요"
 → food ["국수/칼국수"], cafe ["빵/도넛"], sight [], mustVisit null, avoidAnchor true, targetKm 기본값, start "대전역"
 "성심당 튀소는 꼭 먹어야 해요! 커피 한잔하고 옛날 건물 구경, 3킬로 정도로"
-→ food [], cafe ["카페"], sight ["대전근현대사전시관", "헤레디움", "테미오래"], mustVisit "성심당", avoidAnchor false, targetKm 3, start null`;
+→ food [], cafe ["카페"], sight ["대전근현대사전시관", "헤레디움", "테미오래"], mustVisit "성심당", avoidAnchor false, targetKm 3, start null, unmet []
+"중앙로역에서 굿즈샵 구경하고 돈가스 먹고 빵집 들를래요"
+→ food ["경양식", "돈가스"], cafe ["빵/도넛"], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start "중앙로역", unmet ["굿즈샵"]
+"애니메이션 피규어 파는 가게랑 제일복권 같은 데 가고 싶어요"
+→ food [], cafe [], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start null, unmet ["피규어 가게", "복권방"]`;
 
 // 같은 상호가 여러 곳이면 유명 가게(앵커) → 숨은 검증 → 나머지 순으로 고른다
 const TIER_ORDER: Record<string, number> = { 앵커: 0, "숨은 검증": 1, "숨은 일반": 2 };
@@ -113,8 +121,10 @@ export async function aiPrefs(text: string, defaultKm: number): Promise<AiPrefs 
   if (res.stop_reason === "refusal" || !res.parsed_output) return null;
   const o = res.parsed_output;
   const mustVisit = o.mustVisit ? findShop(o.mustVisit)?.id : undefined;
+  // 꼭 가고 싶다고 한 가게가 데이터에 없으면 그것도 "추천할 수 없는 곳"으로 알린다
+  const unmet = [...o.unmet, ...(o.mustVisit && !mustVisit ? [o.mustVisit] : [])].map((t) => t.trim()).filter(Boolean);
   return {
-    summary: o.summary,
+    summary: o.summary, unmet: [...new Set(unmet)],
     food: [...o.food], cafe: [...o.cafe], sight: [...o.sight],
     // 꼭 가고 싶은 곳이 유명 가게면 "유명한 곳 피하기"와 부딪히므로 그 한 곳은 허용한다
     avoidAnchor: o.avoidAnchor, mustVisit,

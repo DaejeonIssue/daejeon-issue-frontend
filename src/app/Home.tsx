@@ -18,14 +18,33 @@ const KIND_SHORT: Record<string, string> = { 출발: "출발", 식사: "식사",
 
 const HELLO: ChatMsg = { role: "ai", text: "안녕하세요! 오늘 어디서 출발하고, 뭘 먹고 어떤 곳을 보고 싶은지 편하게 말해 주세요. 타슈 코스로 만들어 드릴게요." };
 
-/** AI 답장 문장: 이해한 내용 + 만든 코스 한 줄 */
+/** "굿즈샵" → "굿즈샵은", "피규어 가게" → "피규어 가게는" (끝 글자 받침으로 은/는) */
+function topic(w: string) {
+  const code = w.charCodeAt(w.length - 1) - 0xac00;
+  return w + (code >= 0 && code < 11172 && code % 28 ? "은" : "는");
+}
+
+/** 요청에서 데이터로 맞출 수 있는 조건이 하나라도 남았는지 (음식·카페·볼거리·꼭 갈 곳) */
+const hasMatchable = (p: PlanResult["prefs"]) => !!(p.food.length || p.cafe.length || p.sight.length || p.mustVisit);
+
+/** 버튼 문구: 원한 곳을 하나도 못 맞췄으면 "대신" 만든 코스라는 걸 버튼에도 드러낸다 */
+const actionFor = (r: PlanResult) => !r.course ? undefined : r.prefs.unmet?.length && !hasMatchable(r.prefs) ? "대신 이 코스 보기" : "코스 보기";
+
+/** AI 답장 문장: 이해한 내용 + (추천할 수 없는 곳 안내) + 만든 코스 한 줄 */
 function replyFor(r: PlanResult): string {
   const c = r.course;
-  if (!c) return "조건에 맞는 코스를 못 찾았어요. 거리를 늘리거나 조건을 조금 바꿔서 다시 말해 주세요.";
+  const unmet = r.prefs.unmet ?? [];
+  // "굿즈샵·피규어 가게는" — 데이터에 없는 곳을 비슷한 다른 곳으로 채우지 않고 솔직하게 말한다
+  const sorry = unmet.length ? `${topic(unmet.join("·"))} 아직 앱에 정보가 없어서 추천할 수 없어요.` : "";
+  if (!c) return `${sorry ? `${sorry}\n` : ""}조건에 맞는 코스를 못 찾았어요. 거리를 늘리거나 조건을 조금 바꿔서 다시 말해 주세요.`;
   const picks = [r.prefs.food[0], r.prefs.cafe[0], r.prefs.sight[0]].filter(Boolean).join(" · ");
   const what = r.prefs.summary ?? (picks && `이렇게 이해했어요: ${picks}`);
   const names = c.stops.slice(1, 4).map((x) => x.name).join(" → ");
-  return `${what ? `${what}\n\n` : ""}${(c.meters / 1000).toFixed(1)}km 코스를 만들었어요.\n${names}`;
+  const km = (c.meters / 1000).toFixed(1);
+  const made = !sorry ? `${km}km 코스를 만들었어요.`
+    : hasMatchable(r.prefs) ? `${sorry}\n그곳은 빼고 나머지 조건으로 ${km}km 코스를 만들었어요.`
+    : `${sorry}\n대신 출발지 근처 동네 가게로 ${km}km 기본 코스를 만들어 봤어요.`;
+  return `${what ? `${what}\n\n` : ""}${made}\n${names}`;
 }
 
 /** 첫 코스(INITIAL)는 서버(page.tsx)에서 만들어 넘긴다. 장소 데이터가 커서 브라우저로 보내지 않는다 */
@@ -85,7 +104,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     try {
       const r = await plan({ text });
       setTalked(true);
-      setMsgs((m) => [...m, { role: "ai", text: replyFor(r), action: r.course ? "코스 보기" : undefined, ai: r.source === "ai" }]);
+      setMsgs((m) => [...m, { role: "ai", text: replyFor(r), action: actionFor(r), ai: r.source === "ai" }]);
     } catch {
       setMsgs((m) => [...m, { role: "ai", text: "앗, 연결이 잠깐 끊겼어요. 다시 한 번 보내 주세요." }]);
     }
