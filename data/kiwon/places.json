@@ -15,7 +15,7 @@
       "review_possible_duplicate": 3,
       "already_listed": 61
     },
-    "coordinates_missing": 10
+    "coordinates_missing": 8
   },
   "places": [
     {
@@ -3534,11 +3534,12 @@
         "북카페"
       ],
       "sources": [
+        "https://findby.co.kr/details/34645-301104292171-st-652b0bc58c641f9e388af393",
         "https://daejeontour.co.kr/month_djt/19"
       ],
-      "lat": null,
-      "lng": null,
-      "coordinate_accuracy": "unknown",
+      "lat": 36.3348204,
+      "lng": 127.4489082,
+      "coordinate_accuracy": "same_building_approx",
       "operating_status": "미확인",
       "collection_batch": "additional_workbook",
       "repo_status": "candidate",
@@ -4401,9 +4402,9 @@
         "https://www.daangn.com/kr/local-profile/%EB%A7%88%EC%9D%84-gzihktzk6kir/",
         "https://local.lazyscheme.com/places/lsfxvq9t7gteelcvye/"
       ],
-      "lat": null,
-      "lng": null,
-      "coordinate_accuracy": "unknown",
+      "lat": 36.3623784,
+      "lng": 127.3503193,
+      "coordinate_accuracy": "same_building_approx",
       "operating_status": "미확인",
       "collection_batch": "kiwon_data_hobby",
       "repo_status": "already_listed",
