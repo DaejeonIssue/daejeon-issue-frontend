@@ -43,10 +43,16 @@ function replyFor(r: PlanResult): string {
   const what = r.prefs.summary ?? (picks && `이렇게 이해했어요: ${picks}`);
   const names = c.stops.slice(1, -1).map((x) => x.name).join(" → ");
   const km = (c.meters / 1000).toFixed(1);
+  // 반납지: AI 요약이 아니라 실제 코스의 마지막 칸으로 말한다 (채팅과 지도 마지막 핀이 항상 같게)
+  const endName = c.stops[c.stops.length - 1].name;
+  const ei = r.endIssue;
+  const endNote = !ei ? (r.prefs.endId ? `요청하신 대로 ${endName}에서 반납해요.` : `반납: ${endName}`)
+    : ei.reason === "unknown" ? `'${ei.said}'의 위치를 찾지 못해 반납지로 쓰지 못했어요. 반납은 마지막 곳 옆 ${endName}에서 해요. 근처 역이나 동 이름으로 다시 말해 주시면 맞춰 볼게요.`
+    : `${ei.said}까지 넣으면 10km 안에 맞는 코스가 없었어요(출발지에서 약 ${ei.km}km). 그래서 반납은 마지막 곳 옆 ${endName}에서 해요. 출발지를 ${ei.said} 쪽으로 옮기거나 들를 곳 수를 줄이면 맞춰 볼 수 있어요.`;
   const made = !sorry ? `${km}km 코스를 만들었어요.`
     : hasMatchable(r.prefs) ? `${sorry}\n그곳은 빼고 나머지 조건으로 ${km}km 코스를 만들었어요.`
     : `${sorry}\n대신 출발지 근처 동네 가게로 ${km}km 기본 코스를 만들어 봤어요.`;
-  return `${what ? `${what}\n\n` : ""}${made}\n${names}`;
+  return `${what ? `${what}\n\n` : ""}${made}\n${names}\n${endNote}`;
 }
 
 /** 첫 코스(INITIAL)는 서버(page.tsx)에서 만들어 넘긴다. 장소 데이터가 커서 브라우저로 보내지 않는다 */
@@ -80,14 +86,14 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const [verifying, setVerifying] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const plan = useCallback(async (o: { text?: string; reroll?: boolean; start?: string; km?: number; spots?: number }) => {
+  const plan = useCallback(async (o: { text?: string; history?: string[]; reroll?: boolean; start?: string; km?: number; spots?: number }) => {
     setBusy(true);
     const useText = o.text !== undefined;
     const skip = o.reroll ? seen : [];
     try {
       const r = await fetch("/api/plan", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: o.text ?? lastText, useText, startId: o.start ?? startId, targetKm: o.km ?? target, spots: o.spots ?? spots, seed: o.reroll ? skip.length * 7919 + 1 : 0, skip, prefs: useText ? undefined : res?.prefs }),
+        body: JSON.stringify({ text: o.text ?? lastText, history: o.history ?? [], useText, startId: o.start ?? startId, targetKm: o.km ?? target, spots: o.spots ?? spots, seed: o.reroll ? skip.length * 7919 + 1 : 0, skip, prefs: useText ? undefined : res?.prefs }),
       }).then((x) => x.json() as Promise<PlanResult>);
       setRes(r);
       setRiding(null);
@@ -105,9 +111,11 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   }, [lastText, startId, target, spots, seen, res]);
 
   async function send(text: string) {
+    // 같은 대화에서 앞서 한 말: "반납은 과학관에서" 같은 후속 요청이 앞 조건(출발지·취향)을 이어받게 같이 보낸다
+    const history = msgs.filter((m) => m.role === "me").map((m) => m.text);
     setMsgs((m) => [...m, { role: "me", text }]);
     try {
-      const r = await plan({ text });
+      const r = await plan({ text, history });
       setTalked(true);
       setMsgs((m) => [...m, { role: "ai", text: replyFor(r), action: actionFor(r), ai: r.source === "ai" }]);
     } catch {

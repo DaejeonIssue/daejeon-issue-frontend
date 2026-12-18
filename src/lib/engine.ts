@@ -60,8 +60,10 @@ const BEAM = 400;
 export const TOP_K = { meal: 90, cafe: 90, sight: 40 };
 
 /**
- * 출발 대여소 → 들를 곳(SPOT_PLANS 순서) → 마지막 곳 옆 대여소(반납) 코스를 점수순으로 돌려준다.
- * 3곳이면 식사 → 카페·디저트 → 볼거리를 모든 조합으로, 5·7곳이면 빔 탐색으로 찾는다.
+ * 출발 대여소 → 들를 곳(SPOT_PLANS 순서) → 반납 대여소 코스를 점수순으로 돌려준다.
+ * 반납 대여소는 prefs.endId가 있으면 그곳, 없으면 마지막 곳 옆 대여소다.
+ * prefs.endPlace(반납지로 말한 볼거리)가 있으면 그곳을 마지막 들를 곳으로 고정한다.
+ * 3곳이면 식사 → 카페·디저트 → 볼거리를 모든 조합으로, 5·7곳이거나 반납지가 정해졌으면 빔 탐색으로 찾는다.
  * 총 이동은 목표 거리의 50~100% (최대 10km, 최소 2km), 구간 하나는 4km 이하.
  */
 export function planCourses(
@@ -79,19 +81,30 @@ export function planCourses(
   const dist = (a: Place | Station, b: Place | Station) => haversine([a.lat, a.lng], [b.lat, b.lng]) * RULES.road;
   const fromStart = (p: Place) => haversine(S, [p.lat, p.lng]) * RULES.road;
   const must = (p: Place) => p.id === prefs.mustVisit;
+  // 사용자가 정한 반납 대여소. 있으면 들를 곳을 출발지와 반납지 사이 동선에서 고른다
+  const endSt = prefs.endId ? stations[prefs.endId] : undefined;
+  const endPlace = endSt && prefs.endPlace ? places.find((p) => p.id === prefs.endPlace) : undefined;
+  const toEndSt = (p: Place) => (endSt ? dist(p, endSt) : 0);
+  // 갈 수 있는 곳: 반납지가 있으면 출발 → 그곳 → 반납지가 목표 거리 안, 없으면 출발지에서 maxFromStart 안
+  const reachable = (p: Place, d0: number, maxFromStart: number) => (endSt ? d0 + toEndSt(p) <= T : d0 <= maxFromStart);
+  // 칸별 후보를 고를 때 쓰는 "먼 정도": 반납지가 있으면 출발→반납 직선 동선에서 벗어나는 거리, 없으면 출발지에서의 거리.
+  // (반납지가 멀 때 출발지 근처 가게만 후보에 남으면 반납지까지 4km 구간을 못 잇는다)
+  const directSE = endSt ? dist(start, endSt) : 0;
+  const farOf = (p: Place, d0: number) => (endSt ? d0 + toEndSt(p) - directSE : d0);
 
   // 칸별 개별 점수: 등급 + 취향 + 출발지에서 가까움 + "다른 코스"용 흔들기
   const pick = (slot: string, keys: string[], hitBonus: number, missPenalty: number, k: number, maxFromStart: number) => {
     const xs = places
       .filter((p) => p.slot === slot && !ex.has(p.id))
       .map((p) => ({ p, d0: fromStart(p) }))
-      .filter((x) => x.d0 <= maxFromStart || must(x.p))
+      .filter((x) => x.p.id !== endPlace?.id && (reachable(x.p, x.d0, maxFromStart) || must(x.p)))
       .map((x) => {
-        let sc = (RULES.tierScore[x.p.tier] ?? 0) - (0.4 * x.d0) / 1000;
+        const far = farOf(x.p, x.d0);
+        let sc = (RULES.tierScore[x.p.tier] ?? 0) - (0.4 * far) / 1000;
         if (keys.length) sc += hit(keys, x.p) ? hitBonus : missPenalty;
         if (must(x.p)) sc += 1000;
         sc += noise() * (opts.seed ? 3 : 0.01);
-        return { ...x, sc };
+        return { ...x, far, sc };
       })
       .sort((a, b) => b.sc - a.sc);
     // 꼭 갈 곳은 상위 k에 못 들어도 남긴다
@@ -118,42 +131,46 @@ export function planCourses(
     };
   };
 
-  // ── 5·7곳: 칸 순서대로 이어 붙이는 빔 탐색 ──
-  if (spots > 3) {
+  // ── 5·7곳 또는 반납지가 정해진 코스: 칸 순서대로 이어 붙이는 빔 탐색 ──
+  if (spots > 3 || endSt) {
     const plan = SPOT_PLANS[spots];
     const K = { 식사: 150, "카페·디저트": 150, 볼거리: 60 };
     const keysOf = { 식사: prefs.food, "카페·디저트": prefs.cafe, 볼거리: prefs.sight };
     const bonus = { 식사: [5, -3], "카페·디저트": [4, 0], 볼거리: [4, 0] } as Record<Slot, [number, number]>;
     const pools = Object.fromEntries((["식사", "카페·디저트", "볼거리"] as Slot[]).map((sl) =>
       [sl, plan.includes(sl) ? pick(sl, keysOf[sl], bonus[sl][0], bonus[sl][1], K[sl], T) : []])) as Record<Slot, ReturnType<typeof pick>>;
-    // 구간마다 알맞은 길이: 목표 거리의 70%를 구간 수로 나눈 값. 너무 짧거나 길면 점수를 뺀다
-    const ideal = (T * 0.7) / (plan.length + 1);
+    // 구간마다 알맞은 길이: 목표 거리의 70%(반납지가 멀면 출발→반납 거리)를 구간 수로 나눈 값. 너무 짧거나 길면 점수를 뺀다
+    const ideal = Math.max(T * 0.7, directSE) / (plan.length + 1);
+    // 반납지로 말한 볼거리는 마지막 칸에 고정 (SPOT_PLANS의 마지막 칸은 항상 볼거리)
+    const endPick = endPlace && { p: endPlace, d0: fromStart(endPlace), far: 0, sc: 0 };
     const maxAnchor = prefs.avoidAnchor ? 0 : RULES.maxAnchor;
     type St = { seq: Place[]; legs: number[]; d: number; score: number; anchors: number; at: Place | Station; mustIn: boolean };
     let beam: St[] = [{ seq: [], legs: [], d: 0, score: 0, anchors: 0, at: start, mustIn: false }];
-    for (const sl of plan) {
+    plan.forEach((sl, i) => {
+      const pool = endPick && i === plan.length - 1 ? [endPick] : pools[sl];
       const next: St[] = [];
       for (const b of beam) {
         const used = new Set(b.seq.map((p) => p.id));
-        for (const x of pools[sl]) {
+        for (const x of pool) {
           if (used.has(x.p.id)) continue;
           const leg = dist(b.at, x.p);
-          if (leg > RULES.maxLegM || b.d + leg > T) continue;
+          // 반납지가 있으면 여기서 반납지까지 남은 거리도 목표 안에 들어와야 한다
+          if (leg > RULES.maxLegM || b.d + leg + toEndSt(x.p) > T) continue;
           const anchors = b.anchors + (x.p.tier === "앵커" && !must(x.p) ? 1 : 0);
           if (anchors > maxAnchor) continue;
           // 출발지 거리 점수(x.sc 안)는 빼고 구간 길이로 다시 매긴다
-          const sc = x.sc + (0.4 * x.d0) / 1000 - (0.6 * Math.abs(leg - ideal)) / 1000;
+          const sc = x.sc + (0.4 * x.far) / 1000 - (0.6 * Math.abs(leg - ideal)) / 1000;
           next.push({ seq: [...b.seq, x.p], legs: [...b.legs, leg], d: b.d + leg, score: b.score + sc, anchors, at: x.p, mustIn: b.mustIn || must(x.p) });
         }
       }
       next.sort((a, b) => b.score - a.score);
       beam = next.slice(0, BEAM);
-    }
+    });
     const finals: Course[] = [];
     for (const b of beam) {
       if (prefs.mustVisit && mustSlot && !b.mustIn) continue;
       const last = b.seq[b.seq.length - 1];
-      const end = last && stations[last.tashu_id];
+      const end = endSt ?? (last && stations[last.tashu_id]);
       if (!end) continue;
       const e = dist(last, end);
       const d = b.d + e;
