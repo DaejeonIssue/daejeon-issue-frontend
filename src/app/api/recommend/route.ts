@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as Body;
   const startId = b.startId && S[b.startId] ? b.startId : "ST0065";
   const targetKm = Math.min(10, Math.max(3, b.targetKm ?? 5));
-  const prefs: Prefs = b.prefs ? { ...b.prefs, startId: undefined, targetKm } : keywordPrefs("", targetKm);
+  const prefs: Prefs = b.prefs ? { ...b.prefs, startId: undefined, endId: undefined, endPlace: undefined, endSaid: undefined, targetKm } : keywordPrefs("", targetKm);
   prefs.spots = snapSpots(b.spots ?? prefs.spots);
 
   let all = planCourses(P, S, startId, prefs);

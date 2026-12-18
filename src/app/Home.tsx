@@ -38,15 +38,27 @@ function replyFor(r: PlanResult): string {
   const unmet = r.prefs.unmet ?? [];
   // "굿즈샵·피규어 가게는" — 데이터에 없는 곳을 비슷한 다른 곳으로 채우지 않고 솔직하게 말한다
   const sorry = unmet.length ? `${topic(unmet.join("·"))} 아직 앱에 정보가 없어서 추천할 수 없어요.` : "";
+  const ef = r.endIssue?.reason === "far" ? r.endIssue : undefined;
+  if (!c && ef) return `${ef.said}까지는 출발지에서 약 ${ef.km}km라, ${(ef.km ?? 0) >= 10 ? "타슈 코스 최대 거리(10km)를 넘어요" : `들를 곳 ${r.prefs.spots ?? 3}곳을 넣으면 10km 안에 코스를 만들 수 없어요`}.\n아래에서 고르거나, 출발지를 ${ef.said} 쪽으로 옮겨 다시 말해 주세요.`;
   if (!c) return `${sorry ? `${sorry}\n` : ""}조건에 맞는 코스를 못 찾았어요. 거리를 늘리거나 조건을 조금 바꿔서 다시 말해 주세요.`;
   const picks = [r.prefs.food[0], r.prefs.cafe[0], r.prefs.sight[0]].filter(Boolean).join(" · ");
   const what = r.prefs.summary ?? (picks && `이렇게 이해했어요: ${picks}`);
   const names = c.stops.slice(1, -1).map((x) => x.name).join(" → ");
   const km = (c.meters / 1000).toFixed(1);
-  const made = !sorry ? `${km}km 코스를 만들었어요.`
+  // 반납지: AI 요약이 아니라 실제 코스의 마지막 칸으로 말한다 (채팅과 지도 마지막 핀이 항상 같게)
+  const endName = c.stops[c.stops.length - 1].name;
+  const ei = r.endIssue;
+  const p = r.prefs;
+  const endNote = ei ? `'${ei.said}'의 위치를 찾지 못해 반납지로 쓰지 못했어요. 반납은 마지막 곳 옆 ${endName}에서 해요.\n${ei.options?.length ? "혹시 아래 중에 있으면 골라 주세요. 없으면 " : ""}근처 역이나 동 이름으로 다시 말해 주세요.`
+    : p.endLabel ? `요청하신 ${p.endLabel} 근처 ${endName}(약 ${p.endM ?? 0}m)에서 반납해요.`
+    : p.endId ? `요청하신 대로 ${endName}에서 반납해요.` : `반납: ${endName}`;
+  // 말없이 거리를 늘리지 않는다: 목적지(반납지) 때문인지 들를 곳 수 때문인지 같이 말한다
+  const g = r.grewKm;
+  const grew = g ? ` ${r.prefs.endId ? "목적지까지 가려고" : "들를 곳을 다 넣으려고"} 목표 거리를 ${g.from}km에서 ${g.to}km로 늘렸어요.` : "";
+  const made = !sorry ? `${km}km 코스를 만들었어요.${grew}`
     : hasMatchable(r.prefs) ? `${sorry}\n그곳은 빼고 나머지 조건으로 ${km}km 코스를 만들었어요.`
     : `${sorry}\n대신 출발지 근처 동네 가게로 ${km}km 기본 코스를 만들어 봤어요.`;
-  return `${what ? `${what}\n\n` : ""}${made}\n${names}`;
+  return `${what ? `${what}\n\n` : ""}${made}\n${names}\n${endNote}`;
 }
 
 /** 첫 코스(INITIAL)는 서버(page.tsx)에서 만들어 넘긴다. 장소 데이터가 커서 브라우저로 보내지 않는다 */
@@ -80,15 +92,17 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const [verifying, setVerifying] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const plan = useCallback(async (o: { text?: string; reroll?: boolean; start?: string; km?: number; spots?: number }) => {
+  const plan = useCallback(async (o: { text?: string; history?: string[]; reroll?: boolean; start?: string; km?: number; spots?: number; prefs?: PlanResult["prefs"] }) => {
     setBusy(true);
     const useText = o.text !== undefined;
     const skip = o.reroll ? seen : [];
     try {
       const r = await fetch("/api/plan", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: o.text ?? lastText, useText, startId: o.start ?? startId, targetKm: o.km ?? target, spots: o.spots ?? spots, seed: o.reroll ? skip.length * 7919 + 1 : 0, skip, prefs: useText ? undefined : res?.prefs }),
+        body: JSON.stringify({ text: o.text ?? lastText, history: o.history ?? [], useText, startId: o.start ?? startId, targetKm: o.km ?? target, spots: o.spots ?? spots, seed: o.reroll ? skip.length * 7919 + 1 : 0, skip, prefs: useText ? undefined : o.prefs ?? res?.prefs }),
       }).then((x) => x.json() as Promise<PlanResult>);
+      // 코스를 못 만들었으면(목적지가 너무 먼 경우 등) 보고 있던 코스는 그대로 둔다. 무엇을 할지는 대화창에서 고른다
+      if (!r.course && res?.course) return r;
       setRes(r);
       setRiding(null);
       pending.current = null;
@@ -104,12 +118,38 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     }
   }, [lastText, startId, target, spots, seen, res]);
 
+  // 목적지가 너무 멀어 코스를 못 만들었을 때 고를 수 있는 것: 들를 곳 3곳으로 줄이기(5·7곳일 때만), 목적지 빼고 짜기
+  function choicesFor(r: PlanResult): ChatMsg["choices"] {
+    // 반납지 이름을 못 찾았으면 비슷한 이름의 대여소를 골라 반납지로
+    if (r.endIssue?.reason === "unknown") return r.endIssue.options?.map((o) => ({
+      label: `${o.name}에서 반납`, run: () => choose(`${o.name}에서 반납`, { ...r.prefs, endId: o.id, endPlace: undefined, endSaid: o.name, endLabel: undefined, endM: undefined }, r.prefs.spots ?? 3),
+    }));
+    if (r.course || r.endIssue?.reason !== "far") return undefined;
+    const out: NonNullable<ChatMsg["choices"]> = [];
+    // 출발→목적지만 10km가 넘으면 곳 수를 줄여도 안 되니 그 버튼은 뺀다
+    if ((r.prefs.spots ?? 3) > 3 && (r.endIssue.km ?? 0) < 10) out.push({ label: "들를 곳 3곳으로 줄여서 다시", run: () => choose("들를 곳 3곳으로 줄여서 다시", { ...r.prefs, spots: 3 }, 3) });
+    out.push({ label: "목적지 빼고 짜기", run: () => choose("목적지 빼고 짜기", { ...r.prefs, endId: undefined, endPlace: undefined, endSaid: undefined, endLabel: undefined, endM: undefined }, r.prefs.spots ?? 3) });
+    return out;
+  }
+  async function choose(label: string, prefs: PlanResult["prefs"], n: number) {
+    setMsgs((m) => [...m.map((x) => ({ ...x, choices: undefined })), { role: "me", text: label }]);
+    try {
+      const r = await plan({ prefs, start: prefs.startId, spots: n });
+      setStartId(r.prefs.startId);
+      setMsgs((m) => [...m, { role: "ai", text: replyFor(r), action: actionFor(r), choices: choicesFor(r) }]);
+    } catch {
+      setMsgs((m) => [...m, { role: "ai", text: "앗, 연결이 잠깐 끊겼어요. 다시 한 번 눌러 주세요." }]);
+    }
+  }
+
   async function send(text: string) {
+    // 같은 대화에서 앞서 한 말: "반납은 과학관에서" 같은 후속 요청이 앞 조건(출발지·취향)을 이어받게 같이 보낸다
+    const history = msgs.filter((m) => m.role === "me").map((m) => m.text);
     setMsgs((m) => [...m, { role: "me", text }]);
     try {
-      const r = await plan({ text });
+      const r = await plan({ text, history });
       setTalked(true);
-      setMsgs((m) => [...m, { role: "ai", text: replyFor(r), action: actionFor(r), ai: r.source === "ai" }]);
+      setMsgs((m) => [...m, { role: "ai", text: replyFor(r), action: actionFor(r), ai: r.source === "ai", choices: choicesFor(r) }]);
     } catch {
       setMsgs((m) => [...m, { role: "ai", text: "앗, 연결이 잠깐 끊겼어요. 다시 한 번 보내 주세요." }]);
     }
