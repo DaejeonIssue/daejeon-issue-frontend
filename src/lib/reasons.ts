@@ -17,15 +17,14 @@ export function reasonFallback(s: ReasonInput): string {
   return (s.desc || s.sub) + tail;
 }
 
-/** 코스의 식사·카페·볼거리 세 칸을 추천 이유 입력으로 바꾼다 */
-export function reasonInputs(course: Course): [ReasonInput, ReasonInput, ReasonInput] {
-  return [1, 2, 3].map((i) => {
-    const s = course.stops[i];
-    return { kind: s.kind, name: s.name, tier: s.tier, sub: s.sub, desc: s.desc ?? "", nextM: course.legs[i] };
-  }) as [ReasonInput, ReasonInput, ReasonInput];
+/** 코스의 들를 곳(출발·반납 대여소 사이 3·5·7칸)을 추천 이유 입력으로 바꾼다 */
+export function reasonInputs(course: Course): ReasonInput[] {
+  return course.stops.slice(1, -1).map((s, j) => (
+    { kind: s.kind, name: s.name, tier: s.tier, sub: s.sub, desc: s.desc ?? "", nextM: course.legs[j + 1] }
+  ));
 }
 
-/** 대체 문구로 세 칸을 채운다 (AI 결과가 있으면 그것을 쓴다) */
+/** 대체 문구로 들를 곳을 채운다 (AI 결과가 있으면 그것을 쓴다) */
 export function fillReasons(course: Course, reasons?: string[] | null) {
   reasonInputs(course).forEach((m, j) => { course.stops[j + 1].reason = reasons?.[j] ?? reasonFallback(m); });
 }
