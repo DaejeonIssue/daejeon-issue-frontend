@@ -9,6 +9,8 @@ export interface ChatMsg {
   action?: string;
   /** 조건을 실제 AI가 뽑았는지 (false면 키워드 대체) */
   ai?: boolean;
+  /** AI 답장 아래 고르기 버튼 (예: 목적지가 멀 때 "들를 곳 줄이기", "목적지 빼고 짜기") */
+  choices?: { label: string; run: () => void }[];
 }
 
 /** 말풍선 버튼을 누르면 아래에서 올라오는 대화창. 사용자의 문장을 받아 코스를 만든다 */
@@ -54,6 +56,7 @@ export default function ChatSheet({ open, onClose, msgs, busy, onSend, suggestio
                 {m.text}
                 {m.role === "ai" && m.ai === false && <small className={s.fallback}>AI 키가 없어 키워드로 이해했어요</small>}
                 {m.action && <button className={s.bubbleBtn} onClick={onClose}>{m.action} →</button>}
+                {m.choices?.map((c) => <button key={c.label} className={s.bubbleBtn} disabled={busy} onClick={c.run}>{c.label}</button>)}
               </div>
             </div>
           ))}

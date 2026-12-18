@@ -1,9 +1,10 @@
 import places from "@/data/places.json";
 import stations from "@/data/stations.json";
-import { aiPrefs, aiReasons, resolveEnd, resolveStart } from "@/lib/aiPrefs";
+import { aiPrefs, aiReasons, resolveEnd, resolveStart, suggestEnds } from "@/lib/aiPrefs";
 import { fillReasons, reasonInputs } from "@/lib/reasons";
 import { haversine, planCourses, RULES, snapSpots } from "@/lib/engine";
 import { keywordPrefs } from "@/lib/keywordPrefs";
+import type { PlanResult } from "@/lib/planResult";
 import type { Place, Prefs, Station } from "@/lib/types";
 
 const P = places as Place[];
@@ -36,10 +37,12 @@ export async function POST(req: Request) {
   if (b.useText && source === "keyword") {
     const texts = [b.text ?? "", ...[...history].reverse()];
     const find = (re: RegExp) => texts.map((t) => t.match(re)?.[1]).find(Boolean);
-    const st = find(/([가-힣A-Za-z0-9]+?)\s*(?:에서|부터)\s*(?:출발|시작)/);
+    // "A에서 B까지 / A에서 B로 가는" → 출발 A, 반납 B
+    const pair = texts.map((t) => t.match(/([가-힣A-Za-z0-9]+?)\s*(?:에서|부터)\s+([가-힣A-Za-z0-9]+?)\s*(?:까지|으로 가|로 가)/)).find(Boolean);
+    const st = find(/([가-힣A-Za-z0-9]+?)\s*(?:에서|부터)\s*(?:출발|시작)/) ?? pair?.[1];
     const sid = st && resolveStart(st);
     if (sid) prefs.startId = sid;
-    const en = find(/([가-힣A-Za-z0-9]+?)\s*(?:근처|부근|쪽)?\s*(?:에서|까지)\s*(?:반납|도착|끝|마무리)/)
+    const en = pair?.[2] ?? find(/([가-힣A-Za-z0-9]+?)\s*(?:근처|부근|쪽)?\s*(?:에서|까지)\s*(?:반납|도착|끝|마무리)/)
       ?? find(/(?<![0-9A-Za-z])([가-힣][가-힣A-Za-z0-9]*?)\s*까지/);
     const e = en && resolveEnd(en);
     if (en) prefs.endSaid = en;
@@ -51,6 +54,8 @@ export async function POST(req: Request) {
   // 볼거리는 37곳뿐이라 다시 나와도 된다. 빼고 나서 코스가 없으면 빼지 않고 다시 찾는다
   const skip = new Set(b.skip ?? []);
   const seenShops = [...skip].flatMap((k) => k.split("-")).filter((id) => !SIGHTS.has(id) && id !== prefs.mustVisit);
+  // 거리를 늘렸는지 화면에 알리려고 처음 목표 거리를 기억해 둔다
+  const askedKm = prefs.targetKm;
   // 반납지가 출발지 바로 옆이면(같은 대여소) 반납지 없이 한 바퀴 도는 것과 같다
   if (prefs.endId === startId && !prefs.endPlace) prefs.endId = undefined;
   let all = planCourses(P, S, startId, prefs, { seed: b.seed, exclude: seenShops });
@@ -64,20 +69,18 @@ export async function POST(req: Request) {
     }
   };
   grow();
-  // 반납지를 말했지만 맞추지 못한 경우: 화면에서 이유를 알리고 반납지 없이 다시 짠다
-  let endIssue: { said: string; reason: "unknown" | "far"; km?: number } | undefined;
-  if (!b.useText) { /* 다른 코스·거리 변경은 앞서 정한 반납지를 그대로 쓴다 */ }
-  else if (prefs.endSaid && !prefs.endId) endIssue = { said: prefs.endSaid, reason: "unknown" };
-  else if (prefs.endId && !all.length) {
+  // 반납지를 말했지만 맞추지 못한 경우
+  // - 위치를 못 찾음: 반납지 없이 짜고 화면에서 이유를 알린다
+  // - 너무 멀어 10km 안 코스가 없음: 코스를 만들지 않고 화면에서 "들를 곳 줄이기 / 목적지 빼기"를 고르게 한다 (반납지는 prefs에 남겨 둔다)
+  let endIssue: PlanResult["endIssue"];
+  if (prefs.endId && !all.length) {
     const e = S[prefs.endId], s0 = S[startId];
     endIssue = { said: prefs.endSaid ?? e.name, reason: "far", km: Math.round((haversine([s0.lat, s0.lng], [e.lat, e.lng]) * RULES.road) / 100) / 10 };
-    prefs.endId = prefs.endPlace = undefined;
-    prefs.targetKm = targetKm;
-    all = planCourses(P, S, startId, prefs, { seed: b.seed });
-    grow();
+  } else if (b.useText && prefs.endSaid && !prefs.endId) {
+    // 비슷한 이름의 대여소를 골라 반납지로 쓸 수 있게 후보를 같이 보낸다
+    endIssue = { said: prefs.endSaid, reason: "unknown", options: suggestEnds(prefs.endSaid) };
+    prefs.endSaid = undefined; // 못 찾은 반납지는 다음 "다른 코스"에 이어 가지 않는다
   }
-  // 못 맞춘 반납지는 다음 "다른 코스"에 이어 가지 않는다
-  if (endIssue) prefs.endSaid = undefined;
   const course = all.find((c) => !skip.has(c.key)) ?? all[0] ?? null;
 
   // 추천 이유 한 줄: 들를 곳마다. AI가 실패해도 설명 기반 문구로 채운다
@@ -88,5 +91,6 @@ export async function POST(req: Request) {
     catch (e) { console.error("추천 이유 생성 실패, 설명으로 대체", e); }
     fillReasons(course, reasons);
   }
-  return Response.json({ prefs: { ...prefs, startId }, source, reasonSource, count: all.total, course, endIssue });
+  const grewKm = course && prefs.targetKm > askedKm ? { from: askedKm, to: prefs.targetKm } : undefined;
+  return Response.json({ prefs: { ...prefs, startId }, source, reasonSource, count: all.total, course, endIssue, grewKm });
 }
