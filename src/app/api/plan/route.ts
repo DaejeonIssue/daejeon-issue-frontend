@@ -37,10 +37,12 @@ export async function POST(req: Request) {
   if (b.useText && source === "keyword") {
     const texts = [b.text ?? "", ...[...history].reverse()];
     const find = (re: RegExp) => texts.map((t) => t.match(re)?.[1]).find(Boolean);
-    const st = find(/([가-힣A-Za-z0-9]+?)\s*(?:에서|부터)\s*(?:출발|시작)/);
+    // "A에서 B까지 / A에서 B로 가는" → 출발 A, 반납 B
+    const pair = texts.map((t) => t.match(/([가-힣A-Za-z0-9]+?)\s*(?:에서|부터)\s+([가-힣A-Za-z0-9]+?)\s*(?:까지|으로 가|로 가)/)).find(Boolean);
+    const st = find(/([가-힣A-Za-z0-9]+?)\s*(?:에서|부터)\s*(?:출발|시작)/) ?? pair?.[1];
     const sid = st && resolveStart(st);
     if (sid) prefs.startId = sid;
-    const en = find(/([가-힣A-Za-z0-9]+?)\s*(?:근처|부근|쪽)?\s*(?:에서|까지)\s*(?:반납|도착|끝|마무리)/)
+    const en = pair?.[2] ?? find(/([가-힣A-Za-z0-9]+?)\s*(?:근처|부근|쪽)?\s*(?:에서|까지)\s*(?:반납|도착|끝|마무리)/)
       ?? find(/(?<![0-9A-Za-z])([가-힣][가-힣A-Za-z0-9]*?)\s*까지/);
     const e = en && resolveEnd(en);
     if (en) prefs.endSaid = en;

@@ -82,6 +82,8 @@ ${sightList}
 → food ["국수/칼국수"], cafe [], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start "대전역", end "국립중앙과학관"
 "성심당 튀소는 꼭 먹어야 해요! 커피 한잔하고 옛날 건물 구경, 3킬로 정도로"
 → food [], cafe ["카페"], sight ["대전근현대사전시관", "헤레디움", "테미오래"], mustVisit "성심당", avoidAnchor false, targetKm 3, start null, unmet []
+"국립중앙과학관에서 노은역까지 가는 코스 짜 줘"
+→ food [], cafe [], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start "국립중앙과학관", end "노은역", unmet []
 "중앙로역에서 굿즈샵 구경하고 돈가스 먹고 빵집 들를래요"
 → food ["경양식", "돈가스"], cafe ["빵/도넛"], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start "중앙로역", unmet ["굿즈샵"]
 "애니메이션 피규어 파는 가게랑 제일복권 같은 데 가고 싶어요"
