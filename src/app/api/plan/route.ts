@@ -1,9 +1,10 @@
 import places from "@/data/places.json";
 import stations from "@/data/stations.json";
-import { aiPrefs, aiReasons, resolveEnd, resolveStart } from "@/lib/aiPrefs";
+import { aiPrefs, aiReasons, resolveEnd, resolveStart, suggestEnds } from "@/lib/aiPrefs";
 import { fillReasons, reasonInputs } from "@/lib/reasons";
 import { haversine, planCourses, RULES, snapSpots } from "@/lib/engine";
 import { keywordPrefs } from "@/lib/keywordPrefs";
+import type { PlanResult } from "@/lib/planResult";
 import type { Place, Prefs, Station } from "@/lib/types";
 
 const P = places as Place[];
@@ -69,12 +70,13 @@ export async function POST(req: Request) {
   // 반납지를 말했지만 맞추지 못한 경우
   // - 위치를 못 찾음: 반납지 없이 짜고 화면에서 이유를 알린다
   // - 너무 멀어 10km 안 코스가 없음: 코스를 만들지 않고 화면에서 "들를 곳 줄이기 / 목적지 빼기"를 고르게 한다 (반납지는 prefs에 남겨 둔다)
-  let endIssue: { said: string; reason: "unknown" | "far"; km?: number } | undefined;
+  let endIssue: PlanResult["endIssue"];
   if (prefs.endId && !all.length) {
     const e = S[prefs.endId], s0 = S[startId];
     endIssue = { said: prefs.endSaid ?? e.name, reason: "far", km: Math.round((haversine([s0.lat, s0.lng], [e.lat, e.lng]) * RULES.road) / 100) / 10 };
   } else if (b.useText && prefs.endSaid && !prefs.endId) {
-    endIssue = { said: prefs.endSaid, reason: "unknown" };
+    // 비슷한 이름의 대여소를 골라 반납지로 쓸 수 있게 후보를 같이 보낸다
+    endIssue = { said: prefs.endSaid, reason: "unknown", options: suggestEnds(prefs.endSaid) };
     prefs.endSaid = undefined; // 못 찾은 반납지는 다음 "다른 코스"에 이어 가지 않는다
   }
   const course = all.find((c) => !skip.has(c.key)) ?? all[0] ?? null;

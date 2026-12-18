@@ -4,7 +4,7 @@ import type { Course, Prefs } from "./types";
 
 export interface PlanResult { prefs: Prefs & { startId: string }; source: "ai" | "keyword"; reasonSource?: "ai" | "fallback"; count: number; course: Course | null;
   /** 반납지를 말했지만 못 맞춘 이유. unknown = 위치를 못 찾음, far = 출발지에서 너무 멀어 10km 안 코스가 없음(km = 출발→반납 거리) */
-  endIssue?: { said: string; reason: "unknown" | "far"; km?: number };
+  endIssue?: { said: string; reason: "unknown" | "far"; km?: number; options?: { id: string; name: string }[] };
   /** 목표 거리 안에 코스가 없어 서버가 거리를 늘렸으면 처음 값과 늘린 값 (답장에서 알린다) */
   grewKm?: { from: number; to: number } }
 

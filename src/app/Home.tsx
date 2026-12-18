@@ -48,8 +48,10 @@ function replyFor(r: PlanResult): string {
   // 반납지: AI 요약이 아니라 실제 코스의 마지막 칸으로 말한다 (채팅과 지도 마지막 핀이 항상 같게)
   const endName = c.stops[c.stops.length - 1].name;
   const ei = r.endIssue;
-  const endNote = !ei ? (r.prefs.endId ? `요청하신 대로 ${endName}에서 반납해요.` : `반납: ${endName}`)
-    : `'${ei.said}'의 위치를 찾지 못해 반납지로 쓰지 못했어요. 반납은 마지막 곳 옆 ${endName}에서 해요. 근처 역이나 동 이름으로 다시 말해 주시면 맞춰 볼게요.`;
+  const p = r.prefs;
+  const endNote = ei ? `'${ei.said}'의 위치를 찾지 못해 반납지로 쓰지 못했어요. 반납은 마지막 곳 옆 ${endName}에서 해요.\n${ei.options?.length ? "혹시 아래 중에 있으면 골라 주세요. 없으면 " : ""}근처 역이나 동 이름으로 다시 말해 주세요.`
+    : p.endLabel ? `요청하신 ${p.endLabel} 근처 ${endName}(약 ${p.endM ?? 0}m)에서 반납해요.`
+    : p.endId ? `요청하신 대로 ${endName}에서 반납해요.` : `반납: ${endName}`;
   // 말없이 거리를 늘리지 않는다: 목적지(반납지) 때문인지 들를 곳 수 때문인지 같이 말한다
   const g = r.grewKm;
   const grew = g ? ` ${r.prefs.endId ? "목적지까지 가려고" : "들를 곳을 다 넣으려고"} 목표 거리를 ${g.from}km에서 ${g.to}km로 늘렸어요.` : "";
@@ -118,11 +120,15 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
 
   // 목적지가 너무 멀어 코스를 못 만들었을 때 고를 수 있는 것: 들를 곳 3곳으로 줄이기(5·7곳일 때만), 목적지 빼고 짜기
   function choicesFor(r: PlanResult): ChatMsg["choices"] {
+    // 반납지 이름을 못 찾았으면 비슷한 이름의 대여소를 골라 반납지로
+    if (r.endIssue?.reason === "unknown") return r.endIssue.options?.map((o) => ({
+      label: `${o.name}에서 반납`, run: () => choose(`${o.name}에서 반납`, { ...r.prefs, endId: o.id, endPlace: undefined, endSaid: o.name, endLabel: undefined, endM: undefined }, r.prefs.spots ?? 3),
+    }));
     if (r.course || r.endIssue?.reason !== "far") return undefined;
     const out: NonNullable<ChatMsg["choices"]> = [];
     // 출발→목적지만 10km가 넘으면 곳 수를 줄여도 안 되니 그 버튼은 뺀다
     if ((r.prefs.spots ?? 3) > 3 && (r.endIssue.km ?? 0) < 10) out.push({ label: "들를 곳 3곳으로 줄여서 다시", run: () => choose("들를 곳 3곳으로 줄여서 다시", { ...r.prefs, spots: 3 }, 3) });
-    out.push({ label: "목적지 빼고 짜기", run: () => choose("목적지 빼고 짜기", { ...r.prefs, endId: undefined, endPlace: undefined, endSaid: undefined }, r.prefs.spots ?? 3) });
+    out.push({ label: "목적지 빼고 짜기", run: () => choose("목적지 빼고 짜기", { ...r.prefs, endId: undefined, endPlace: undefined, endSaid: undefined, endLabel: undefined, endM: undefined }, r.prefs.spots ?? 3) });
     return out;
   }
   async function choose(label: string, prefs: PlanResult["prefs"], n: number) {

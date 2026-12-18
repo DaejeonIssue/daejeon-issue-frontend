@@ -4,6 +4,7 @@ import { z } from "zod";
 import places from "@/data/places.json";
 import { keywordPrefs } from "./keywordPrefs";
 import type { ReasonInput } from "./reasons";
+import { findLandmark } from "./landmarks";
 import { nearestStarts, searchStarts } from "./starts";
 import type { Place, Prefs } from "./types";
 
@@ -103,7 +104,7 @@ export function findShop(name: string): Place | undefined {
  * 사용자가 말한 반납지 → 반납 대여소. 볼거리 이름이면 그곳을 마지막 들를 곳(endPlace)으로 넣고 옆 대여소에 반납,
  * 아니면 출발지 찾기와 같은 방법(역 이름 → 대여소 이름 → 가게 이름)으로 가장 가까운 대여소를 찾는다. 못 찾으면 undefined
  */
-export function resolveEnd(said: string): { endId: string; endPlace?: string } | undefined {
+export function resolveEnd(said: string): { endId: string; endPlace?: string; endLabel?: string; endM?: number } | undefined {
   const t = said.trim().replace(/\s*(근처|부근|쪽|앞|주변)$/, "");
   if (!t) return undefined;
   const q = squash(t);
@@ -111,12 +112,33 @@ export function resolveEnd(said: string): { endId: string; endPlace?: string } |
   // 순서: 볼거리 이름과 같음 → 자주 쓰는 역 이름("대전역"이 "대전역 동광장"으로 잡히지 않게) → 볼거리 이름 일부 → 대여소·가게 이름
   const exact = P.find((p) => isSight(p) && (p.name === t || squash(p.name) === q));
   if (exact) return { endId: exact.tashu_id, endPlace: exact.id };
+  // 백화점·경기장처럼 장소 데이터에 없는 큰 목적지: 가장 가까운 대여소와 거리를 같이 돌려준다 (답장에 "OO 근처 △△(약 300m)")
+  const lm = findLandmark(t);
+  const near = lm && nearestStarts(lm.lat, lm.lng, 1)[0];
+  if (lm && near) return { endId: near.id, endLabel: lm.name, endM: near.m };
   const alias = keywordPrefs(t, 5).startId;
   if (alias) return { endId: alias };
   const part = q.length >= 2 ? P.find((p) => isSight(p) && squash(p.name).includes(q)) : undefined;
   if (part) return { endId: part.tashu_id, endPlace: part.id };
   const id = resolveStart(t);
   return id ? { endId: id } : undefined;
+}
+
+/**
+ * 반납지 이름을 못 찾았을 때 고를 수 있는 후보 대여소 (최대 3곳). 말한 이름의 일부(긴 것부터)로 대여소 이름을 찾는다.
+ * "대전", "역"처럼 너무 흔한 조각은 쓰지 않는다
+ */
+export function suggestEnds(said: string): { id: string; name: string }[] {
+  const t = said.replace(/\s/g, "");
+  const out = new Map<string, string>();
+  for (let n = t.length - 1; n >= 2 && out.size < 3; n--) {
+    for (let i = 0; i + n <= t.length && out.size < 3; i++) {
+      const sub = t.slice(i, i + n);
+      if (/^(대전|대전시|대전광역시|역|동|구)$/.test(sub)) continue;
+      for (const st of searchStarts(sub, 3)) if (out.size < 3) out.set(st.id, st.name);
+    }
+  }
+  return [...out].map(([id, name]) => ({ id, name }));
 }
 
 /**
@@ -128,6 +150,8 @@ export function resolveStart(said: string): string | undefined {
   if (!t) return undefined;
   const alias = keywordPrefs(t, 5).startId;
   if (alias) return alias;
+  const lm = findLandmark(t);
+  if (lm) return nearestStarts(lm.lat, lm.lng, 1)[0]?.id;
   const st = searchStarts(t, 1)[0];
   if (st) return st.id;
   const place = P.find((p) => p.name === t) ?? findShop(t) ?? P.find((p) => p.slot === "볼거리" && p.name.includes(t));
