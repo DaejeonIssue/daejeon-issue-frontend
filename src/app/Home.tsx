@@ -2,34 +2,58 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import ChatSheet, { type ChatMsg } from "@/components/ChatSheet";
 import CourseMap, { type Focus } from "@/components/CourseMap";
+import RecommendSheet, { maxPoints, type RecommendResult } from "@/components/RecommendSheet";
 import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
 import { DEFAULT_TEXT, type PlanResult } from "@/lib/planResult";
 import { startName as nameOfStart } from "@/lib/starts";
 import { useBikeRoute } from "@/lib/useBikeRoute";
-import { proofLabel, type Proof } from "@/lib/verify";
+import type { Course } from "@/lib/types";
+import { proofLabel, proofPoints, receiptBonus, type Proof } from "@/lib/verify";
 import s from "./page.module.css";
 
 const TARGETS = [3, 5, 8, 10];
+// 출발·반납 대여소 사이에 들를 곳 수 (최대 7곳)
+const SPOTS = [3, 5, 7];
 const KIND_SHORT: Record<string, string> = { 출발: "출발", 식사: "식사", "카페·디저트": "카페", 볼거리: "볼거리", 도착: "반납" };
 
 
 const HELLO: ChatMsg = { role: "ai", text: "안녕하세요! 오늘 어디서 출발하고, 뭘 먹고 어떤 곳을 보고 싶은지 편하게 말해 주세요. 타슈 코스로 만들어 드릴게요." };
 
-/** AI 답장 문장: 이해한 내용 + 만든 코스 한 줄 */
+/** "굿즈샵" → "굿즈샵은", "피규어 가게" → "피규어 가게는" (끝 글자 받침으로 은/는) */
+function topic(w: string) {
+  const code = w.charCodeAt(w.length - 1) - 0xac00;
+  return w + (code >= 0 && code < 11172 && code % 28 ? "은" : "는");
+}
+
+/** 요청에서 데이터로 맞출 수 있는 조건이 하나라도 남았는지 (음식·카페·볼거리·꼭 갈 곳) */
+const hasMatchable = (p: PlanResult["prefs"]) => !!(p.food.length || p.cafe.length || p.sight.length || p.mustVisit);
+
+/** 버튼 문구: 원한 곳을 하나도 못 맞췄으면 "대신" 만든 코스라는 걸 버튼에도 드러낸다 */
+const actionFor = (r: PlanResult) => !r.course ? undefined : r.prefs.unmet?.length && !hasMatchable(r.prefs) ? "대신 이 코스 보기" : "코스 보기";
+
+/** AI 답장 문장: 이해한 내용 + (추천할 수 없는 곳 안내) + 만든 코스 한 줄 */
 function replyFor(r: PlanResult): string {
   const c = r.course;
-  if (!c) return "조건에 맞는 코스를 못 찾았어요. 거리를 늘리거나 조건을 조금 바꿔서 다시 말해 주세요.";
+  const unmet = r.prefs.unmet ?? [];
+  // "굿즈샵·피규어 가게는" — 데이터에 없는 곳을 비슷한 다른 곳으로 채우지 않고 솔직하게 말한다
+  const sorry = unmet.length ? `${topic(unmet.join("·"))} 아직 앱에 정보가 없어서 추천할 수 없어요.` : "";
+  if (!c) return `${sorry ? `${sorry}\n` : ""}조건에 맞는 코스를 못 찾았어요. 거리를 늘리거나 조건을 조금 바꿔서 다시 말해 주세요.`;
   const picks = [r.prefs.food[0], r.prefs.cafe[0], r.prefs.sight[0]].filter(Boolean).join(" · ");
   const what = r.prefs.summary ?? (picks && `이렇게 이해했어요: ${picks}`);
-  const names = c.stops.slice(1, 4).map((x) => x.name).join(" → ");
-  return `${what ? `${what}\n\n` : ""}${(c.meters / 1000).toFixed(1)}km 코스를 만들었어요.\n${names}`;
+  const names = c.stops.slice(1, -1).map((x) => x.name).join(" → ");
+  const km = (c.meters / 1000).toFixed(1);
+  const made = !sorry ? `${km}km 코스를 만들었어요.`
+    : hasMatchable(r.prefs) ? `${sorry}\n그곳은 빼고 나머지 조건으로 ${km}km 코스를 만들었어요.`
+    : `${sorry}\n대신 출발지 근처 동네 가게로 ${km}km 기본 코스를 만들어 봤어요.`;
+  return `${what ? `${what}\n\n` : ""}${made}\n${names}`;
 }
 
 /** 첫 코스(INITIAL)는 서버(page.tsx)에서 만들어 넘긴다. 장소 데이터가 커서 브라우저로 보내지 않는다 */
 export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const [startId, setStartId] = useState<string>("ST0065");
   const [target, setTarget] = useState(5);
+  const [spots, setSpots] = useState(INITIAL.prefs.spots ?? 3);
   const [lastText, setLastText] = useState(DEFAULT_TEXT);
   const [res, setRes] = useState<PlanResult | null>(INITIAL);
   const [seen, setSeen] = useState<string[]>(INITIAL.course ? [INITIAL.course.key] : []);
@@ -50,39 +74,42 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const [msgs, setMsgs] = useState<ChatMsg[]>([HELLO]);
   const [setOpen, setSetOpen] = useState(false);
   const [pickOpen, setPickOpen] = useState(false);
+  const [recOpen, setRecOpen] = useState(false);
   const [talked, setTalked] = useState(false);
   // 도착 인증 중 ("위치" | "영수증" | ""): 상단 로딩 막대에 같이 쓴다
   const [verifying, setVerifying] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const plan = useCallback(async (o: { text?: string; reroll?: boolean; start?: string; km?: number }) => {
+  const plan = useCallback(async (o: { text?: string; reroll?: boolean; start?: string; km?: number; spots?: number }) => {
     setBusy(true);
     const useText = o.text !== undefined;
     const skip = o.reroll ? seen : [];
     try {
       const r = await fetch("/api/plan", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: o.text ?? lastText, useText, startId: o.start ?? startId, targetKm: o.km ?? target, seed: o.reroll ? skip.length * 7919 + 1 : 0, skip, prefs: useText ? undefined : res?.prefs }),
+        body: JSON.stringify({ text: o.text ?? lastText, useText, startId: o.start ?? startId, targetKm: o.km ?? target, spots: o.spots ?? spots, seed: o.reroll ? skip.length * 7919 + 1 : 0, skip, prefs: useText ? undefined : res?.prefs }),
       }).then((x) => x.json() as Promise<PlanResult>);
       setRes(r);
       setRiding(null);
       pending.current = null;
       setDone(0);
       setProofs([]);
-      if (useText) { setStartId(r.prefs.startId); setTarget(r.prefs.targetKm); setLastText(o.text!); }
+      if (useText) { setStartId(r.prefs.startId); setLastText(o.text!); }
+      // 코스가 안 나와 서버가 거리를 늘렸을 수도 있으니 결과 값으로 맞춘다
+      setTarget(r.prefs.targetKm); setSpots(r.prefs.spots ?? 3);
       setSeen(r.course ? [...skip, r.course.key] : skip);
       return r;
     } finally {
       setBusy(false);
     }
-  }, [lastText, startId, target, seen, res]);
+  }, [lastText, startId, target, spots, seen, res]);
 
   async function send(text: string) {
     setMsgs((m) => [...m, { role: "me", text }]);
     try {
       const r = await plan({ text });
       setTalked(true);
-      setMsgs((m) => [...m, { role: "ai", text: replyFor(r), action: r.course ? "코스 보기" : undefined, ai: r.source === "ai" }]);
+      setMsgs((m) => [...m, { role: "ai", text: replyFor(r), action: actionFor(r), ai: r.source === "ai" }]);
     } catch {
       setMsgs((m) => [...m, { role: "ai", text: "앗, 연결이 잠깐 끊겼어요. 다시 한 번 보내 주세요." }]);
     }
@@ -92,17 +119,20 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   useEffect(() => () => clearTimeout(toastTimer.current), []);
   // 자전거 길 경로를 받으면 거리·시간·구간 거리를 실제 경로 기준으로 바꿔 보여 준다 (못 받으면 직선×1.3)
   const { course: c, route, state: routeState } = useBikeRoute(res?.course);
+  // 마지막 칸(반납 대여소) 번호: 들를 곳 3·5·7곳이면 4·6·8
+  const last = c ? c.stops.length - 1 : 4;
   // 인증하면 다음 칸이 열리고 그 칸의 포인트가 쌓인다
   const finish = (p: Proof) => {
     if (!c) return;
-    flash(`${c.stops[done].name} 인증 완료 +${c.stops[done].points}P`);
+    const base = c.stops[done].points, got = proofPoints(base, p);
+    flash(`${c.stops[done].name} 인증 완료 +${got}P${got > base ? ` (영수증 +${got - base}P)` : ""}`);
     setProofs([...proofs, p]);
     setDone(done + 1);
     setFocus("leg");
   };
   // 시연 모드: 바로 다음 칸으로 넘기지 않고, 자전거가 지도 위 경로를 따라 다음 칸까지 슬금슬금 간 뒤 인증한다
   const pass = (p: Proof) => {
-    if (p.method === "시연" && done >= 1 && done <= 4) {
+    if (p.method === "시연" && done >= 1 && done <= last) {
       pending.current = p;
       setFocus("leg");
       setRideLeft(1);
@@ -121,8 +151,24 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
       pending.current = null;
     }, 500);
   };
-  const earned = c ? c.stops.slice(0, done).reduce((a, x) => a + x.points, 0) : 0;
-  const cur = c ? c.stops[Math.min(done, 4)] : null;
+  // 위치 인증은 칸 포인트 그대로, 영수증 인증은 가산 (verify.ts RECEIPT_BONUS_RATE)
+  const earned = c ? proofs.reduce((a, p, j) => a + proofPoints(c.stops[j].points, p), 0) : 0;
+  const bonusEarned = c ? earned - c.stops.slice(0, proofs.length).reduce((a, x) => a + x.points, 0) : 0;
+  const maxP = c ? maxPoints(c) : 0;
+  // 추천 리스트에서 코스를 고르면 그 코스로 바꾼다. 나머지 추천 코스는 "다른 코스"에서 다시 안 나오게 본 것으로 둔다
+  const pickRec = (r: RecommendResult, picked: Course) => {
+    setRecOpen(false);
+    setRes({ prefs: r.prefs, source: res?.source ?? "keyword", reasonSource: r.reasonSource, count: r.count, course: picked });
+    setStartId(r.prefs.startId);
+    setTarget(r.prefs.targetKm);
+    setSpots(r.prefs.spots ?? 3);
+    setSeen(r.courses.map((x) => x.key));
+    setRiding(null); pending.current = null;
+    setDone(0); setProofs([]);
+    setFocus("leg");
+    flash(`${r.courses.indexOf(picked) + 1}코스로 출발해요`);
+  };
+  const cur = c ? c.stops[Math.min(done, last)] : null;
   const startName = nameOfStart(startId);
   const loading = busy || !!verifying;
 
@@ -139,7 +185,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     );
   };
   useEffect(() => () => { if (watch.current !== null) navigator.geolocation.clearWatch(watch.current); }, []);
-  const onLeg = !!c && done >= 1 && done <= 4;
+  const onLeg = !!c && done >= 1 && done <= last;
   const legM = onLeg ? c.legs[done - 1] : 0;
 
   return (
@@ -165,7 +211,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
               <div className={s.chips} aria-label="코스 요약">
                 <span><b>{(c.meters / 1000).toFixed(1)}</b>km</span>
                 <span><b>{c.minutes}</b>분</span>
-                <span className={s.ptsChip}><b>{earned}</b>/{c.points}P</span>
+                <span className={s.ptsChip}><b>{earned}</b>/{maxP}P</span>
               </div>
               <div className={s.mapBtns}>
                 {onLeg && (
@@ -178,7 +224,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                 </button>
               </div>
               <div className={s.nextChip} role="status">
-                {done > 4 ? <>🎉 완주! <b>{c.points}P</b></>
+                {done > last ? <>🎉 완주! <b>{earned}P</b></>
                   : done === 0 ? <>🚲 <b>{startName}</b>에서 타슈를 빌려 출발해요</>
                   : riding !== null ? <>🚲 <b>{c.stops[done].name}</b>까지 가는 중 · 남은 <b>{((legM * rideLeft) / 1000).toFixed(1)}km</b></>
                   : <>다음 <b>{c.stops[done].name}</b>까지 <b>{(legM / 1000).toFixed(1)}km</b> · 약 {Math.max(1, Math.round((legM / 1000 / 12) * 60))}분</>}
@@ -198,7 +244,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
 
         {c && cur && (
           <section className={`${s.sheet} ${busy ? s.dim : ""}`} aria-busy={busy}>
-            <ol className={s.strip} aria-label={`${Math.min(done, 5)}/5칸 완료`}>
+            <ol className={s.strip} aria-label={`${Math.min(done, last + 1)}/${last + 1}칸 완료`}>
               {c.stops.map((x, j) => (
                 <li key={j} className={j < done ? s.done : j === done ? s.cur : undefined}>
                   <button aria-label={`${j + 1}. ${KIND_SHORT[x.kind]} ${j <= done ? x.name : "잠김"}`}
@@ -211,16 +257,16 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
             </ol>
 
             <div className={s.card}>
-              {done > 4 ? (
+              {done > last ? (
                 <div className={s.finish}>
                   <div className={s.trophy} aria-hidden>🎉</div>
                   <h3>대전 한 바퀴 완주!</h3>
-                  <p>{c.points}P를 받았어요.</p>
+                  <p>{earned}P를 받았어요.{bonusEarned > 0 && <> (영수증 보너스 +{bonusEarned}P 포함)</>}</p>
                   <button className={s.go} disabled={busy} onClick={() => plan({ reroll: true })}>{busy ? <><span className={`${s.spinner} ${s.spinSm} ${s.spinW}`} aria-hidden /> 만드는 중…</> : "새 코스 받기"}</button>
                 </div>
               ) : (
                 <>
-                  <div className={s.step}><span className={s.stepNo}>{done + 1}/5</span>{cur.kind}
+                  <div className={s.step}><span className={s.stepNo}>{done + 1}/{last + 1}</span>{cur.kind}
                     <span className={s.tagsInline}>
                       <span className={s.tag}>{cur.sub}</span>
                       {/숨은/.test(cur.tier) && <span className={`${s.tag} ${s.hid}`}>{cur.tier}</span>}
@@ -229,13 +275,16 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                   </div>
                   <h3>{cur.name}</h3>
                   {cur.reason && <p className={s.reason}><span aria-hidden>💬</span> {cur.reason}</p>}
-                  <VerifyBox key={`${c.key}-${done}`} stop={cur} step={done} demo={demo} moving={riding !== null} onPass={pass} onBusy={setVerifying} />
+                  {done === 0 && !busy && (
+                    <button className={`${s.ghostBtn} ${s.recBtn}`} onClick={() => setRecOpen(true)}>📍 내 주변 추천 코스 1·2·3 보기</button>
+                  )}
+                  <VerifyBox key={`${c.key}-${done}`} stop={cur} step={done} last={last} demo={demo} moving={riding !== null} onPass={pass} onBusy={setVerifying} />
                 </>
               )}
             </div>
 
             <button className={s.more} onClick={() => setListOpen(true)}>
-              코스 전체 보기 · 출발/거리 바꾸기<span aria-hidden>▴</span>
+              코스 전체 보기 · 출발/거리/장소 수 바꾸기<span aria-hidden>▴</span>
             </button>
           </section>
         )}
@@ -255,7 +304,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                             <b>{x.name}</b>
                             <small>{KIND_SHORT[x.kind]} · {x.sub}{proofs[j] && <> · <span className={s.proof}>{proofLabel(proofs[j])}</span></>}</small>
                           </div>
-                          <span className={s.km}>{j ? `${(c.legs[j - 1] / 1000).toFixed(1)}km` : ""}<b>+{x.points}P</b></span>
+                          <span className={s.km}>{j ? `${(c.legs[j - 1] / 1000).toFixed(1)}km` : ""}<b>+{proofs[j] ? proofPoints(x.points, proofs[j]) : x.points}P</b>{!proofs[j] && (x.kind === "식사" || x.kind === "카페·디저트") && <small className={s.bonus}>🧾+{receiptBonus(x.points)}</small>}</span>
                         </li>
                       ))}
                     </ol>
@@ -269,10 +318,16 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                       <div className={s.seg} role="group" aria-label="목표 거리">
                         {TARGETS.map((t) => <button key={t} aria-pressed={t === target} disabled={busy} onClick={() => { setListOpen(false); setTarget(t); plan({ km: t }); }}>{t}km</button>)}
                       </div>
+                      <div className={s.seg} role="group" aria-label="들를 곳 수">
+                        {SPOTS.map((n) => <button key={n} aria-pressed={n === spots} disabled={busy} onClick={() => { setListOpen(false); setSpots(n); plan({ spots: n }); }}>{n}곳</button>)}
+                      </div>
                     </div>
-                    <button className={`${s.ghostBtn} ${s.wide}`} disabled={busy} onClick={() => { setListOpen(false); plan({ reroll: true }); }}>
-                      {busy ? "만드는 중…" : "다른 코스 받기"}
-                    </button>
+                    <div className={s.row}>
+                      <button className={s.ghostBtn} style={{ flex: 1 }} disabled={busy} onClick={() => { setListOpen(false); setRecOpen(true); }}>📍 내 주변 추천 코스</button>
+                      <button className={s.ghostBtn} style={{ flex: 1 }} disabled={busy} onClick={() => { setListOpen(false); plan({ reroll: true }); }}>
+                        {busy ? "만드는 중…" : "다른 코스 받기"}
+                      </button>
+                    </div>
                   </div>
               <button className={s.go} onClick={() => setListOpen(false)}>닫기</button>
             </div>
@@ -285,6 +340,11 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
         {pickOpen && (
           <StartPicker value={startId} onClose={() => setPickOpen(false)}
             onPick={(id) => { setPickOpen(false); if (id !== startId) { setStartId(id); plan({ start: id }); } }} />
+        )}
+
+        {recOpen && (
+          <RecommendSheet startId={startId} target={target} spots={spots} prefs={talked ? res?.prefs : undefined}
+            onPick={pickRec} onClose={() => setRecOpen(false)} />
         )}
 
         {setOpen && (
