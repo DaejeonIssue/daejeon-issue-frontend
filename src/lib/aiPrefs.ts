@@ -28,6 +28,7 @@ const PrefsSchema = z.object({
   avoidAnchor: z.boolean(),
   targetKm: z.number(),
   start: z.string().nullable().describe("출발지로 말한 곳 그대로(역, 동, 대여소, 가게 이름 등). 말이 없으면 null"),
+  end: z.string().nullable().describe("반납지·도착지·목적지로 말한 곳 그대로. 말이 없으면 null"),
   unmet: z.array(z.string()).describe("원했지만 이 앱의 음식·카페 분류나 볼거리 목록으로는 맞출 수 없는 장소 종류. 짧은 이름(예: \"굿즈샵\", \"피규어 가게\"). 없으면 빈 배열"),
 });
 
@@ -40,10 +41,12 @@ const anchorNames = P.filter((p) => p.tier === "앵커").slice(0, 12).map((p) =>
 // 시스템 프롬프트는 요청마다 바뀌지 않게 둔다 (장소 데이터는 빌드 시점에 고정)
 const SYSTEM = `너는 대전 타슈(공영자전거) 여행 앱에서 사용자의 말을 코스 조건으로 바꾸는 역할이야.
 코스는 항상 출발 대여소 → 식사 1곳 → 카페·디저트 1곳 → 볼거리 1곳 → 반납 대여소 순서고, 실제 장소는 코스 엔진이 고른다.
+반납 대여소는 사용자가 말하면(end) 그 근처로, 말이 없으면 마지막 볼거리 옆으로 정해진다.
 너는 엔진이 쓸 조건만 정한다. 이 앱의 목적은 방문객이 유명한 가게에만 몰리지 않고 덜 알려진 동네 가게로도 나뉘게 하는 것이다.
 
 ## 필드별 규칙
 - summary: 사용자가 원하는 것을 존댓말 한 문장으로. 조건에 담지 못한 요청(예: 비 오는 날, 아이 동반)이 있으면 여기에 남긴다.
+  "코스를 짜 드릴게요", "~에서 반납하는 코스로 만들었어요"처럼 결과를 약속하거나 단정하지 않는다. 실제 코스는 앱이 따로 알려 준다. 원하는 것만 정리한다(예: "대전역에서 출발해 국립중앙과학관에서 마무리하고 싶으시군요.").
 - food: 먹고 싶다고 말하거나 분명히 암시한 음식만. 말이 없으면 빈 배열.
   국수/칼국수(우동·면 포함), 냉면(냉면·밀면), 돼지고기(삼겹살·두루치기·고깃집), 소고기(한우·소고기 구이), 닭/오리(닭갈비·오리구이),
   곱창(곱창·막창), 족발/보쌈, 중국집(짜장·짬뽕·탕수육), 마라탕(마라탕·훠궈), 분식(떡볶이·김밥·만두), 백반/한정식(집밥·한식 백반),
@@ -62,11 +65,20 @@ ${sightList}
 - unmet: 사용자가 가고 싶다고 한 장소 종류 중 위 food·cafe 분류와 볼거리 목록 어디에도 맞지 않는 것(예: 굿즈샵, 피규어·애니메이션 가게, 복권방, 옷가게, 소품샵, 노래방, PC방, 술집). 짧은 이름으로, 사용자가 쓴 말에 가깝게.
   이런 요청을 비슷해 보이는 다른 곳(예: 굿즈샵 → 문화예술의거리, 피규어 가게 → 아무 카페)으로 바꿔 food·cafe·sight에 넣지 않는다. 맞는 게 없으면 unmet에만 넣고 해당 필드는 비워 둔다.
   다른 요청(음식, 카페, 볼거리)은 평소처럼 채운다. 앱이 "그런 곳은 아직 추천할 수 없어요"라고 알리고 나머지 조건으로 코스를 짠다.
-- start: 출발하겠다고 말한 곳을 말한 그대로 짧게(예: "대전역", "서대전역", "선화동", "오룡역", "성심당", "충남대병원"). 앱이 대전 타슈 대여소 중 가장 가까운 곳으로 바꾼다. 목적지나 가고 싶은 곳은 넣지 않는다. 언급 없으면 null.
+- start: 출발하겠다고 말한 곳을 말한 그대로 짧게(예: "대전역", "서대전역", "선화동", "오룡역", "성심당", "충남대병원"). 앱이 대전 타슈 대여소 중 가장 가까운 곳으로 바꾼다. 목적지나 반납지는 넣지 않는다. 언급 없으면 null.
+- end: 코스를 끝내거나 타슈를 반납하고 싶다고 말한 곳을 말한 그대로 짧게(예: "국립중앙과학관에서 반납" → "국립중앙과학관", "노은역까지 가고 싶어요" → "노은역", "집이 둔산동이라 거기서 끝내고 싶어요" → "둔산동").
+  앱이 그곳 근처 타슈 대여소를 반납지로 정한다. 그곳이 볼거리 목록에 있으면 앱이 마지막 볼거리로 넣으니 sight에는 따로 넣지 않아도 된다. 언급 없으면 null.
+
+## 이어지는 대화
+사용자 메시지에 "앞선 요청"이 있으면 같은 대화에서 먼저 한 말이다. 이번 문장이 앞선 요청을 고치거나 보태는 말(예: "반납은 과학관에서 할래요", "카페는 빼 주세요", "좀 더 짧게")이면
+앞선 요청의 조건(출발지, 음식, 카페, 볼거리, 반납지, 거리 등)을 그대로 유지하고 바뀐 부분만 반영해서 전체 조건을 다시 채운다. summary도 합친 내용으로 쓴다.
+이번 문장이 완전히 새로운 요청이면 앞선 요청은 무시한다.
 
 ## 예시
 "성심당은 줄이 너무 길어서 싫어요. 대전역에서 칼국수 먹고 빵 사고 싶어요"
-→ food ["국수/칼국수"], cafe ["빵/도넛"], sight [], mustVisit null, avoidAnchor true, targetKm 기본값, start "대전역"
+→ food ["국수/칼국수"], cafe ["빵/도넛"], sight [], mustVisit null, avoidAnchor true, targetKm 기본값, start "대전역", end null
+앞선 요청 "대전역에서 출발해서 칼국수 먹고 싶어요" / 이번 문장 "국립중앙과학관 근처에서 반납하고 싶어요"
+→ food ["국수/칼국수"], cafe [], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start "대전역", end "국립중앙과학관"
 "성심당 튀소는 꼭 먹어야 해요! 커피 한잔하고 옛날 건물 구경, 3킬로 정도로"
 → food [], cafe ["카페"], sight ["대전근현대사전시관", "헤레디움", "테미오래"], mustVisit "성심당", avoidAnchor false, targetKm 3, start null, unmet []
 "중앙로역에서 굿즈샵 구경하고 돈가스 먹고 빵집 들를래요"
@@ -85,6 +97,21 @@ export function findShop(name: string): Place | undefined {
   if (!q) return undefined;
   return SHOPS.find((p) => p.name === name) ?? SHOPS.find((p) => squash(p.name) === q)
     ?? (q.length >= 2 ? SHOPS.find((p) => squash(p.name).includes(q) || (squash(p.name).length >= 3 && q.includes(squash(p.name)))) : undefined);
+}
+
+/**
+ * 사용자가 말한 반납지 → 반납 대여소. 볼거리 이름이면 그곳을 마지막 들를 곳(endPlace)으로 넣고 옆 대여소에 반납,
+ * 아니면 출발지 찾기와 같은 방법(역 이름 → 대여소 이름 → 가게 이름)으로 가장 가까운 대여소를 찾는다. 못 찾으면 undefined
+ */
+export function resolveEnd(said: string): { endId: string; endPlace?: string } | undefined {
+  const t = said.trim().replace(/\s*(근처|부근|쪽|앞|주변)$/, "");
+  if (!t) return undefined;
+  const q = squash(t);
+  const sight = P.find((p) => p.slot === "볼거리" && p.name === t)
+    ?? (q.length >= 2 ? P.find((p) => p.slot === "볼거리" && (squash(p.name) === q || squash(p.name).includes(q))) : undefined);
+  if (sight?.tashu_id) return { endId: sight.tashu_id, endPlace: sight.id };
+  const id = resolveStart(t);
+  return id ? { endId: id } : undefined;
 }
 
 /**
@@ -108,7 +135,7 @@ const nearestKm = (km: number) => KM.reduce((a, b) => (Math.abs(b - km) < Math.a
 export type AiPrefs = Prefs & { summary: string };
 
 /** 문장 → 조건. API 키가 없거나 거절되면 null을 돌려 키워드 대체 파서를 쓰게 한다. */
-export async function aiPrefs(text: string, defaultKm: number): Promise<AiPrefs | null> {
+export async function aiPrefs(text: string, defaultKm: number, history: string[] = []): Promise<AiPrefs | null> {
   if (!process.env.ANTHROPIC_API_KEY) return null;
   const client = new Anthropic();
   const res = await client.messages.parse({
@@ -116,7 +143,7 @@ export async function aiPrefs(text: string, defaultKm: number): Promise<AiPrefs 
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(PrefsSchema) },
     system: SYSTEM,
-    messages: [{ role: "user", content: `기본 목표 거리: ${defaultKm}km\n사용자 문장: ${text}` }],
+    messages: [{ role: "user", content: `기본 목표 거리: ${defaultKm}km\n${history.length ? `앞선 요청(오래된 순):\n${history.map((h) => `- ${h}`).join("\n")}\n이번 ` : ""}사용자 문장: ${text}` }],
   });
   if (res.stop_reason === "refusal" || !res.parsed_output) return null;
   const o = res.parsed_output;
@@ -129,6 +156,7 @@ export async function aiPrefs(text: string, defaultKm: number): Promise<AiPrefs 
     // 꼭 가고 싶은 곳이 유명 가게면 "유명한 곳 피하기"와 부딪히므로 그 한 곳은 허용한다
     avoidAnchor: o.avoidAnchor, mustVisit,
     targetKm: nearestKm(o.targetKm), startId: o.start ? resolveStart(o.start) : undefined,
+    ...(o.end ? { endSaid: o.end.trim(), ...resolveEnd(o.end) } : {}),
   };
 }
 
