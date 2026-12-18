@@ -10,14 +10,15 @@ export interface RecommendResult { prefs: Prefs & { startId: string }; source: "
 /** 영수증까지 모두 인증하면 받을 수 있는 최대 포인트 */
 export const maxPoints = (c: Course) => c.points + c.stops.reduce((a, x) => a + (x.kind === "식사" || x.kind === "카페·디저트" ? receiptBonus(x.points) : 0), 0);
 
+const EMOJI: Record<string, string> = { 식사: "🍚", "카페·디저트": "☕", 볼거리: "📍" };
 const hidden = (c: Course) => c.stops.filter((x) => /숨은/.test(x.tier)).length;
 
 /**
  * 내 위치 기반 추천 코스 리스트: 위치 → 가장 가까운 타슈 대여소 → 서로 다른 코스 3개(1코스·2코스·3코스).
  * 위치를 못 쓰면 지금 출발 대여소 기준으로 추천한다
  */
-export default function RecommendSheet({ startId, target, prefs, onPick, onClose }: {
-  startId: string; target: number; prefs?: Prefs;
+export default function RecommendSheet({ startId, target, spots, prefs, onPick, onClose }: {
+  startId: string; target: number; spots: number; prefs?: Prefs;
   onPick: (r: RecommendResult, c: Course) => void; onClose: () => void;
 }) {
   const [state, setState] = useState<"locating" | "loading" | "ready" | "error">("locating");
@@ -29,13 +30,13 @@ export default function RecommendSheet({ startId, target, prefs, onPick, onClose
     try {
       const r = (await fetch("/api/recommend", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ startId: id, targetKm: target, prefs }),
+        body: JSON.stringify({ startId: id, targetKm: target, spots, prefs }),
       }).then((x) => x.json())) as RecommendResult;
       setRes(r); setState("ready");
     } catch {
       setState("error"); setNote("추천 코스를 불러오지 못했어요. 다시 눌러 주세요.");
     }
-  }, [target, prefs]);
+  }, [target, spots, prefs]);
 
   const locate = useCallback(() => {
     if (!navigator.geolocation) { load(startId, `위치를 쓸 수 없어 ${startName(startId)} 기준으로 골랐어요.`); return; }
@@ -79,7 +80,7 @@ export default function RecommendSheet({ startId, target, prefs, onPick, onClose
                       {hidden(c) > 0 && <span className={`${s.tag} ${s.hid}`}>숨은 가게 {hidden(c)}</span>}
                     </span>
                     <span className={s.recStops}>
-                      🍚 {c.stops[1].name} → ☕ {c.stops[2].name} → 📍 {c.stops[3].name}
+                      {c.stops.slice(1, -1).map((x) => `${EMOJI[x.kind] ?? ""} ${x.name}`).join(" → ")}
                     </span>
                     <span className={s.recPts}>최대 <b>{maxPoints(c)}P</b> <small>(위치 인증만 {c.points}P)</small></span>
                   </button>

@@ -1,7 +1,7 @@
 import places from "@/data/places.json";
 import stations from "@/data/stations.json";
 import { aiReasons } from "@/lib/aiPrefs";
-import { pickDistinct, planCourses } from "@/lib/engine";
+import { pickDistinct, planCourses, snapSpots } from "@/lib/engine";
 import { keywordPrefs } from "@/lib/keywordPrefs";
 import { fillReasons, reasonInputs } from "@/lib/reasons";
 import type { Place, Prefs, Station } from "@/lib/types";
@@ -9,7 +9,7 @@ import type { Place, Prefs, Station } from "@/lib/types";
 const P = places as Place[];
 const S = stations as Record<string, Station>;
 
-interface Body { startId?: string; targetKm?: number; prefs?: Prefs; text?: string }
+interface Body { startId?: string; targetKm?: number; spots?: number; prefs?: Prefs; text?: string }
 
 /**
  * POST /api/recommend  { startId: 내 위치에서 가장 가까운 대여소, targetKm, prefs?(대화로 받은 취향) }
@@ -21,6 +21,7 @@ export async function POST(req: Request) {
   const startId = b.startId && S[b.startId] ? b.startId : "ST0065";
   const targetKm = Math.min(10, Math.max(3, b.targetKm ?? 5));
   const prefs: Prefs = b.prefs ? { ...b.prefs, startId: undefined, targetKm } : keywordPrefs("", targetKm);
+  prefs.spots = snapSpots(b.spots ?? prefs.spots);
 
   let all = planCourses(P, S, startId, prefs);
   // 가까운 거리로 코스가 안 나오면 목표 거리를 한 단계씩 늘려 본다
