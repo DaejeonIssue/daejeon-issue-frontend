@@ -107,9 +107,14 @@ export function resolveEnd(said: string): { endId: string; endPlace?: string } |
   const t = said.trim().replace(/\s*(근처|부근|쪽|앞|주변)$/, "");
   if (!t) return undefined;
   const q = squash(t);
-  const sight = P.find((p) => p.slot === "볼거리" && p.name === t)
-    ?? (q.length >= 2 ? P.find((p) => p.slot === "볼거리" && (squash(p.name) === q || squash(p.name).includes(q))) : undefined);
-  if (sight?.tashu_id) return { endId: sight.tashu_id, endPlace: sight.id };
+  const isSight = (p: Place) => p.slot === "볼거리" && !!p.tashu_id;
+  // 순서: 볼거리 이름과 같음 → 자주 쓰는 역 이름("대전역"이 "대전역 동광장"으로 잡히지 않게) → 볼거리 이름 일부 → 대여소·가게 이름
+  const exact = P.find((p) => isSight(p) && (p.name === t || squash(p.name) === q));
+  if (exact) return { endId: exact.tashu_id, endPlace: exact.id };
+  const alias = keywordPrefs(t, 5).startId;
+  if (alias) return { endId: alias };
+  const part = q.length >= 2 ? P.find((p) => isSight(p) && squash(p.name).includes(q)) : undefined;
+  if (part) return { endId: part.tashu_id, endPlace: part.id };
   const id = resolveStart(t);
   return id ? { endId: id } : undefined;
 }
