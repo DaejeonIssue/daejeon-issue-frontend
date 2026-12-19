@@ -6,7 +6,7 @@ import type { Course, StopKind } from "@/lib/types";
 import type { RouteState } from "@/lib/useBikeRoute";
 
 /**
- * 코스 5칸을 실제 지도 위에 "코스 길" 모양으로 그린다.
+ * 코스 5·7·9칸을 실제 지도 위에 "코스 길" 모양으로 그린다.
  * - 경로: 회색 도로 + 가운데 흰 점선, 인증한 칸까지 지나온 길은 초록
  * - 핀: 칸 종류 아이콘(아직 안 연 칸은 자물쇠), 지금 칸은 연두색으로 깜빡이고 이름이 붙는다
  * - 보기: 전체 코스 / 지금 구간(방금 인증한 칸 → 다음 칸) 확대, 내 위치(파란 점)
@@ -18,7 +18,7 @@ const KAKAO_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
 type LL = [number, number];
 export type Focus = "all" | "leg";
 
-const LABEL = ["출발", "식사", "카페", "볼거리", "반납"];
+const LABEL: Record<StopKind, string> = { 출발: "출발", 식사: "식사", "카페·디저트": "카페", 볼거리: "볼거리", 도착: "반납" };
 // 아이콘은 가운데가 (0,0)인 30×30 좌표계
 const ICON: Record<StopKind, string> = {
   출발: "M-9 4a5 5 0 1 0 0.1 0M9 4a5 5 0 1 0 0.1 0M-9 4l5-10h8l5 10M-4-6l-2-4h-3M4-6l2-3",
@@ -39,7 +39,7 @@ function pinHtml(kind: StopKind, name: string, i: number, done: number, shift = 
   const bg = fin ? "#0f9f4f" : cur ? "#b4de2c" : "#fff";
   const fg = fin ? "#fff" : cur ? "#213400" : "#5f8f74";
   const d = fin ? CHECK : open ? ICON[kind] : LOCK;
-  const label = cur ? `${i + 1}. ${esc(name)}` : LABEL[i];
+  const label = cur ? `${i + 1}. ${esc(name)}` : LABEL[kind];
   return `<div style="width:${PIN_W}px;height:${PIN_H}px;display:flex;flex-direction:column;align-items:center;transform:translateX(${shift}px);pointer-events:none">
     <div class="${cur ? "pin-cur" : ""}" style="pointer-events:auto;cursor:pointer;width:40px;height:40px;margin-top:${PIN_CY - 20}px;border-radius:50%;background:${bg};border:${open ? 4 : 3}px solid ${open ? "#fff" : "#b9d3bf"};box-sizing:border-box;display:grid;place-items:center;box-shadow:0 2px 6px #0005">
       <svg viewBox="-15 -15 30 30" width="22" height="22"><path d="${d}" fill="none" stroke="${fg}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -66,7 +66,7 @@ export default function CourseMap({ course, route, routeState, done, focus, me, 
   // 구간별 경로: 자전거 길이 있으면 그 좌표, 없으면 두 칸을 잇는 직선
   const paths = route?.paths ?? pts.slice(1).map((p, i) => [pts[i], p]);
   // 지금 구간 = 방금 인증한 칸(done-1) → 다음 칸(done). 출발 전·완주 뒤에는 전체
-  const leg = done >= 1 && done <= 4;
+  const leg = done >= 1 && done < pts.length;
   const view: LL[] = focus === "leg" && leg ? [pts[done - 1], pts[done], ...paths[done - 1]] : [...pts, ...paths.flat()];
 
   const onNodeRef = useRef(onNode);
@@ -121,7 +121,7 @@ export default function CourseMap({ course, route, routeState, done, focus, me, 
   useEffect(() => { ctl.current?.setMe(meRef.current ?? null); }, [meSig]);
 
   return (
-    <div ref={box} style={{ position: "absolute", inset: 0 }} role="img" aria-label="코스 지도: 출발 대여소, 식사, 카페, 볼거리, 반납 대여소">
+    <div ref={box} style={{ position: "absolute", inset: 0 }} role="img" aria-label={`코스 지도: ${course.stops.map((x) => LABEL[x.kind]).join(", ")}`}>
       {routeState?.kind === "line" && (
         <p title={routeState.reason} style={{ position: "absolute", left: 10, top: 46, zIndex: 700, margin: 0, padding: "2px 8px", borderRadius: 8, background: "#fffffff0", fontSize: 11, fontWeight: 700, color: "#7a5a00" }}>직선 연결</p>
       )}

@@ -1,4 +1,12 @@
+import { snapSpots } from "./engine";
 import type { Prefs } from "./types";
+
+/** 데이터에 없는 장소 종류. AI 없이 읽을 때도 엉뚱한 곳으로 채우지 않고 "추천할 수 없어요"라고 알린다 */
+const UNSUPPORTED: [RegExp, string][] = [
+  [/굿즈/, "굿즈샵"], [/피규어|프라모델|애니(메이션)? ?(샵|가게|숍)/, "피규어 가게"], [/복권/, "복권방"],
+  [/옷가게|옷 ?쇼핑|의류/, "옷가게"], [/소품샵|소품 ?가게/, "소품샵"], [/노래방|코인노래/, "노래방"],
+  [/pc방|피시방/i, "PC방"], [/방탈출/, "방탈출"], [/술집|이자카야|호프집/, "술집"],
+];
 
 /** API 키가 없거나 AI 호출이 실패할 때 쓰는 키워드 대체 파서 */
 export function keywordPrefs(t: string, targetKm: number): Prefs {
@@ -28,6 +36,8 @@ export function keywordPrefs(t: string, targetKm: number): Prefs {
   add(/커피|카페|라떼/, p.cafe, ["카페"]);
   add(/옛|근현대|역사|건물|전시|미술/, p.sight, ["문화시설", "근현대", "관사", "헤레디움", "기념관"]);
   add(/골목|벽화|사진|거리/, p.sight, ["거리", "벽화", "소제동", "관광지"]);
+  const unmet = UNSUPPORTED.filter(([re]) => re.test(t)).map(([, label]) => label);
+  if (unmet.length) p.unmet = unmet;
   if (/피하|붐비|줄|웨이팅|안 유명|숨은|덜 알려/.test(t)) p.avoidAnchor = true;
   if (/서대전/.test(t)) p.startId = "ST0408";
   else if (/대전역/.test(t)) p.startId = "ST0065";
@@ -37,6 +47,13 @@ export function keywordPrefs(t: string, targetKm: number): Prefs {
   else if (/시청역|대전시청/.test(t)) p.startId = "ST0012";
   else if (/충남대/.test(t)) p.startId = "ST1016";
   else if (/엑스포/.test(t)) p.startId = "ST0398";
+  // "7곳", "다섯 군데", "여러 군데" → 들를 곳 수 3·5·7
+  const n = t.match(/(\d+)\s*(곳|군데|개 ?장소)/);
+  const word: Record<string, number> = { 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7 };
+  const w = t.match(/(세|네|다섯|여섯|일곱)\s*(곳|군데)/);
+  if (n) p.spots = snapSpots(+n[1]);
+  else if (w) p.spots = snapSpots(word[w[1]]);
+  else if (/여러 ?(곳|군데)|많이 (돌|들르)|알차게/.test(t)) p.spots = 5;
   const k = t.match(/(\d+)\s*(km|킬로)/);
   if (k) p.targetKm = Math.min(10, Math.max(3, +k[1]));
   return p;

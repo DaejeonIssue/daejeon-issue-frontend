@@ -5,6 +5,7 @@
 
 - 장소: 대전 전체 후보(build-candidates-all.py가 만든 것) 중 체인(대전 안 같은 상호 3곳 이상)을 뺀 전부.
 - 지금 places.json에 손으로 쓴 desc가 있는 곳은 그 desc를 그대로 둔다(id 기준).
+- 확인한 장소 위치는 data/kiwon/location-corrections.csv에서 상가 ID로 적용한다.
 - desc가 없는 곳은 공공데이터(업종·구·백년가게·가까운 대여소)로만 한 줄을 만든다. 지어낸 내용 없음.
 - 대여소: 대전 전체 타슈 대여소(정비·관제용 제외).
 """
@@ -15,6 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 places_csv, stations_csv = sys.argv[1], sys.argv[2]
 # 손으로 쓴 desc가 있는 곳만 이어받는다 (자동으로 만든 desc는 매번 새로 만든다)
 old = {p["id"]: p for p in json.loads((ROOT / "src/data/places.json").read_text(encoding="utf-8")) if "자동" not in p.get("desc_src", "")}
+with (ROOT / "data/kiwon/location-corrections.csv").open(encoding="utf-8", newline="") as f:
+    location_corrections = {row["id"]: row for row in csv.DictReader(f)}
 
 def gu(addr: str) -> str:
     m = re.search(r"(동구|중구|서구|유성구|대덕구)", addr)
@@ -41,6 +44,10 @@ for r in csv.DictReader(open(places_csv, encoding="utf-8-sig")):
     # 이름에 지점명이 붙어 "같은 상호 3곳" 규칙을 빠져나간 대형 프랜차이즈 (손으로 고른 곳은 남긴다)
     if not o and r["slot"] != "볼거리" and CHAIN_RE.match(re.sub(r"\s", "", r["name"])):
         continue
+    correction = location_corrections.get(r["id"])
+    if correction:
+        for field in ("address", "lat", "lng", "tashu_id", "tashu_m"):
+            r[field] = correction[field]
     bn = r["baeknyeon"] == "Y"
     tm = int(float(r["tashu_m"]))
     if o:
@@ -51,7 +58,7 @@ for r in csv.DictReader(open(places_csv, encoding="utf-8-sig")):
             desc = f"{g}의 {r['sub']}, 타슈 대여소에서 {tm}m"
         else:
             desc = f"{g}의 {r['sub']} 가게{', 백년가게 지정' if bn else ''}"
-        src = f"{r['source']} 자동(웹 미확인)"
+        src = f"{r['source']} 자동(위치 웹 확인)" if correction else f"{r['source']} 자동(웹 미확인)"
         note = "백년가게" if bn else ""
     places.append({
         "id": r["id"], "name": r["name"], "slot": r["slot"], "tier": r["tier"], "sub": r["sub"], "note": note,

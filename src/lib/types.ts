@@ -32,9 +32,22 @@ export interface Prefs {
   sight: string[];
   avoidAnchor: boolean;
   targetKm: number;
+  /** 출발·반납 대여소를 뺀 들를 곳 수: 3, 5, 7 (없으면 3) */
+  spots?: number;
   startId?: string;
+  /** 반납 대여소 id. 사용자가 "OO에서 반납/OO까지"라고 했을 때만. 없으면 마지막 곳 옆 대여소 */
+  endId?: string;
+  /** 반납지로 말한 곳이 볼거리면 그 장소 id. 마지막 들를 곳으로 넣고 바로 옆 대여소에 반납한다 */
+  endPlace?: string;
+  /** 반납지로 말한 말 그대로 (답장 문장에 쓴다) */
+  endSaid?: string;
+  /** 반납지가 장소 데이터에 없는 큰 목적지(백화점 등)면 그 정식 이름과 반납 대여소까지 거리(m) */
+  endLabel?: string;
+  endM?: number;
   mustVisit?: string; // 꼭 넣을 장소 id (유명 가게여도 이 한 곳은 허용)
   summary?: string; // AI가 이해한 내용 한 문장 (AI 추출일 때만)
+  /** 원했지만 데이터에 없어 맞출 수 없는 장소 종류(예: "굿즈샵"). 비슷한 다른 곳으로 바꿔 넣지 않고 화면에서 "추천할 수 없어요"라고 알린다 */
+  unmet?: string[];
 }
 
 export type StopKind = "출발" | "식사" | "카페·디저트" | "볼거리" | "도착";
@@ -57,8 +70,8 @@ export interface Stop {
 }
 
 export interface Course {
-  stops: Stop[]; // 항상 5칸
-  legs: number[]; // 칸 사이 거리(m), 4개
+  stops: Stop[]; // 출발 + 들를 곳 3·5·7곳 + 반납 = 5·7·9칸
+  legs: number[]; // 칸 사이 거리(m), 칸 수 - 1개
   meters: number;
   minutes: number;
   points: number;
