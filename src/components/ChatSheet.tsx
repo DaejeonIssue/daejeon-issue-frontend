@@ -14,8 +14,10 @@ export interface ChatMsg {
 }
 
 /** 말풍선 버튼을 누르면 아래에서 올라오는 대화창. 사용자의 문장을 받아 코스를 만든다 */
-export default function ChatSheet({ open, onClose, msgs, busy, onSend, suggestions }: {
+export default function ChatSheet({ open, onClose, msgs, busy, onSend, suggestions, chips }: {
   open: boolean; onClose: () => void; msgs: ChatMsg[]; busy: boolean; onSend: (t: string) => void; suggestions: string[];
+  /** 코스를 도는 중에 보여 줄 상황 버튼 (누르면 남은 코스를 다시 짠다). 있으면 대화 중에도 항상 보인다 */
+  chips?: string[];
 }) {
   const [text, setText] = useState("");
   const end = useRef<HTMLDivElement>(null);
@@ -63,7 +65,13 @@ export default function ChatSheet({ open, onClose, msgs, busy, onSend, suggestio
           {busy && (
             <div className={s.bubbleRow}><div className={`${s.bubble} ${s.typing}`} role="status"><i /><i /><i /><span>AI가 코스를 짜는 중이에요</span></div></div>
           )}
-          {fresh && !busy && (
+          {chips && !busy && (
+            <div className={s.sugs}>
+              <small>여행 중에 상황이 바뀌었나요? 남은 코스만 다시 짜 드려요</small>
+              {chips.map((t) => <button key={t} onClick={() => submit(t.replace(/^\S+\s/, ""))}>{t}</button>)}
+            </div>
+          )}
+          {!chips && fresh && !busy && (
             <div className={s.sugs}>
               <small>이렇게 말해 보세요</small>
               {suggestions.map((t) => <button key={t} onClick={() => submit(t)}>{t}</button>)}

@@ -29,7 +29,7 @@ const hit = (keys: string[], p: Place) => keys.some((k) => p.sub.includes(k) || 
  */
 export const spotScale = (spots: number) => 3 / spots;
 
-function toStop(p: Place, stations: Record<string, Station>, scale = 1): Stop {
+export function toStop(p: Place, stations: Record<string, Station>, scale = 1): Stop {
   return {
     id: p.id, kind: p.slot, name: p.name, sub: p.sub, tier: p.tier, note: p.note, desc: p.desc, address: p.address, lat: p.lat, lng: p.lng,
     tashuName: stations[p.tashu_id]?.name, tashuM: p.tashu_m,
@@ -249,5 +249,116 @@ export function pickDistinct(list: Course[], n = 3): Course[] {
   take(true);
   take(false);
   take(false, true);
+  return out;
+}
+
+// ───────────────────────── 여행 중 남은 코스만 다시 짜기 (AI ②) ─────────────────────────
+
+/** 비 올 때 갈 수 있는 실내 볼거리 업종 */
+export const INDOOR_SIGHT = new Set(["문화시설", "백화점", "아울렛"]);
+
+/** 남은 칸 하나: fixed가 있으면 그 장소를 그대로 지나가고(유지), 없으면 slot에서 새로 고른다 */
+export interface ReplanSlot { slot: Slot; fixed?: Place }
+
+export interface ReplanOpts {
+  /** 마지막으로 인증한 칸의 좌표 (여기서 다시 출발) */
+  from: { lat: number; lng: number };
+  /** 남은 들를 곳 순서 (뺀 칸은 이미 빠져 있다) */
+  order: ReplanSlot[];
+  /** 사용자가 정한 반납 대여소. 없으면 마지막 곳 옆 대여소(남은 곳이 없으면 지금 위치에서 가장 가까운 대여소) */
+  endId?: string;
+  /** 지금 위치 → 반납까지 이동 거리 상한(m) */
+  maxM: number;
+  /** 볼거리를 실내(INDOOR_SIGHT)로만 */
+  indoor: boolean;
+  /** 새로 고를 때 빼는 장소 id (이미 다녀온 곳, 원래 코스에 있던 곳 등) */
+  exclude: string[];
+  /** 반납 대여소로 고르지 않을 대여소 id (길이 막힌 원래 반납지 등) */
+  excludeEnd?: string[];
+  /** 남은 칸에 더 넣어도 되는 유명 가게(앵커) 수 */
+  anchors: number;
+}
+
+export interface ReplanPick { picks: Place[]; endId: string; end: Station; legs: number[]; meters: number }
+
+/**
+ * 남은 칸만 다시 고른다 (순수 함수). 지금 위치(from)에서 order 순서대로 들를 곳을 고르고 반납 대여소를 붙인다.
+ * planCourses와 같은 점수(등급 + 취향 + 가까움)로 칸마다 후보를 추리고 빔 탐색으로 잇는다. 못 찾으면 null
+ */
+export function replanRest(places: Place[], stations: Record<string, Station>, prefs: Prefs, o: ReplanOpts): ReplanPick | null {
+  const ex = new Set(o.exclude);
+  const dist = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => haversine([a.lat, a.lng], [b.lat, b.lng]) * RULES.road;
+  const endSt = o.endId ? stations[o.endId] : undefined;
+  const toEnd = (p: Place) => (endSt ? dist(p, endSt) : 0);
+  const keysOf: Record<Slot, string[]> = { 식사: prefs.food, "카페·디저트": prefs.cafe, 볼거리: prefs.sight };
+  const bonus: Record<Slot, [number, number]> = { 식사: [5, -3], "카페·디저트": [4, 0], 볼거리: [4, 0] };
+  const K = 60;
+  type X = { p: Place; sc: number };
+  const pools = new Map<Slot, X[]>();
+  const poolOf = (sl: Slot): X[] => {
+    if (pools.has(sl)) return pools.get(sl)!;
+    const xs = places
+      .filter((p) => p.slot === sl && !ex.has(p.id) && (sl !== "볼거리" || !o.indoor || INDOOR_SIGHT.has(p.sub)))
+      .map((p) => ({ p, d: dist(o.from, p) }))
+      .filter((x) => x.d + toEnd(x.p) <= o.maxM)
+      .map(({ p, d }) => {
+        const keys = keysOf[sl];
+        let sc = (RULES.tierScore[p.tier] ?? 0) - (0.4 * d) / 1000;
+        if (keys.length) sc += hit(keys, p) ? bonus[sl][0] : bonus[sl][1];
+        return { p, sc };
+      })
+      .sort((a, b) => b.sc - a.sc)
+      .slice(0, K);
+    pools.set(sl, xs);
+    return xs;
+  };
+  const nearestEnd = (at: { lat: number; lng: number }) => {
+    const bad = new Set(o.excludeEnd ?? []);
+    let best: [string, number] | null = null;
+    for (const [id, st] of Object.entries(stations)) {
+      if (bad.has(id)) continue;
+      const d = haversine([at.lat, at.lng], [st.lat, st.lng]);
+      if (!best || d < best[1]) best = [id, d];
+    }
+    return best?.[0];
+  };
+
+  type St = { seq: Place[]; legs: number[]; d: number; score: number; anchors: number; at: { lat: number; lng: number } };
+  let beam: St[] = [{ seq: [], legs: [], d: 0, score: 0, anchors: 0, at: o.from }];
+  for (const r of o.order) {
+    const pool: X[] = r.fixed ? [{ p: r.fixed, sc: 0 }] : poolOf(r.slot);
+    const next: St[] = [];
+    for (const b of beam) {
+      const used = new Set(b.seq.map((p) => p.id));
+      for (const x of pool) {
+        if (used.has(x.p.id)) continue;
+        const leg = dist(b.at, x.p);
+        // 유지하는 칸은 원래 가던 곳이라 구간 길이 제한을 두지 않는다
+        if (!r.fixed && (leg > RULES.maxLegM || b.d + leg + toEnd(x.p) > o.maxM)) continue;
+        const anchors = b.anchors + (!r.fixed && x.p.tier === "앵커" ? 1 : 0);
+        if (anchors > o.anchors) continue;
+        next.push({ seq: [...b.seq, x.p], legs: [...b.legs, leg], d: b.d + leg, score: b.score + x.sc - (0.5 * leg) / 1000, anchors, at: x.p });
+      }
+    }
+    next.sort((a, b) => b.score - a.score);
+    beam = next.slice(0, BEAM);
+    if (!beam.length) return null;
+  }
+  let best: ReplanPick & { score: number } | null = null;
+  for (const b of beam) {
+    const last = b.seq[b.seq.length - 1];
+    let endId = o.endId;
+    if (!endId) endId = last && !(o.excludeEnd ?? []).includes(last.tashu_id) && stations[last.tashu_id] ? last.tashu_id : nearestEnd(b.at);
+    const end = endId ? stations[endId] : undefined;
+    if (!endId || !end) continue;
+    const e = dist(b.at, end);
+    // 남은 곳이 없으면(바로 반납) 거리 제한 없이 가장 가까운 대여소로 간다
+    if (b.seq.length && b.d + e > o.maxM) continue;
+    const score = b.score - (0.4 * e) / 1000;
+    if (!best || score > best.score) best = { picks: b.seq, endId, end, legs: [...b.legs, e], meters: b.d + e, score };
+  }
+  if (!best) return null;
+  const { score: _s, ...out } = best;
+  void _s;
   return out;
 }

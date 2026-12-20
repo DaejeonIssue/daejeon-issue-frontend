@@ -3,6 +3,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import places from "@/data/places.json";
 import { keywordPrefs } from "./keywordPrefs";
+import type { ReplanDirective } from "./keywordReplan";
 import type { ReasonInput } from "./reasons";
 import { findLandmark } from "./landmarks";
 import { nearestStarts, searchStarts } from "./starts";
@@ -224,6 +225,85 @@ export async function aiReasons(text: string, stops: ReasonInput[]): Promise<str
   const r = res.parsed_output.reasons;
   // 개수가 안 맞으면 순서가 어긋날 수 있으니 버리고 대체 문구를 쓴다
   return r.length === stops.length ? r : null;
+}
+
+// ───────────────────────── 여행 중 남은 코스만 다시 짜기 (AI ②) ─────────────────────────
+
+const ReplanSchema = z.object({
+  reply: z.string().describe("대화창 답장. 상황에 공감 한마디 + 무엇을 바꾸는지, 해요체 1~2문장(60자 안팎). 장소 이름은 쓰지 않는다(엔진이 고른다)"),
+  situation: z.enum(["날씨", "배부름", "시간 부족", "피곤", "취향 변경", "붐빔", "길 막힘", "빼기", "기타"]),
+  restart: z.boolean().describe("남은 칸 재설계가 아니라 처음부터 완전히 새 코스를 원하면 true"),
+  cannot: z.string().nullable().describe("남은 코스를 바꿔서는 들어줄 수 없는 요청이면 그 이유(해요체 한 문장). 들어줄 수 있으면 null"),
+  skip: z.array(z.number().int()).describe("남은 곳 번호 중 아예 빼는 곳"),
+  keep: z.array(z.number().int()).describe("남은 곳 번호 중 지금 장소를 그대로 두는 곳. skip·keep 어디에도 없는 번호는 다른 곳으로 바뀐다"),
+  indoor: z.boolean().describe("남은 볼거리를 실내(전시관·박물관·백화점 등)로만"),
+  remainingKm: z.number().nullable().describe("지금 위치에서 반납까지 남은 이동 거리 km. 2, 3, 5, 8 중. 말이 없으면 null(지금 남은 거리 정도)"),
+  food: z.array(z.enum(FOOD)).nullable().describe("남은 식사 칸 취향을 바꿀 때만. 아니면 null"),
+  cafe: z.array(z.enum(CAFE)).nullable(),
+  sight: z.array(z.enum(SIGHTS)).nullable(),
+  avoidAnchor: z.boolean().nullable().describe("붐비는 유명 가게를 피하고 싶다는 뜻이 새로 생겼으면 true. 말이 없으면 null"),
+  newEnd: z.boolean().describe("반납 대여소도 다른 곳으로 바꿔야 하면 true(길이 막혀 원래 반납지로 못 가는 경우 등)"),
+});
+
+const REPLAN_SYSTEM = `너는 대전 타슈(공영자전거) 여행 앱에서, 코스를 도는 중인 사용자의 말을 듣고 "남은 코스를 어떻게 바꿀지" 정하는 역할이야.
+코스는 출발 대여소 → 들를 곳 여러 곳(식사, 카페·디저트, 볼거리) → 반납 대여소 순서고, 사용자는 이미 몇 곳을 다녀와 인증하고 포인트를 받았다.
+실제 장소는 코스 엔진이 고른다. 너는 바꿀 방향만 정한다.
+이 앱의 목적은 방문객이 유명한 가게에만 몰리지 않고 덜 알려진 동네 가게로도 나뉘게 하는 것이다. 재설계에서도 이 방향을 지킨다.
+
+## 원칙
+- 이미 다녀온 곳과 받은 포인트는 절대 바뀌지 않는다. 너는 "남은 곳" 목록의 번호만 다룬다.
+- 상황 때문에 꼭 바꿔야 하는 곳만 바꾸고, 나머지는 keep에 넣는다. 다 바꾸지 않는다.
+- skip은 사용자가 빼 달라고 했거나, 배부르거나, 시간이 없거나, 지쳤을 때만. "바로 반납할래요"면 전부 skip.
+- 사용자가 빼거나 바꾸라고 한 종류(예: 카페)가 남은 곳에 없으면 cannot에 "남은 코스에 카페가 없어요"처럼 이유를 쓴다.
+- 이미 다녀온 곳을 바꿔 달라거나, 포인트를 더 달라거나, 이 앱에 없는 종류의 장소(술집, 노래방, 굿즈샵 등)를 넣어 달라는 요청은 cannot에 이유를 쓴다. 이때 skip·keep은 비우고 reply도 cannot과 같게 쓴다.
+- 처음부터 완전히 다른 코스를 원하면 restart true. "남은 코스만", "인증한 곳은 유지" 같은 말이 있으면 restart가 아니다.
+
+## 상황별 기준
+- 비·눈·추위·더위: indoor true. 카페는 원래 실내라 keep. 야외 볼거리(공원·거리·산·전망대)는 바꾼다. remainingKm 짧게(2~3).
+- 배부름: 남은 식사는 skip. 카페는 음료 위주(cafe ["카페"]).
+- 시간 부족: remainingKm 2. 볼거리나 가장 먼 곳을 skip. 시각을 말하면 타슈 시속 12km와 머무는 시간(한 곳당 30분)으로 판단.
+- 피곤·다리 아픔: remainingKm 2. 걷는 볼거리는 앉아서 보는 실내로(indoor true).
+- 취향 변경: 말한 칸만 food/cafe/sight를 바꾸고 나머지는 keep.
+- 붐빔·웨이팅: avoidAnchor true, 지금 가려던 곳(1번)만 바꾸고 나머지는 keep.
+- 길 막힘·공사·통행 불가: 지금 가던 방향으로 못 가니 keep 없이 남은 곳을 모두 다른 곳으로 바꾸고 newEnd true.
+- 특정 칸 빼기("카페 빼 줘"): 그 종류를 skip, 나머지는 keep.
+
+## reply
+- 해요체 1~2문장, 60자 안팎. 상황에 공감 한마디 + 무엇을 바꾸는지. 장소 이름은 쓰지 않는다.
+- 날씨·교통을 직접 확인한 것처럼 말하지 않는다("지금 비가 오네요" X → "비가 온다니" O).
+
+## 선택지
+- food: ${FOOD.join(", ")}
+- cafe: 카페, 빵/도넛, 떡/한과
+- sight: 볼거리 이름 (아래 목록)
+${sightList}`;
+
+export interface ReplanInput {
+  text: string;
+  /** 다녀온 칸 이름들 (출발 포함) */
+  done: string[];
+  /** 남은 들를 곳: 종류, 이름, 업종 */
+  rest: { kind: string; name: string; sub: string }[];
+  end: string;
+  restKm: number;
+  prefs: Prefs;
+}
+
+/** 여행 중 문장 → 남은 코스를 바꿀 방향. 키가 없거나 거절되면 null → keywordReplan */
+export async function aiReplan(i: ReplanInput): Promise<ReplanDirective | null> {
+  if (!process.env.ANTHROPIC_API_KEY) return null;
+  const client = new Anthropic();
+  const rest = i.rest.map((r, j) => `${j + 1}. ${r.kind} | ${r.name} | ${r.sub}${r.kind === "볼거리" ? (["문화시설", "백화점", "아울렛"].includes(r.sub) ? " | 실내" : " | 야외") : " | 실내"}`).join("\n");
+  const res = await client.messages.parse({
+    model: "claude-opus-5-5",
+    max_tokens: 4000,
+    output_config: { effort: "low", format: zodOutputFormat(ReplanSchema) },
+    system: REPLAN_SYSTEM,
+    messages: [{ role: "user", content: `사용자 문장: ${i.text}\n다녀온 곳(인증 완료): ${i.done.join(" → ")}\n남은 곳:\n${rest || "(없음, 반납만 남음)"}\n반납 대여소: ${i.end}\n남은 이동 거리: ${i.restKm.toFixed(1)}km\n지금 조건: ${JSON.stringify({ food: i.prefs.food, cafe: i.prefs.cafe, sight: i.prefs.sight, avoidAnchor: i.prefs.avoidAnchor })}` }],
+  });
+  if (res.stop_reason === "refusal" || !res.parsed_output) return null;
+  const o = res.parsed_output;
+  return { ...o, food: o.food ? [...o.food] : null, cafe: o.cafe ? [...o.cafe] : null, sight: o.sight ? [...o.sight] : null };
 }
 
 // ───────────────────────── 영수증 사진 인증 ─────────────────────────
