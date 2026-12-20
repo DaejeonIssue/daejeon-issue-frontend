@@ -32,6 +32,8 @@ const PrefsSchema = z.object({
   start: z.string().nullable().describe("출발지로 말한 곳 그대로(역, 동, 대여소, 가게 이름 등). 말이 없으면 null"),
   end: z.string().nullable().describe("반납지·도착지·목적지로 말한 곳 그대로. 말이 없으면 null"),
   unmet: z.array(z.string()).describe("원했지만 이 앱의 음식·카페 분류나 볼거리 목록으로는 맞출 수 없는 장소 종류. 짧은 이름(예: \"굿즈샵\", \"피규어 가게\"). 없으면 빈 배열"),
+  strictKm: z.boolean().describe("거리를 절대 넘기지 말라고 했으면 true (예: \"3km는 절대 넘으면 안 돼\", \"5km 이내로만\")"),
+  exclude: z.array(z.enum(["식사", "카페·디저트", "볼거리"])).describe("코스에서 빼 달라고 한 칸 종류. 없으면 빈 배열"),
 });
 
 // 볼거리는 대전 전체 150여 곳. 출발지 근처를 고를 수 있게 구 이름을 붙인다
@@ -67,6 +69,9 @@ ${sightList}
 - unmet: 사용자가 가고 싶다고 한 장소 종류 중 위 food·cafe 분류와 볼거리 목록 어디에도 맞지 않는 것(예: 굿즈샵, 피규어·애니메이션 가게, 복권방, 옷가게, 소품샵, 노래방, PC방, 술집). 짧은 이름으로, 사용자가 쓴 말에 가깝게.
   이런 요청을 비슷해 보이는 다른 곳(예: 굿즈샵 → 문화예술의거리, 피규어 가게 → 아무 카페)으로 바꿔 food·cafe·sight에 넣지 않는다. 맞는 게 없으면 unmet에만 넣고 해당 필드는 비워 둔다.
   다른 요청(음식, 카페, 볼거리)은 평소처럼 채운다. 앱이 "그런 곳은 아직 추천할 수 없어요"라고 알리고 나머지 조건으로 코스를 짠다.
+  unmet에는 장소 종류만 넣는다. 들를 곳 수("7곳", "여러 군데"), 거리, 시간, 코스 길이 같은 조건은 앱이 맞출 수 있으니 절대 넣지 않는다. 특정 가게 이름도 넣지 않고 mustVisit에 넣는다.
+- strictKm: 거리를 꼭 지키라는 뜻(예: "절대 넘으면 안 돼", "넘지 마", "이내로만", "최대 3km", "그 이상은 못 타")이면 true. 이때 targetKm은 3·5·8·10으로 맞추지 말고 말한 숫자 그대로(2~10). 그냥 "3km 정도"는 false.
+- exclude: 코스에서 빼 달라고 한 칸 종류. "맛집만", "밥집 위주로만" → ["카페·디저트", "볼거리"], "카페는 빼 줘" → ["카페·디저트"], "관광지·구경은 빼고" → ["볼거리"], "카페만" → ["식사", "볼거리"]. 빼 달라는 말이 없으면 빈 배열. 앱이 남은 종류로 들를 곳 수를 채운다.
 - start: 출발하겠다고 말한 곳을 말한 그대로 짧게(예: "대전역", "서대전역", "선화동", "오룡역", "성심당", "충남대병원"). 앱이 대전 타슈 대여소 중 가장 가까운 곳으로 바꾼다. 목적지나 반납지는 넣지 않는다. 언급 없으면 null.
 - end: 코스를 끝내거나 타슈를 반납하고 싶다고 말한 곳을 말한 그대로 짧게(예: "국립중앙과학관에서 반납" → "국립중앙과학관", "노은역까지 가고 싶어요" → "노은역", "집이 둔산동이라 거기서 끝내고 싶어요" → "둔산동").
   앱이 그곳 근처 타슈 대여소를 반납지로 정한다. 그곳이 볼거리 목록에 있으면 앱이 마지막 볼거리로 넣으니 sight에는 따로 넣지 않아도 된다. 언급 없으면 null.
@@ -88,7 +93,15 @@ ${sightList}
 "중앙로역에서 굿즈샵 구경하고 돈가스 먹고 빵집 들를래요"
 → food ["경양식", "돈가스"], cafe ["빵/도넛"], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start "중앙로역", unmet ["굿즈샵"]
 "애니메이션 피규어 파는 가게랑 제일복권 같은 데 가고 싶어요"
-→ food [], cafe [], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start null, unmet ["피규어 가게", "복권방"]`;
+→ food [], cafe [], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start null, unmet ["피규어 가게", "복권방"]
+"노은역에서 출발해서 국립중앙과학관에서 반납할래. 3km는 절대 넘으면 안 돼"
+→ start "노은역", end "국립중앙과학관", targetKm 3, strictKm true, exclude [], unmet []
+"대전역에서 맛집만 추천해 줘. 카페랑 관광지는 빼고"
+→ food [], cafe [], sight [], start "대전역", exclude ["카페·디저트", "볼거리"], unmet []
+"방문지 7곳으로 하루 종일 돌고 싶어요"
+→ targetKm 10, unmet [], exclude [] (7곳은 앱이 맞춘다)
+"OO분식만 꼭 들르고 싶어. 없으면 다른 데로 바꾸지 마"
+→ mustVisit "OO분식", unmet []`;
 
 // 같은 상호가 여러 곳이면 유명 가게(앵커) → 숨은 검증 → 나머지 순으로 고른다
 const TIER_ORDER: Record<string, number> = { 앵커: 0, "숨은 검증": 1, "숨은 일반": 2 };
@@ -162,6 +175,9 @@ export function resolveStart(said: string): string | undefined {
   return undefined;
 }
 
+/** 들를 곳 수·거리·시간처럼 앱이 맞출 수 있는 조건이 unmet에 잘못 들어가면 뺀다 ("7곳 코스는 추천할 수 없어요" 오답 방지) */
+export const cleanUnmet = (xs: string[]) => xs.map((t) => t.trim()).filter((t) => t && !/\d|곳|군데|코스|km|킬로|거리|시간|분$/i.test(t));
+
 const nearestKm = (km: number) => KM.reduce((a, b) => (Math.abs(b - km) < Math.abs(a - km) ? b : a));
 
 export type AiPrefs = Prefs & { summary: string };
@@ -180,14 +196,17 @@ export async function aiPrefs(text: string, defaultKm: number, history: string[]
   if (res.stop_reason === "refusal" || !res.parsed_output) return null;
   const o = res.parsed_output;
   const mustVisit = o.mustVisit ? findShop(o.mustVisit)?.id : undefined;
-  // 꼭 가고 싶다고 한 가게가 데이터에 없으면 그것도 "추천할 수 없는 곳"으로 알린다
-  const unmet = [...o.unmet, ...(o.mustVisit && !mustVisit ? [o.mustVisit] : [])].map((t) => t.trim()).filter(Boolean);
+  // 꼭 가고 싶다고 한 가게가 데이터에 없으면 다른 곳으로 바꾸기 전에 묻는다 (mustMissing)
+  const mustMissing = o.mustVisit && !mustVisit ? o.mustVisit.trim() : undefined;
+  const unmet = cleanUnmet(o.unmet).filter((t) => t !== mustMissing);
+  const exclude = o.exclude.length >= 3 ? [] : [...o.exclude];
   return {
-    summary: o.summary, unmet: [...new Set(unmet)],
+    summary: o.summary, unmet: [...new Set(unmet)], mustMissing,
+    strictKm: o.strictKm || undefined, exclude: exclude.length ? exclude : undefined,
     food: [...o.food], cafe: [...o.cafe], sight: [...o.sight],
     // 꼭 가고 싶은 곳이 유명 가게면 "유명한 곳 피하기"와 부딪히므로 그 한 곳은 허용한다
     avoidAnchor: o.avoidAnchor, mustVisit,
-    targetKm: nearestKm(o.targetKm), startId: o.start ? resolveStart(o.start) : undefined,
+    targetKm: o.strictKm ? Math.min(10, Math.max(2, o.targetKm)) : nearestKm(o.targetKm), startId: o.start ? resolveStart(o.start) : undefined,
     ...(o.end ? { endSaid: o.end.trim(), ...resolveEnd(o.end) } : {}),
   };
 }

@@ -40,6 +40,14 @@ const CASES: [string, Record<string, Check>][] = [
   ["일본 애니메이션 굿즈나 피규어 파는 가게, 제일복권 같은 곳 추천해 줘", {
     "못 맞춤 표시": (p) => (p.unmet?.length ?? 0) > 0, "엉뚱한 곳 안 채움": (p) => !p.food.length && !p.cafe.length && !p.sight.length,
   }],
+  ["노은역에서 출발해서 국립중앙과학관에서 반납할래. 3km는 절대 넘으면 안 돼. 둘 다 안 되면 코스를 만들지 말고 알려줘.", {
+    "거리 꼭 지킴": (p) => !!p.strictKm, "3km 그대로": (p) => p.targetKm === 3, "반납지": (p) => !!p.endId,
+  }],
+  ["대전역에서 맛집만 추천해 줘. 카페랑 관광지는 빼고", {
+    "카페·볼거리 뺌": (p) => !!p.exclude?.includes("카페·디저트") && !!p.exclude?.includes("볼거리"), "추천 못함 없음": (p) => !p.unmet?.length,
+  }],
+  ["세상에없는 QA가게 999호만 꼭 들르고 없으면 다른 곳으로 바꾸지 마", { "없는 가게 표시": (p) => !!p.mustMissing && !p.mustVisit }],
+  ["대전역에서 방문지 7곳으로 돌고 싶어요", { "7곳을 추천 못함에 안 넣음": (p) => !p.unmet?.length }],
   ["그냥 아무거나 추천해 주세요", { "조건 비움": (p) => !p.food.length && !p.cafe.length && !p.avoidAnchor && p.targetKm === 5 && !p.unmet?.length }],
 ];
 

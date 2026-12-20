@@ -1,5 +1,31 @@
 import { snapSpots } from "./engine";
-import type { Prefs } from "./types";
+import type { Prefs, Slot } from "./types";
+
+/** "3km 절대 넘지 마", "3km 이내로만" → 거리를 꼭 지키라는 말 (숫자 거리와 같이 말했을 때만 쓴다) */
+export const STRICT_KM = /절대|무조건|반드시|넘(으면|지|기면|어가면|어서는)\s*(안|마|말)|안 ?넘|이내|이하|안쪽|까지만|최대|넘기지/;
+
+/** 빼 달라는 칸 종류: "맛집만", "카페는 빼고", "관광지 말고" */
+export function excludeOf(t: string): Slot[] {
+  const ex = new Set<Slot>();
+  if (/(맛집|식당|밥집|음식점|먹을 ?(곳|데))\s*(만|위주로만)/.test(t)) { ex.add("카페·디저트"); ex.add("볼거리"); }
+  if (/(카페|디저트|빵집)\s*(만|위주로만)/.test(t) && !/(맛집|식당|밥집)/.test(t)) { ex.add("식사"); ex.add("볼거리"); }
+  if (/(카페|디저트|커피)[^,.]{0,6}(빼|말고|제외|없이|안 (가|들)|싫)/.test(t)) ex.add("카페·디저트");
+  if (/(관광지|볼거리|명소|구경|관광)[^,.]{0,6}(빼|말고|제외|없이|안 (가|들)|싫)/.test(t)) ex.add("볼거리");
+  if (/(식당|밥|식사|음식점)[^,.]{0,4}(빼|말고|제외|없이)/.test(t)) ex.add("식사");
+  // 셋 다 빼면 코스가 안 되니 무시한다
+  return ex.size >= 3 ? [] : [...ex];
+}
+
+/**
+ * "OO만 꼭 들르고", "OO는 꼭 가고 싶어" → 말한 가게 이름 그대로 (AI 없을 때 꼭 갈 곳 찾기용). 실제 가게 찾기는 서버(findShop)에서 한다
+ */
+export function mustSaidOf(t: string): string | undefined {
+  const m = t.match(/([^,.!?~\n]{2,40}?)\s*(?:만|은|는|이|가|을|를|도)?\s*꼭\s*(?:들르|들러|가|넣|먹|방문)/);
+  if (!m) return undefined;
+  // "대전역에서 출발해서 OO" 같은 앞부분은 떼고 마지막 덩어리만
+  const last = m[1].split(/(?:에서|하고|해서|이랑|그리고|랑)\s+/).pop()!.replace(/(만|은|는|이|가|을|를|도)$/, "").trim();
+  return last.length >= 2 ? last : undefined;
+}
 
 /** 데이터에 없는 장소 종류. AI 없이 읽을 때도 엉뚱한 곳으로 채우지 않고 "추천할 수 없어요"라고 알린다 */
 const UNSUPPORTED: [RegExp, string][] = [
@@ -54,7 +80,14 @@ export function keywordPrefs(t: string, targetKm: number): Prefs {
   if (n) p.spots = snapSpots(+n[1]);
   else if (w) p.spots = snapSpots(word[w[1]]);
   else if (/여러 ?(곳|군데)|많이 (돌|들르)|알차게/.test(t)) p.spots = 5;
-  const k = t.match(/(\d+)\s*(km|킬로)/);
+  const k = t.match(/(\d+(?:\.\d+)?)\s*(km|킬로)/i);
   if (k) p.targetKm = Math.min(10, Math.max(3, +k[1]));
+  // "3km 절대 넘지 마": 말한 거리 그대로를 상한으로 (3·5·8·10으로 맞추지 않는다)
+  if (k && STRICT_KM.test(t.slice(Math.max(0, (k.index ?? 0) - 8), (k.index ?? 0) + 25))) { p.strictKm = true; p.targetKm = Math.min(10, Math.max(2, +k[1])); }
+  const ex = excludeOf(t);
+  if (ex.length) p.exclude = ex;
+  if (ex.includes("식사")) p.food = [];
+  if (ex.includes("카페·디저트")) p.cafe = [];
+  if (ex.includes("볼거리")) p.sight = [];
   return p;
 }
