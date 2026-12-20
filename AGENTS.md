@@ -73,8 +73,8 @@ npx tsc --noEmit
 | `scripts/eval-receipt.ts` | 영수증 사진 한 장을 실제로 읽혀 보는 점검 스크립트 |
 | `src/lib/reasons.ts` | 추천 이유 입력 만들기와 AI 없을 때 쓰는 대체 문구 (클라이언트에서도 씀) |
 | `scripts/eval-ai.ts` | 프롬프트 점검: 예시 문장 8개의 조건이 맞는지, 추천 이유가 어떻게 나오는지 출력 |
-| `src/lib/keywordPrefs.ts` | AI를 못 쓸 때 쓰는 키워드 대체 파서 |
-| `src/app/api/plan/route.ts` | `POST /api/plan` 코스 생성 API |
+| `src/lib/keywordPrefs.ts` | AI를 못 쓸 때 쓰는 키워드 대체 파서. AI가 놓쳐도 "N km 절대 넘지 마"(`strictKm`), "맛집만/카페 빼고"(`exclude`)는 서버가 여기로 한 번 더 잡는다 |
+| `src/app/api/plan/route.ts` | `POST /api/plan` 코스 생성 API. 사용자 조건을 지킨다: `strictKm`이면 거리를 늘리지 않고 못 지키면 코스 없이 `kmIssue`(몇 km면 되는지, 반납지 빼기 등)로 묻는다. 꼭 갈 가게가 없거나(`mustMissing`) 원한 곳을 하나도 못 맞추면 코스 없이 `consent`로 먼저 묻는다. 고른 코스는 자전거 길(ORS)로 다시 재서 채팅과 지도가 같은 거리를 말하게 하고(`course.routed`), 목표를 넘으면 다음 후보를 보거나 `overKm`으로 알린다 |
 | `src/app/api/replan/route.ts` | `POST /api/replan` 여행 중 남은 코스만 다시 짜기(AI ②). 다녀온 칸(0..done-1)과 포인트는 그대로, 지금 칸부터 남은 들를 곳과 반납 대여소만 바꾼다. 뺀 칸은 코스에서 지운다(칸 수가 줄 수 있음). 못 바꾸면 `course: null`과 이유, 새 코스를 원하면 `restart` |
 | `src/lib/keywordReplan.ts` | 재설계 지시 타입 `ReplanDirective`와 AI 없을 때 쓰는 키워드 대체(비·배부름·시간·피곤·길 막힘·붐빔·칸 빼기·취향) |
 | `src/components/CourseMap.tsx` | 코스 지도(예전 언덕 길 화면을 합침): 경로를 코스 길처럼 회색 도로+흰 점선, 지나온 길 초록으로 그림(자전거 길, 못 받으면 직선). 핀은 칸 아이콘/자물쇠, 지금 칸은 연두로 깜빡이고 이름 표시. 보기 전체/지금 구간, 내 위치 파란 점. 실제로 구간을 타는 중이면 지금 구간을 자전거 아이콘·지나온 초록 길·남은 점선으로 다시 그리고, 지금 구간 보기에선 자전거를 따라감. 카카오 키 있으면 카카오맵, 없으면 Leaflet+OSM |
