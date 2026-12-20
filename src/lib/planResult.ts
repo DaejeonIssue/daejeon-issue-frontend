@@ -9,3 +9,6 @@ export interface PlanResult { prefs: Prefs & { startId: string }; source: "ai" |
   grewKm?: { from: number; to: number } }
 
 export const DEFAULT_TEXT = "대전역에서 출발해요. 성심당은 너무 붐벼서 피하고 싶고, 칼국수 먹고 빵집 들렀다가 옛날 건물 구경하고 싶어요.";
+
+/** POST /api/replan 응답. course가 null이면 코스를 바꾸지 않았다(reply에 이유). restart면 새 코스를 처음부터 짠다 */
+export interface ReplanResult { course: Course | null; reply: string; source: "ai" | "keyword"; restart?: boolean }

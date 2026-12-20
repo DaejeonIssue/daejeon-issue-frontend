@@ -6,7 +6,7 @@ import RecommendSheet, { maxPoints, type RecommendResult } from "@/components/Re
 import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
 import { meters, useLiveRide, type LL } from "@/lib/liveRide";
-import { DEFAULT_TEXT, type PlanResult } from "@/lib/planResult";
+import { DEFAULT_TEXT, type PlanResult, type ReplanResult } from "@/lib/planResult";
 import { startName as nameOfStart } from "@/lib/starts";
 import { useBikeRoute } from "@/lib/useBikeRoute";
 import type { Course } from "@/lib/types";
@@ -72,6 +72,8 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const [seen, setSeen] = useState<string[]>(INITIAL.course ? [INITIAL.course.key] : []);
   const [done, setDone] = useState(0);
   const [busy, setBusy] = useState(false);
+  // 여행 중 남은 코스를 다시 짜는 중 (로딩 문구만 다르다)
+  const [replanning, setReplanning] = useState(false);
   const [toast, setToast] = useState("");
   const [proofs, setProofs] = useState<Proof[]>([]);
   // 시연 모드: 위치 확인 없이 인증 (발표장이 원도심이 아니라서). 영수증 인증은 시연 모드에서도 실제 AI로 확인한다
@@ -143,11 +145,40 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     }
   }
 
+  // 코스를 도는 중(출발 인증 후 ~ 반납 전)에 대화창에 말하면: 다녀온 칸·포인트는 그대로 두고 남은 코스만 다시 짠다.
+  // 새 코스를 원하는 말이면 false를 돌려 plan()으로 넘긴다
+  async function replan(text: string): Promise<boolean> {
+    const cur = res?.course;
+    if (!res || !cur || done < 1 || done > cur.stops.length - 1) return false;
+    setBusy(true); setReplanning(true);
+    try {
+      const r = await fetch("/api/replan", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text, course: cur, done, prefs: res.prefs }),
+      }).then((x) => x.json() as Promise<ReplanResult>);
+      if (r.restart) return false;
+      if (r.course) {
+        const next = r.course;
+        // done·proofs는 그대로 둔다 (plan()처럼 0으로 돌리지 않는다)
+        setRes({ ...res, course: next });
+        setRiding(null); pending.current = null;
+        setSeen((xs) => [...xs, next.key]);
+        setFocus("leg");
+        flash("남은 코스를 바꿨어요");
+      }
+      setMsgs((m) => [...m, { role: "ai", text: r.reply, action: r.course ? "바뀐 코스 보기" : undefined, ai: r.source === "ai" }]);
+      return true;
+    } finally {
+      setBusy(false); setReplanning(false);
+    }
+  }
+
   async function send(text: string) {
     // 같은 대화에서 앞서 한 말: "반납은 과학관에서" 같은 후속 요청이 앞 조건(출발지·취향)을 이어받게 같이 보낸다
     const history = msgs.filter((m) => m.role === "me").map((m) => m.text);
     setMsgs((m) => [...m, { role: "me", text }]);
     try {
+      if (await replan(text)) { setTalked(true); return; }
       const r = await plan({ text, history });
       setTalked(true);
       setMsgs((m) => [...m, { role: "ai", text: replyFor(r), action: actionFor(r), ai: r.source === "ai", choices: choicesFor(r) }]);
@@ -307,7 +338,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
             </button>
           )}
           {busy && !chatOpen && (
-            <div className={s.sceneLoad} role="status"><span className={s.spinner} aria-hidden />코스를 새로 짜는 중이에요…</div>
+            <div className={s.sceneLoad} role="status"><span className={s.spinner} aria-hidden />{replanning ? "남은 코스를 다시 짜는 중이에요…" : "코스를 새로 짜는 중이에요…"}</div>
           )}
         </section>
 
@@ -404,6 +435,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
         )}
 
         <ChatSheet open={chatOpen} onClose={() => setChatOpen(false)} msgs={msgs} busy={busy} onSend={send}
+          chips={onLeg ? ["☔ 비가 와요", "🚧 길이 막혔어요", "🍚 배불러요", "⏱ 시간이 없어요", "☕ 카페는 빼 줘"] : undefined}
           suggestions={[DEFAULT_TEXT, "서대전역에서 출발, 국수 먹고 커피 마시고 공원 산책하고 싶어요", "중앙로역 근처에서 3km만 가볍게, 디저트 맛집 위주로"]} />
 
         {pickOpen && (
