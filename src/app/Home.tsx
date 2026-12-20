@@ -85,6 +85,8 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const [riding, setRiding] = useState<number | null>(null);
   const [rideLeft, setRideLeft] = useState(0);
   const pending = useRef<Proof | null>(null);
+  // 도착 후 잠깐 멈췄다 다음 칸으로 넘기는 타이머. 코스가 바뀌면 지운다
+  const rideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [chatOpen, setChatOpen] = useState(false);
   const [msgs, setMsgs] = useState<ChatMsg[]>([HELLO]);
   const [setOpen, setSetOpen] = useState(false);
@@ -108,7 +110,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
       if (!r.course && res?.course) return r;
       setRes(r);
       setRiding(null);
-      pending.current = null;
+      pending.current = null; clearTimeout(rideTimer.current);
       setDone(0);
       setProofs([]);
       if (useText) { setStartId(r.prefs.startId); setLastText(o.text!); }
@@ -161,7 +163,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
         const next = r.course;
         // done·proofs는 그대로 둔다 (plan()처럼 0으로 돌리지 않는다)
         setRes({ ...res, course: next });
-        setRiding(null); pending.current = null;
+        setRiding(null); pending.current = null; clearTimeout(rideTimer.current);
         setSeen((xs) => [...xs, next.key]);
         setFocus("leg");
         flash("남은 코스를 바꿨어요");
@@ -215,14 +217,19 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   };
   const onRide = (left: number) => {
     setRideLeft(left);
-    if (left > 0 || riding === null) return;
+    if (left > 0 || riding === null || !pending.current) return;
+    // 도착 기록은 한 번만 쓴다. 도착 알림이 두 번 와도(예전엔 마지막 몇 프레임에 0이 먼저 오고 끝날 때 또 왔다)
+    // 두 번째가 다음 칸에서 막 누른 인증을 지우고 진행을 되돌리지 않게, 여기서 바로 꺼내 비운다
+    const p = pending.current;
+    pending.current = null;
+    clearTimeout(rideTimer.current);
     // 도착하고 잠깐 멈췄다가 다음 칸으로
-    setTimeout(() => {
+    rideTimer.current = setTimeout(() => {
       setRiding(null);
-      if (pending.current) finish(pending.current);
-      pending.current = null;
+      finish(p);
     }, 500);
   };
+  useEffect(() => () => clearTimeout(rideTimer.current), []);
   // 위치 인증은 칸 포인트 그대로, 영수증 인증은 가산 (verify.ts RECEIPT_BONUS_RATE)
   const earned = c ? proofs.reduce((a, p, j) => a + proofPoints(c.stops[j].points, p), 0) : 0;
   const bonusEarned = c ? earned - c.stops.slice(0, proofs.length).reduce((a, x) => a + x.points, 0) : 0;
@@ -235,7 +242,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     setTarget(r.prefs.targetKm);
     setSpots(r.prefs.spots ?? 3);
     setSeen(r.courses.map((x) => x.key));
-    setRiding(null); pending.current = null;
+    setRiding(null); pending.current = null; clearTimeout(rideTimer.current);
     setDone(0); setProofs([]);
     setFocus("leg");
     flash(`${r.courses.indexOf(picked) + 1}코스로 출발해요`);
