@@ -5,6 +5,7 @@ import CourseMap, { type Focus } from "@/components/CourseMap";
 import RecommendSheet, { maxPoints, type RecommendResult } from "@/components/RecommendSheet";
 import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
+import { meters, useLiveRide, type LL } from "@/lib/liveRide";
 import { DEFAULT_TEXT, type PlanResult } from "@/lib/planResult";
 import { startName as nameOfStart } from "@/lib/starts";
 import { useBikeRoute } from "@/lib/useBikeRoute";
@@ -212,21 +213,49 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const startName = nameOfStart(startId);
   const loading = busy || !!verifying;
 
-  // 내 위치: 버튼을 누르면 위치를 계속 받아 지도에 파란 점으로 보여 준다
-  const [me, setMe] = useState<[number, number] | null>(null);
+  const onLeg = !!c && done >= 1 && done <= last;
+  // 실제 주행: 지금 구간(방금 인증한 칸 → 다음 칸)의 추천 경로를 내 위치로 따라간다. 시연 이동 중·시연 모드에선 끈다
+  const legPath: LL[] | null = onLeg && c ? (route?.paths[done - 1] ?? [[c.stops[done - 1].lat, c.stops[done - 1].lng], [c.stops[done].lat, c.stops[done].lng]]) : null;
+  const legKey = onLeg && c && !demo && riding === null ? `${c.key}|${done}|${route ? "bike" : "line"}` : null;
+
+  // 내 위치: 버튼을 누르면 위치를 계속 받아 지도에 보여 준다 (구간을 타는 중이면 자전거 아이콘)
+  const [me, setMe] = useState<LL | null>(null);
   const watch = useRef<number | null>(null);
-  const toggleMe = () => {
-    if (watch.current !== null) { navigator.geolocation.clearWatch(watch.current); watch.current = null; setMe(null); return; }
-    if (!navigator.geolocation) { flash("위치를 지원하지 않는 브라우저예요"); return; }
+  const fixRef = useRef<(p: LL) => void>(() => {});
+  const startWatch = (quiet = false) => {
+    if (watch.current !== null || typeof navigator === "undefined" || !navigator.geolocation) { if (!quiet && !navigator.geolocation) flash("위치를 지원하지 않는 브라우저예요"); return; }
     watch.current = navigator.geolocation.watchPosition(
-      (p) => setMe([p.coords.latitude, p.coords.longitude]),
-      () => { flash("내 위치를 못 찾았어요. 위치 권한을 확인해 주세요"); if (watch.current !== null) navigator.geolocation.clearWatch(watch.current); watch.current = null; setMe(null); },
-      { enableHighAccuracy: true, maximumAge: 5000 },
+      (p) => { const ll: LL = [p.coords.latitude, p.coords.longitude]; setMe(ll); fixRef.current(ll); },
+      // 터널·건물 사이에서 잠깐 위치를 못 잡는 오류(시간 초과 등)로는 끄지 않는다. 권한이 거부됐을 때만 끈다
+      (e) => {
+        if (e.code !== e.PERMISSION_DENIED) return;
+        if (!quiet) flash("내 위치를 못 찾았어요. 위치 권한을 확인해 주세요");
+        if (watch.current !== null) navigator.geolocation.clearWatch(watch.current);
+        watch.current = null; setMe(null);
+      },
+      { enableHighAccuracy: true, maximumAge: 3000 },
     );
   };
+  const toggleMe = () => {
+    if (watch.current !== null) { navigator.geolocation.clearWatch(watch.current); watch.current = null; setMe(null); return; }
+    startWatch();
+  };
   useEffect(() => () => { if (watch.current !== null) navigator.geolocation.clearWatch(watch.current); }, []);
-  const onLeg = !!c && done >= 1 && done <= last;
-  const legM = onLeg ? c.legs[done - 1] : 0;
+  // 출발 인증을 하고 구간을 타기 시작하면, 위치 권한을 이미 허용한 경우 내 위치를 자동으로 켠다 (팝업은 먼저 띄우지 않는다)
+  const autoLeg = !!legKey;
+  useEffect(() => {
+    if (!autoLeg || watch.current !== null || !navigator.permissions) return;
+    let dead = false;
+    navigator.permissions.query({ name: "geolocation" }).then((st) => { if (!dead && st.state === "granted") startWatch(true); }).catch(() => {});
+    return () => { dead = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoLeg]);
+  const { live, onFix } = useLiveRide(legKey, legPath, me);
+  useEffect(() => { fixRef.current = onFix; }, [onFix]);
+  // 다음 칸까지 남은 거리: 타고 가는 중이면 내 위치에서 남은 경로, 아니면 구간 전체
+  // 자전거 길 경로가 없으면 칸 거리는 직선×1.3이라, 남은 직선 거리에도 같은 비율을 곱해 숫자가 튀지 않게 한다
+  const lineK = !route && legPath ? c!.legs[done - 1] / Math.max(1, meters(legPath[0], legPath[legPath.length - 1])) : 1;
+  const legM = onLeg ? (live ? live.restM * lineK : c.legs[done - 1]) : 0;
 
   return (
     <div className={s.page}>
@@ -246,7 +275,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
         <section className={s.scene}>
           {c ? (
             <>
-              <CourseMap course={c} route={route} routeState={routeState} done={done} focus={focus} me={me} ride={riding} onRide={onRide}
+              <CourseMap course={c} route={route} routeState={routeState} done={done} focus={focus} me={me} live={live} ride={riding} onRide={onRide}
                 onNode={(i) => flash(i <= done ? `${i + 1}. ${c.stops[i].name}` : "앞 칸을 먼저 인증하면 열려요")} />
               <div className={s.chips} aria-label="코스 요약">
                 <span><b>{(c.meters / 1000).toFixed(1)}</b>km</span>
@@ -267,7 +296,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                 {done > last ? <>🎉 완주! <b>{earned}P</b></>
                   : done === 0 ? <>🚲 <b>{startName}</b>에서 타슈를 빌려 출발해요</>
                   : riding !== null ? <>🚲 <b>{c.stops[done].name}</b>까지 가는 중 · 남은 <b>{((legM * rideLeft) / 1000).toFixed(1)}km</b></>
-                  : <>다음 <b>{c.stops[done].name}</b>까지 <b>{(legM / 1000).toFixed(1)}km</b> · 약 {Math.max(1, Math.round((legM / 1000 / 12) * 60))}분</>}
+                  : <>{live?.off ? "새 길로 " : "다음 "}<b>{c.stops[done].name}</b>까지 <b>{(legM / 1000).toFixed(1)}km</b> · 약 {Math.max(1, Math.round((legM / 1000 / 12) * 60))}분</>}
               </div>
             </>
           ) : <p className={s.empty}>조건에 맞는 코스가 없어요. 목표 거리를 늘려 보세요.</p>}
