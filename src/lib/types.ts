@@ -48,6 +48,12 @@ export interface Prefs {
   summary?: string; // AI가 이해한 내용 한 문장 (AI 추출일 때만)
   /** 원했지만 데이터에 없어 맞출 수 없는 장소 종류(예: "굿즈샵"). 비슷한 다른 곳으로 바꿔 넣지 않고 화면에서 "추천할 수 없어요"라고 알린다 */
   unmet?: string[];
+  /** 사용자가 "3km 절대 넘지 마"처럼 거리를 꼭 지키라고 했으면 true. 서버가 목표 거리를 늘리지 않고, 못 지키면 코스를 만들지 않고 묻는다 */
+  strictKm?: boolean;
+  /** 빼 달라고 한 칸 종류(예: "맛집만" → 카페·디저트, 볼거리). 남은 종류로 들를 곳 수를 채운다 */
+  exclude?: Slot[];
+  /** 꼭 가겠다고 했지만 데이터에 없는 가게 이름. 다른 곳으로 바꾸기 전에 사용자에게 묻는다 */
+  mustMissing?: string;
 }
 
 export type StopKind = "출발" | "식사" | "카페·디저트" | "볼거리" | "도착";
@@ -77,4 +83,6 @@ export interface Course {
   points: number;
   key: string;
   score: number;
+  /** legs·meters가 자전거 길(ORS) 기준이면 true, 아니면 엔진 거리(직선×1.3) */
+  routed?: boolean;
 }

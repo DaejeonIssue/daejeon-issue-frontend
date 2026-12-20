@@ -39,13 +39,30 @@ function replyFor(r: PlanResult): string {
   const unmet = r.prefs.unmet ?? [];
   // "굿즈샵·피규어 가게는" — 데이터에 없는 곳을 비슷한 다른 곳으로 채우지 않고 솔직하게 말한다
   const sorry = unmet.length ? `${topic(unmet.join("·"))} 아직 앱에 정보가 없어서 추천할 수 없어요.` : "";
+  // 꼭 갈 가게가 없거나 원한 곳을 하나도 못 맞춤: 다른 곳으로 바꾸지 않고 먼저 묻는다
+  if (r.consent) {
+    const miss = r.consent.missing;
+    return r.prefs.mustMissing
+      ? `'${r.prefs.mustMissing}'${topic(r.prefs.mustMissing).slice(-1)} 앱에 등록되지 않은 가게라 코스에 넣을 수 없어요. 다른 가게로 바꾸지 않고, 코스도 아직 만들지 않았어요.\n다른 곳으로 바꾼 코스를 원하시면 아래 버튼을 눌러 주세요. 다른 가게 이름을 말해 주셔도 돼요.`
+      : `${topic(miss.join("·"))} 아직 앱에 정보가 없어서 추천할 수 없어요. 비슷한 다른 곳으로 바꾸지 않고 코스를 만들지 않았어요.\n대신 동네 가게로 코스를 원하시면 아래 버튼을 눌러 주세요.`;
+  }
+  // 거리를 꼭 지키라고 했는데 못 지킴: 코스를 만들지 않고 어떻게 할지 묻는다
+  const ki = r.kmIssue;
+  if (!c && ki) {
+    const p = r.prefs;
+    const where = p.endId ? `${nameOfStart(p.startId)} 출발, ${p.endSaid ?? p.endLabel ?? "말씀하신 곳"} 반납` : `들를 곳 ${p.spots ?? 3}곳`;
+    const why = ki.roadKm ? `자전거 길로 재면 가장 짧은 코스도 약 ${ki.roadKm}km예요.`
+      : ki.directKm && ki.directKm > ki.limit ? `출발지에서 반납지까지만 약 ${ki.directKm}km예요.` : `조건에 맞는 곳을 넣으면 ${ki.limit}km를 넘어요.`;
+    return `말씀하신 ${ki.limit}km 안으로는 ${where} 코스를 만들 수 없어서 코스를 만들지 않았어요. ${why}\n거리를 늘리거나 조건을 바꿀까요? 아래에서 골라 주세요.`;
+  }
   const ef = r.endIssue?.reason === "far" ? r.endIssue : undefined;
   if (!c && ef) return `${ef.said}까지는 출발지에서 약 ${ef.km}km라, ${(ef.km ?? 0) >= 10 ? "타슈 코스 최대 거리(10km)를 넘어요" : `들를 곳 ${r.prefs.spots ?? 3}곳을 넣으면 10km 안에 코스를 만들 수 없어요`}.\n아래에서 고르거나, 출발지를 ${ef.said} 쪽으로 옮겨 다시 말해 주세요.`;
   if (!c) return `${sorry ? `${sorry}\n` : ""}조건에 맞는 코스를 못 찾았어요. 거리를 늘리거나 조건을 조금 바꿔서 다시 말해 주세요.`;
   const picks = [r.prefs.food[0], r.prefs.cafe[0], r.prefs.sight[0]].filter(Boolean).join(" · ");
   const what = r.prefs.summary ?? (picks && `이렇게 이해했어요: ${picks}`);
   const names = c.stops.slice(1, -1).map((x) => x.name).join(" → ");
-  const km = (c.meters / 1000).toFixed(1);
+  // 거리는 지도와 같은 기준으로: 서버가 자전거 길로 쟀으면 그 값(지도도 같은 경로를 그린다)
+  const km = `${(c.meters / 1000).toFixed(1)}km${c.routed ? "(자전거 길 기준)" : ""}`;
   // 반납지: AI 요약이 아니라 실제 코스의 마지막 칸으로 말한다 (채팅과 지도 마지막 핀이 항상 같게)
   const endName = c.stops[c.stops.length - 1].name;
   const ei = r.endIssue;
@@ -56,9 +73,15 @@ function replyFor(r: PlanResult): string {
   // 말없이 거리를 늘리지 않는다: 목적지(반납지) 때문인지 들를 곳 수 때문인지 같이 말한다
   const g = r.grewKm;
   const grew = g ? ` ${r.prefs.endId ? "목적지까지 가려고" : "들를 곳을 다 넣으려고"} 목표 거리를 ${g.from}km에서 ${g.to}km로 늘렸어요.` : "";
-  const made = !sorry ? `${km}km 코스를 만들었어요.${grew}`
-    : hasMatchable(r.prefs) ? `${sorry}\n그곳은 빼고 나머지 조건으로 ${km}km 코스를 만들었어요.`
-    : `${sorry}\n대신 출발지 근처 동네 가게로 ${km}km 기본 코스를 만들어 봤어요.`;
+  // 사용자 조건을 지켰다는 걸 답장에서도 말한다: 뺀 종류, 꼭 지킬 거리, 자전거 길로 재니 넘는 거리
+  const ex = r.prefs.exclude ?? [];
+  const exNote = ex.length ? ` ${topic(ex.map((k) => KIND_SHORT[k]).join("·"))} 빼고 ${[...new Set(c.stops.slice(1, -1).map((x) => KIND_SHORT[x.kind]))].join("·")} ${c.stops.length - 2}곳으로 짰어요.` : "";
+  const strictNote = r.prefs.strictKm ? ` 말씀하신 ${r.prefs.targetKm}km 안이에요.` : "";
+  const o = r.overKm;
+  const overNote = o ? ` 자전거 길로 재니 목표 ${o.target}km보다 ${(o.km - o.target).toFixed(1)}km 길어요. 더 짧게 원하시면 "더 짧게"라고 말해 주세요.` : "";
+  const made = !sorry ? `${km} 코스를 만들었어요.${grew}${strictNote}${exNote}${overNote}`
+    : hasMatchable(r.prefs) ? `${sorry}\n그곳은 빼고 나머지 조건으로 ${km} 코스를 만들었어요.${strictNote}${exNote}${overNote}`
+    : `${sorry}\n대신 출발지 근처 동네 가게로 ${km} 기본 코스를 만들어 봤어요.${overNote}`;
   return `${what ? `${what}\n\n` : ""}${made}\n${names}\n${endNote}`;
 }
 
@@ -129,6 +152,17 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     if (r.endIssue?.reason === "unknown") return r.endIssue.options?.map((o) => ({
       label: `${o.name}에서 반납`, run: () => choose(`${o.name}에서 반납`, { ...r.prefs, endId: o.id, endPlace: undefined, endSaid: o.name, endLabel: undefined, endM: undefined }, r.prefs.spots ?? 3),
     }));
+    const base = { ...r.prefs, mustMissing: undefined };
+    if (r.consent) return [{ label: r.prefs.mustMissing ? "다른 가게로 코스 만들기" : "대신 동네 가게로 코스 만들기", run: () => choose("다른 곳으로 바꿔서 만들어 줘", { ...base, unmet: [] }, r.prefs.spots ?? 3) }];
+    const ki = r.kmIssue;
+    if (!r.course && ki) {
+      const out: NonNullable<ChatMsg["choices"]> = [];
+      const noEnd = { endId: undefined, endPlace: undefined, endSaid: undefined, endLabel: undefined, endM: undefined };
+      if (ki.needKm) out.push({ label: `${ki.needKm}km로 늘려서 만들기`, run: () => choose(`${ki.needKm}km로 늘려서 만들어 줘`, { ...base, strictKm: false, targetKm: ki.needKm! }, r.prefs.spots ?? 3, ki.needKm) });
+      if (ki.fewerOk) out.push({ label: `들를 곳 3곳으로 줄여 ${ki.limit}km 안으로`, run: () => choose("들를 곳 3곳으로 줄여 줘", { ...base, spots: 3 }, 3, ki.limit) });
+      if (ki.noEndOk) out.push({ label: `반납지 빼고 ${ki.limit}km 안으로`, run: () => choose("반납지 빼고 만들어 줘", { ...base, ...noEnd }, r.prefs.spots ?? 3, ki.limit) });
+      return out.length ? out : undefined;
+    }
     if (r.course || r.endIssue?.reason !== "far") return undefined;
     const out: NonNullable<ChatMsg["choices"]> = [];
     // 출발→목적지만 10km가 넘으면 곳 수를 줄여도 안 되니 그 버튼은 뺀다
@@ -136,10 +170,10 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     out.push({ label: "목적지 빼고 짜기", run: () => choose("목적지 빼고 짜기", { ...r.prefs, endId: undefined, endPlace: undefined, endSaid: undefined, endLabel: undefined, endM: undefined }, r.prefs.spots ?? 3) });
     return out;
   }
-  async function choose(label: string, prefs: PlanResult["prefs"], n: number) {
+  async function choose(label: string, prefs: PlanResult["prefs"], n: number, km?: number) {
     setMsgs((m) => [...m.map((x) => ({ ...x, choices: undefined })), { role: "me", text: label }]);
     try {
-      const r = await plan({ prefs, start: prefs.startId, spots: n });
+      const r = await plan({ prefs, start: prefs.startId, spots: n, km });
       setStartId(r.prefs.startId);
       setMsgs((m) => [...m, { role: "ai", text: replyFor(r), action: actionFor(r), choices: choicesFor(r) }]);
     } catch {

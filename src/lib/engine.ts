@@ -50,6 +50,19 @@ export const SPOT_PLANS: Record<number, Slot[]> = {
   7: ["식사", "카페·디저트", "볼거리", "볼거리", "식사", "카페·디저트", "볼거리"],
 };
 export const SPOT_CHOICES = [3, 5, 7] as const;
+
+/**
+ * 빼 달라고 한 종류(prefs.exclude)를 반영한 칸 순서. 뺀 칸은 남은 종류로 돌아가며 채워 곳 수를 유지한다
+ * (예: "맛집만" 3곳 → 식사·식사·식사, "카페 빼고" 3곳 → 식사·식사·볼거리)
+ */
+export function planFor(spots: number, exclude: Slot[] = []): Slot[] {
+  const base = SPOT_PLANS[snapSpots(spots)];
+  const ex = new Set(exclude);
+  const keep = (["식사", "카페·디저트", "볼거리"] as Slot[]).filter((sl) => !ex.has(sl));
+  if (!ex.size || !keep.length) return base;
+  let k = 0;
+  return base.map((sl) => (ex.has(sl) ? keep[k++ % keep.length] : sl));
+}
 /** 3·5·7 중 가장 가까운 값 (최대 7곳) */
 export const snapSpots = (n?: number) => SPOT_CHOICES.reduce((a, b) => (Math.abs(b - (n ?? 3)) < Math.abs(a - (n ?? 3)) ? b : a), 3 as number);
 
@@ -83,7 +96,9 @@ export function planCourses(
   const must = (p: Place) => p.id === prefs.mustVisit;
   // 사용자가 정한 반납 대여소. 있으면 들를 곳을 출발지와 반납지 사이 동선에서 고른다
   const endSt = prefs.endId ? stations[prefs.endId] : undefined;
-  const endPlace = endSt && prefs.endPlace ? places.find((p) => p.id === prefs.endPlace) : undefined;
+  const exclude = new Set(prefs.exclude ?? []);
+  // 볼거리를 빼 달라고 했으면 반납지로 말한 볼거리도 들르지 않고 옆 대여소에만 반납한다
+  const endPlace = endSt && prefs.endPlace && !exclude.has("볼거리") ? places.find((p) => p.id === prefs.endPlace) : undefined;
   const toEndSt = (p: Place) => (endSt ? dist(p, endSt) : 0);
   // 갈 수 있는 곳: 반납지가 있으면 출발 → 그곳 → 반납지가 목표 거리 안, 없으면 출발지에서 maxFromStart 안
   const reachable = (p: Place, d0: number, maxFromStart: number) => (endSt ? d0 + toEndSt(p) <= T : d0 <= maxFromStart);
@@ -132,8 +147,8 @@ export function planCourses(
   };
 
   // ── 5·7곳 또는 반납지가 정해진 코스: 칸 순서대로 이어 붙이는 빔 탐색 ──
-  if (spots > 3 || endSt) {
-    const plan = SPOT_PLANS[spots];
+  const plan = planFor(spots, prefs.exclude);
+  if (spots > 3 || endSt || exclude.size) {
     const K = { 식사: 150, "카페·디저트": 150, 볼거리: 60 };
     const keysOf = { 식사: prefs.food, "카페·디저트": prefs.cafe, 볼거리: prefs.sight };
     const bonus = { 식사: [5, -3], "카페·디저트": [4, 0], 볼거리: [4, 0] } as Record<Slot, [number, number]>;
@@ -141,7 +156,7 @@ export function planCourses(
       [sl, plan.includes(sl) ? pick(sl, keysOf[sl], bonus[sl][0], bonus[sl][1], K[sl], T) : []])) as Record<Slot, ReturnType<typeof pick>>;
     // 구간마다 알맞은 길이: 목표 거리의 70%(반납지가 멀면 출발→반납 거리)를 구간 수로 나눈 값. 너무 짧거나 길면 점수를 뺀다
     const ideal = Math.max(T * 0.7, directSE) / (plan.length + 1);
-    // 반납지로 말한 볼거리는 마지막 칸에 고정 (SPOT_PLANS의 마지막 칸은 항상 볼거리)
+    // 반납지로 말한 볼거리는 마지막 칸에 고정 (볼거리를 빼지 않았으면 마지막 칸은 항상 볼거리)
     const endPick = endPlace && { p: endPlace, d0: fromStart(endPlace), far: 0, sc: 0 };
     const maxAnchor = prefs.avoidAnchor ? 0 : RULES.maxAnchor;
     type St = { seq: Place[]; legs: number[]; d: number; score: number; anchors: number; at: Place | Station; mustIn: boolean };
