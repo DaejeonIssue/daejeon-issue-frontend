@@ -75,7 +75,8 @@ npx tsc --noEmit
 | `scripts/eval-ai.ts` | 프롬프트 점검: 예시 문장 8개의 조건이 맞는지, 추천 이유가 어떻게 나오는지 출력 |
 | `src/lib/keywordPrefs.ts` | AI를 못 쓸 때 쓰는 키워드 대체 파서 |
 | `src/app/api/plan/route.ts` | `POST /api/plan` 코스 생성 API |
-| `src/components/CourseMap.tsx` | 코스 지도(예전 언덕 길 화면을 합침): 경로를 코스 길처럼 회색 도로+흰 점선, 지나온 길 초록으로 그림(자전거 길, 못 받으면 직선). 핀은 칸 아이콘/자물쇠, 지금 칸은 연두로 깜빡이고 이름 표시. 보기 전체/지금 구간, 내 위치 파란 점. 카카오 키 있으면 카카오맵, 없으면 Leaflet+OSM |
+| `src/components/CourseMap.tsx` | 코스 지도(예전 언덕 길 화면을 합침): 경로를 코스 길처럼 회색 도로+흰 점선, 지나온 길 초록으로 그림(자전거 길, 못 받으면 직선). 핀은 칸 아이콘/자물쇠, 지금 칸은 연두로 깜빡이고 이름 표시. 보기 전체/지금 구간, 내 위치 파란 점. 실제로 구간을 타는 중이면 지금 구간을 자전거 아이콘·지나온 초록 길·남은 점선으로 다시 그리고, 지금 구간 보기에선 자전거를 따라감. 카카오 키 있으면 카카오맵, 없으면 Leaflet+OSM |
+| `src/lib/liveRide.ts` | 실제 주행 따라가기 훅 `useLiveRide`: 내 위치를 지금 구간 경로에 붙여 자전거 자리·지나온 길·남은 길·남은 거리를 계산. 경로에서 50m 넘게 두 번 연속 벗어나면 지금 위치 → 다음 칸 경로를 `/api/route`로 다시 받음(15초에 한 번까지, 실패하면 직선). 구간에서 2km 넘게 떨어져 있으면 따라가지 않음 |
 | `src/lib/ors.ts` | OpenRouteService 자전거 경로 호출(서버 전용). 구간별 경로 좌표·거리 |
 | `src/app/api/route/route.ts` | `POST /api/route` 코스 5칸 좌표 → 자전거 길 경로. 실패하면 `{ route: null }` |
 | `src/lib/useBikeRoute.ts` | 코스가 바뀌면 `/api/route`를 불러 거리·시간을 실제 경로로 바꾼 코스를 돌려주는 훅 |
