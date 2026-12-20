@@ -2,11 +2,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import ChatSheet, { type ChatMsg } from "@/components/ChatSheet";
 import CourseMap, { type Focus } from "@/components/CourseMap";
+import SavedSheet from "@/components/SavedSheet";
 import RecommendSheet, { maxPoints, type RecommendResult } from "@/components/RecommendSheet";
 import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
 import { meters, useLiveRide, type LL } from "@/lib/liveRide";
 import { DEFAULT_TEXT, type PlanResult, type ReplanResult } from "@/lib/planResult";
+import { addSaved, loadSaved, removeSaved, type SavedCourse } from "@/lib/saved";
 import { startName as nameOfStart } from "@/lib/starts";
 import { useBikeRoute } from "@/lib/useBikeRoute";
 import type { Course } from "@/lib/types";
@@ -17,6 +19,7 @@ const TARGETS = [3, 5, 8, 10];
 // 출발·반납 대여소 사이에 들를 곳 수 (최대 7곳)
 const SPOTS = [3, 5, 7];
 const KIND_SHORT: Record<string, string> = { 출발: "출발", 식사: "식사", "카페·디저트": "카페", 볼거리: "볼거리", 도착: "반납" };
+const KIND_EMOJI: Record<string, string> = { 식사: "🍚", "카페·디저트": "☕", 볼거리: "📍", 도착: "🏁" };
 
 
 const HELLO: ChatMsg = { role: "ai", text: "안녕하세요! 오늘 어디서 출발하고, 뭘 먹고 어떤 곳을 보고 싶은지 편하게 말해 주세요. 타슈 코스로 만들어 드릴게요." };
@@ -116,6 +119,11 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   const [pickOpen, setPickOpen] = useState(false);
   const [recOpen, setRecOpen] = useState(false);
   const [talked, setTalked] = useState(false);
+  // 저장한 코스: 이 브라우저(localStorage)에만 둔다. 서버 렌더와 어긋나지 않게 화면이 뜬 뒤에 읽는다
+  const [saved, setSaved] = useState<SavedCourse[]>([]);
+  const [savedOpen, setSavedOpen] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setSaved(loadSaved()); }, []);
   // 도착 인증 중 ("위치" | "영수증" | ""): 상단 로딩 막대에 같이 쓴다
   const [verifying, setVerifying] = useState("");
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -281,6 +289,29 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     setFocus("leg");
     flash(`${r.courses.indexOf(picked) + 1}코스로 출발해요`);
   };
+  const curKey = res?.course?.key;
+  const isSaved = !!curKey && saved.some((x) => x.key === curKey);
+  const toggleSave = () => {
+    if (!res?.course) return;
+    if (isSaved) { setSaved((l) => removeSaved(l, res.course!.key)); flash("저장을 취소했어요"); return; }
+    const co = res.course;
+    const title = `${nameOfStart(res.prefs.startId)} 출발 ${co.stops.length - 2}곳`;
+    setSaved((l) => addSaved(l, { key: co.key, savedAt: Date.now(), title, course: co, prefs: res.prefs }));
+    flash("코스를 저장했어요 ⭐");
+  };
+  // 저장한 코스를 불러오면 처음(출발 전)부터 다시 시작한다
+  const pickSaved = (x: SavedCourse) => {
+    setSavedOpen(false);
+    setRes({ prefs: x.prefs, source: res?.source ?? "keyword", count: 1, course: x.course });
+    setStartId(x.prefs.startId);
+    setTarget(x.prefs.targetKm);
+    setSpots(x.prefs.spots ?? 3);
+    setSeen((xs) => [...xs, x.key]);
+    setRiding(null); pending.current = null; clearTimeout(rideTimer.current);
+    setDone(0); setProofs([]);
+    setFocus("leg");
+    flash(`저장한 코스를 불러왔어요`);
+  };
   const cur = c ? c.stops[Math.min(done, last)] : null;
   const startName = nameOfStart(startId);
   const loading = busy || !!verifying;
@@ -336,8 +367,12 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
           <div className={s.logo} aria-hidden>
             <svg viewBox="0 0 40 28" width="30" height="21"><g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="19" r="6.5" /><circle cx="32" cy="19" r="6.5" /><path d="M8 19 15 7h12l5 12M15 7l6 12h-13M24 3h5" /></g></svg>
           </div>
-          <div className={s.title}><b>타슈 타고 대전 한 바퀴</b></div>
+          <div className={s.title}><b>타슈 타고 대전 한{"\u00a0"}바퀴</b></div>
           {demo && <span className={s.demoBadge}>시연</span>}
+          <button className={s.chatBtn} aria-label="AI에게 말하기" onClick={() => setChatOpen(true)}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h.01M12 10h.01M16 10h.01" strokeWidth="3" /></svg>
+            <span>AI 채팅</span>
+          </button>
           <button className={s.iconBtn} aria-label="설정" onClick={() => setSetOpen(true)}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
           </button>
@@ -372,12 +407,6 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
               </div>
             </>
           ) : <p className={s.empty}>조건에 맞는 코스가 없어요. 목표 거리를 늘려 보세요.</p>}
-          {!chatOpen && (
-            <button className={s.fab} aria-label="AI에게 말하기" onClick={() => setChatOpen(true)}>
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h.01M12 10h.01M16 10h.01" strokeWidth="3" /></svg>
-              {!talked && done === 0 && <span className={s.fabLabel}>AI에게 코스 부탁하기</span>}
-            </button>
-          )}
           {busy && !chatOpen && (
             <div className={s.sceneLoad} role="status"><span className={s.spinner} aria-hidden />{replanning ? "남은 코스를 다시 짜는 중이에요…" : "코스를 새로 짜는 중이에요…"}</div>
           )}
@@ -416,8 +445,25 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                   </div>
                   <h3>{cur.name}</h3>
                   {cur.reason && <p className={s.reason}><span aria-hidden>💬</span> {cur.reason}</p>}
+                  {done === 0 && (
+                    <ol className={s.preview} aria-label="출발 전 코스 미리보기">
+                      {c.stops.slice(1).map((x, k) => (
+                        <li key={k}>
+                          <span className={s.pvNo}>{k + 2}</span>
+                          <div>
+                            <b><span aria-hidden>{KIND_EMOJI[x.kind]} </span>{x.name}<small> · {KIND_SHORT[x.kind]}{c.legs[k] ? ` ${(c.legs[k] / 1000).toFixed(1)}km` : ""}</small></b>
+                            {x.reason && <p>{x.reason}</p>}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                   {done === 0 && !busy && (
-                    <button className={`${s.ghostBtn} ${s.recBtn}`} onClick={() => setRecOpen(true)}>📍 내 주변 추천 코스 1·2·3 보기</button>
+                    <div className={s.pvBtns}>
+                      <button className={s.ghostBtn} aria-pressed={isSaved} onClick={toggleSave}>{isSaved ? "⭐ 저장됨" : "☆ 코스 저장"}</button>
+                      <button className={s.ghostBtn} onClick={() => setSavedOpen(true)}>📂 저장한 코스{saved.length ? ` ${saved.length}` : ""}</button>
+                      <button className={s.ghostBtn} onClick={() => setRecOpen(true)}>📍 내 주변 추천</button>
+                    </div>
                   )}
                   <VerifyBox key={`${c.key}-${done}`} stop={cur} step={done} last={last} demo={demo} moving={riding !== null} onPass={pass} onBusy={setVerifying} />
                 </>
@@ -464,6 +510,10 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                       </div>
                     </div>
                     <div className={s.row}>
+                      <button className={s.ghostBtn} style={{ flex: 1 }} aria-pressed={isSaved} onClick={toggleSave}>{isSaved ? "⭐ 저장됨" : "☆ 코스 저장"}</button>
+                      <button className={s.ghostBtn} style={{ flex: 1 }} onClick={() => { setListOpen(false); setSavedOpen(true); }}>📂 저장한 코스{saved.length ? ` ${saved.length}` : ""}</button>
+                    </div>
+                    <div className={s.row}>
                       <button className={s.ghostBtn} style={{ flex: 1 }} disabled={busy} onClick={() => { setListOpen(false); setRecOpen(true); }}>📍 내 주변 추천 코스</button>
                       <button className={s.ghostBtn} style={{ flex: 1 }} disabled={busy} onClick={() => { setListOpen(false); plan({ reroll: true }); }}>
                         {busy ? "만드는 중…" : "다른 코스 받기"}
@@ -487,6 +537,11 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
         {recOpen && (
           <RecommendSheet startId={startId} target={target} spots={spots} prefs={talked ? res?.prefs : undefined}
             onPick={pickRec} onClose={() => setRecOpen(false)} />
+        )}
+
+        {savedOpen && (
+          <SavedSheet list={saved} current={curKey} onPick={pickSaved} onClose={() => setSavedOpen(false)}
+            onRemove={(k) => setSaved((l) => removeSaved(l, k))} />
         )}
 
         {setOpen && (
