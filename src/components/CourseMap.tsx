@@ -304,7 +304,8 @@ async function drawLeaflet({ el, pts, paths, kinds, done, click, view, alive }: 
         map.panTo(a.at, { animate: false });
         lastView = around(a.at);
         // 남은 비율은 1% 단위로만 알린다(화면 다시 그리기 줄이기)
-        const left = Math.round((1 - t) * 100) / 100;
+        // 0(도착)은 애니메이션이 끝날 때 한 번만 보낸다. 반올림으로 마지막 몇 프레임에 0이 먼저 나가지 않게 0.01에서 멈춘다
+        const left = Math.max(0.01, Math.round((1 - t) * 100) / 100);
         if (left !== lastLeft) { lastLeft = left; tick(left); }
       }, () => tick(0));
       rideStop = () => { cancel(); trail.remove(); bike.remove(); };
@@ -443,7 +444,8 @@ async function drawKakao({ el, pts, paths, kinds, done, click, view, alive }: Dr
         bike.setPosition(LLk(a.at));
         map.setCenter(LLk(a.at));
         lastView = around(a.at);
-        const left = Math.round((1 - t) * 100) / 100;
+        // 0(도착)은 애니메이션이 끝날 때 한 번만 보낸다. 반올림으로 마지막 몇 프레임에 0이 먼저 나가지 않게 0.01에서 멈춘다
+        const left = Math.max(0.01, Math.round((1 - t) * 100) / 100);
         if (left !== lastLeft) { lastLeft = left; tick(left); }
       }, () => tick(0));
       rideStop = () => { cancel(); trail.setMap(null); bike.setMap(null); };
