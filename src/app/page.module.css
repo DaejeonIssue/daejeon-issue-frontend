@@ -216,3 +216,7 @@
 .savedItem .recCard{flex:1;min-width:0}
 .savedItem .recCard[aria-current]{border-color:var(--brand)}
 .savedDel{flex:none;width:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:0;font-size:18px}
+
+/* 지나간 가게 영수증 나중에 인증 (목록 줄 버튼) */
+.lateBtn{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 9px;border:1px solid #f3c98b;border-radius:999px;background:#fff8ec;color:#7c4a03;font-size:12px;font-weight:700;cursor:pointer}
+.lateBtn .bonus{font-size:12px}

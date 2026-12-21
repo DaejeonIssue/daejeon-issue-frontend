@@ -1,22 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Stop } from "@/lib/types";
-import { checkLocation, RECEIPT_KINDS, receiptBonus, VERIFY_RADIUS_M, type Proof, type ReceiptCheck } from "@/lib/verify";
+import { checkLocation, isShop, receiptBonus, VERIFY_RADIUS_M, type Proof } from "@/lib/verify";
+import { checkReceipt, receiptFailText } from "@/lib/receipt";
 import s from "@/app/page.module.css";
-
-// 긴 변 1568px 정도면 영수증 글자를 읽기에 충분하고 업로드도 가볍다
-const MAX_SIDE = 1568;
-
-/** 사진을 줄여 JPEG base64(접두어 없이)로 바꾼다 */
-async function shrink(file: File): Promise<string> {
-  const bmp = await createImageBitmap(file);
-  const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
-  bmp.close();
-  return c.toDataURL("image/jpeg", 0.85).split(",")[1];
-}
 
 function here(): Promise<GeolocationPosition> {
   return new Promise((ok, no) => {
@@ -38,7 +25,7 @@ export default function VerifyBox({ stop, step, last, demo, moving, onPass, onBu
   useEffect(() => () => onBusy?.(""), [onBusy]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const file = useRef<HTMLInputElement>(null);
-  const shop = (RECEIPT_KINDS as readonly string[]).includes(stop.kind);
+  const shop = isShop(stop.kind);
   const label = step === 0 ? "타슈 대여하고 출발" : step === last ? "반납하고 보상 받기" : "도착 인증";
   const bonus = shop ? receiptBonus(stop.points) : 0;
 
@@ -79,17 +66,9 @@ export default function VerifyBox({ stop, step, last, demo, moving, onPass, onBu
 
   async function byReceipt(f: File) {
     setBusy("영수증"); setMsg({ ok: true, text: "AI가 영수증을 읽고 있어요…" });
-    try {
-      const image = await shrink(f);
-      const r = (await fetch("/api/verify/receipt", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ id: stop.id, name: stop.name, image, mediaType: "image/jpeg" }),
-      }).then((x) => x.json())) as ReceiptCheck;
-      if (r.ok) onPass({ method: "영수증", storeName: r.storeName || stop.name });
-      else setMsg({ ok: false, text: r.storeName ? `영수증 상호: ${r.storeName}. ${r.message}` : r.message });
-    } catch {
-      setMsg({ ok: false, text: "사진을 읽지 못했어요. 다른 사진으로 다시 해 주세요." });
-    }
+    const r = await checkReceipt(stop, f);
+    if (r.ok) onPass({ method: "영수증", storeName: r.storeName || stop.name });
+    else setMsg({ ok: false, text: receiptFailText(r) });
     setBusy("");
     if (file.current) file.current.value = "";
   }
