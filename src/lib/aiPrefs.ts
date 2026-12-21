@@ -6,6 +6,7 @@ import { keywordPrefs } from "./keywordPrefs";
 import type { ReplanDirective } from "./keywordReplan";
 import type { ReasonInput } from "./reasons";
 import { findLandmark } from "./landmarks";
+import { isTaste, TASTES } from "./taste";
 import { nearestStarts, searchStarts } from "./starts";
 import type { Place, Prefs } from "./types";
 
@@ -18,7 +19,8 @@ const FOOD = [
   "치킨", "경양식", "돈가스", "일식", "횟집", "해산물", "베트남", "피자", "파스타", "음식점",
 ] as const;
 const CAFE = ["카페", "빵/도넛", "떡/한과"] as const;
-const SIGHTS = P.filter((p) => p.slot === "볼거리").map((p) => p.name) as [string, ...string[]];
+// 볼거리 이름 + 취향 장소 종류(피규어·굿즈샵 등). 종류를 고르면 엔진이 그 종류 가게를 찾는다
+const SIGHTS = [...new Set([...TASTES.map((x) => x.key), ...P.filter((p) => p.slot === "볼거리").map((p) => p.name)])] as [string, ...string[]];
 const KM = [3, 5, 8, 10] as const;
 
 const PrefsSchema = z.object({
@@ -38,7 +40,8 @@ const PrefsSchema = z.object({
 
 // 볼거리는 대전 전체 150여 곳. 출발지 근처를 고를 수 있게 구 이름을 붙인다
 const guOf = (addr: string) => addr.match(/(동구|중구|서구|유성구|대덕구)/)?.[1] ?? "대전";
-const sightList = P.filter((p) => p.slot === "볼거리").map((p) => `- ${p.name} (${guOf(p.address)}): ${p.desc.replace(/, 타슈 대여소에서 \d+m$/, "")}`).join("\n");
+// 취향 장소(피규어샵·공방 등 170여 곳)는 이름 대신 종류로 고르게 한다 (프롬프트가 너무 길어지지 않게)
+const sightList = P.filter((p) => p.slot === "볼거리" && !isTaste(p)).map((p) => `- ${p.name} (${guOf(p.address)}): ${p.desc.replace(/, 타슈 대여소에서 \d+m$/, "")}`).join("\n");
 // 유명 가게 예시는 원도심 몇 곳만 (전체 350곳을 다 넣으면 프롬프트만 길어진다)
 const anchorNames = P.filter((p) => p.tier === "앵커").slice(0, 12).map((p) => p.name).join(", ");
 
@@ -61,13 +64,16 @@ const SYSTEM = `너는 대전 타슈(공영자전거) 여행 앱에서 사용자
 - cafe: 카페(커피·음료·쉬어 가기), 빵/도넛(빵집·디저트·도넛·계란빵), 떡/한과(떡집·전통 디저트). 말이 없으면 빈 배열.
 - sight: 아래 볼거리 중 사용자가 원하는 분위기와 맞는 곳의 이름. 출발지를 말했으면 그 근처(같은 구) 볼거리를 먼저 고른다. 이름을 직접 말하지 않아도 설명을 보고 골라도 된다(예: "옛날 건물" → 일제강점기·근대 건축이 언급된 곳). 0~4곳. 말이 없으면 빈 배열.
 ${sightList}
+  취향 장소: 아래 종류를 원하면 그 종류 이름(앞부분)을 sight에 넣는다. 앱이 출발지 근처의 그 종류 가게를 찾는다.
+${TASTES.map((x) => `  - ${x.key}: ${x.hint}`).join("\n")}
 - mustVisit: 사용자가 특정 가게 이름을 대며 "꼭 가고 싶다"고 했을 때만 그 가게 이름을 말한 그대로. 아니면 null. 볼거리는 여기에 넣지 않고 sight에 넣는다. 피하고 싶다고 한 가게는 절대 넣지 않는다.
 - avoidAnchor: 붐비는 곳, 웨이팅, 줄 서기, 관광객 많은 곳, 유명한 곳을 피하고 싶다는 뜻이 있거나 "숨은 곳", "현지인만 아는 곳"을 원하면 true. 아니면 false.
 - targetKm: 총 자전거 이동 거리. 3, 5, 8, 10 중 하나. 숫자를 말하면 가장 가까운 값. "가볍게/짧게/금방/아이와 함께/더워서" 3,
   "적당히" 5, "오래/많이/운동 삼아/하루 종일" 8~10. 거리 언급이 전혀 없으면 사용자 메시지의 기본 목표 거리를 그대로 쓴다.
   시간으로 말하면 타슈 시속 12km로 환산하되 머무는 시간을 감안해 넉넉히 줄인다(예: "2시간" → 5).
-- unmet: 사용자가 가고 싶다고 한 장소 종류 중 위 food·cafe 분류와 볼거리 목록 어디에도 맞지 않는 것(예: 굿즈샵, 피규어·애니메이션 가게, 복권방, 옷가게, 소품샵, 노래방, PC방, 술집). 짧은 이름으로, 사용자가 쓴 말에 가깝게.
-  이런 요청을 비슷해 보이는 다른 곳(예: 굿즈샵 → 문화예술의거리, 피규어 가게 → 아무 카페)으로 바꿔 food·cafe·sight에 넣지 않는다. 맞는 게 없으면 unmet에만 넣고 해당 필드는 비워 둔다.
+- unmet: 사용자가 가고 싶다고 한 장소 종류 중 위 food·cafe 분류, 볼거리 목록, 취향 장소 종류 어디에도 맞지 않는 것(예: 로또 복권방, 옷가게, 노래방, PC방, 술집). 짧은 이름으로, 사용자가 쓴 말에 가깝게.
+  피규어·굿즈샵, 소품샵, 방탈출, 책방, 공방 등은 취향 장소 종류로 sight에 넣고 unmet에 넣지 않는다.
+  이런 요청을 비슷해 보이는 다른 곳(예: 노래방 → 아무 카페)으로 바꿔 food·cafe·sight에 넣지 않는다. 맞는 게 없으면 unmet에만 넣고 해당 필드는 비워 둔다.
   다른 요청(음식, 카페, 볼거리)은 평소처럼 채운다. 앱이 "그런 곳은 아직 추천할 수 없어요"라고 알리고 나머지 조건으로 코스를 짠다.
   unmet에는 장소 종류만 넣는다. 들를 곳 수("7곳", "여러 군데"), 거리, 시간, 코스 길이 같은 조건은 앱이 맞출 수 있으니 절대 넣지 않는다. 특정 가게 이름도 넣지 않고 mustVisit에 넣는다.
 - strictKm: 거리를 꼭 지키라는 뜻(예: "절대 넘으면 안 돼", "넘지 마", "이내로만", "최대 3km", "그 이상은 못 타")이면 true. 이때 targetKm은 3·5·8·10으로 맞추지 말고 말한 숫자 그대로(2~10). 그냥 "3km 정도"는 false.
@@ -91,9 +97,11 @@ ${sightList}
 "국립중앙과학관에서 노은역까지 가는 코스 짜 줘"
 → food [], cafe [], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start "국립중앙과학관", end "노은역", unmet []
 "중앙로역에서 굿즈샵 구경하고 돈가스 먹고 빵집 들를래요"
-→ food ["경양식", "돈가스"], cafe ["빵/도넛"], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start "중앙로역", unmet ["굿즈샵"]
+→ food ["경양식", "돈가스"], cafe ["빵/도넛"], sight ["피규어·굿즈샵"], mustVisit null, avoidAnchor false, targetKm 기본값, start "중앙로역", unmet []
 "애니메이션 피규어 파는 가게랑 제일복권 같은 데 가고 싶어요"
-→ food [], cafe [], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start null, unmet ["피규어 가게", "복권방"]
+→ food [], cafe [], sight ["피규어·굿즈샵"], mustVisit null, avoidAnchor false, targetKm 기본값, start null, unmet []
+"점심 먹고 노래방 갔다가 카페 가고 싶어요"
+→ food [], cafe ["카페"], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start null, unmet ["노래방"]
 "노은역에서 출발해서 국립중앙과학관에서 반납할래. 3km는 절대 넘으면 안 돼"
 → start "노은역", end "국립중앙과학관", targetKm 3, strictKm true, exclude [], unmet []
 "대전역에서 맛집만 추천해 줘. 카페랑 관광지는 빼고"
@@ -136,6 +144,9 @@ export function resolveEnd(said: string): { endId: string; endPlace?: string; en
   if (alias) return { endId: alias };
   const part = q.length >= 2 ? P.find((p) => isSight(p) && squash(p.name).includes(q)) : undefined;
   if (part) return { endId: part.tashu_id, endPlace: part.id };
+  // 가게 이름과 정확히 같으면(예: "비래등까지") 그 가게를 마지막 들를 곳으로 넣고 옆 대여소에 반납한다
+  const shop = SHOPS.find((p) => p.name === t || squash(p.name) === q);
+  if (shop?.tashu_id) return { endId: shop.tashu_id, endPlace: shop.id };
   const id = resolveStart(t);
   return id ? { endId: id } : undefined;
 }
@@ -195,7 +206,11 @@ export async function aiPrefs(text: string, defaultKm: number, history: string[]
   });
   if (res.stop_reason === "refusal" || !res.parsed_output) return null;
   const o = res.parsed_output;
-  const mustVisit = o.mustVisit ? findShop(o.mustVisit)?.id : undefined;
+  // 가게 → 볼거리(피규어샵 같은 취향 장소 포함) 순으로 찾는다
+  const mq = o.mustVisit ? squash(o.mustVisit) : "";
+  const mustVisit = o.mustVisit
+    ? (findShop(o.mustVisit) ?? (mq.length >= 2 ? P.find((p) => p.slot === "볼거리" && squash(p.name).includes(mq)) : undefined))?.id
+    : undefined;
   // 꼭 가고 싶다고 한 가게가 데이터에 없으면 다른 곳으로 바꾸기 전에 묻는다 (mustMissing)
   const mustMissing = o.mustVisit && !mustVisit ? o.mustVisit.trim() : undefined;
   const unmet = cleanUnmet(o.unmet).filter((t) => t !== mustMissing);

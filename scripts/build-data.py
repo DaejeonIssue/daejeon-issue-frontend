@@ -96,3 +96,7 @@ print("출발 가능 대여소", len(starts))
 from collections import Counter
 print("장소", len(places), dict(Counter(p["slot"] for p in places)), dict(Counter(p["tier"] for p in places)))
 print("대여소", len(stations))
+
+# 팀원 기원이 모은 취향 장소(피규어·굿즈샵, 공방 등)를 이어서 합친다
+import runpy
+runpy.run_path(str(ROOT / "scripts/merge-kiwon.py"))

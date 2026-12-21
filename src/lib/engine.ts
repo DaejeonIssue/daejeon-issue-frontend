@@ -1,3 +1,4 @@
+import { isTaste, TASTE_PENALTY } from "./taste";
 import type { Course, Place, Prefs, Slot, Station, Stop } from "./types";
 
 /** 코스 규칙 v1 */
@@ -5,6 +6,8 @@ export const RULES = {
   maxTotalM: 10000,
   minTotalM: 2000,
   maxLegM: 4000,
+  // 꼭 가겠다고 한 가게(또는 목적지로 말한 가게)로 가고 오는 구간은 여기까지 허용한다 (멀리 있는 가게도 코스가 나오게)
+  maxMustLegM: 7000,
   road: 1.3, // 직선거리 → 도로 거리 보정
   bikeKmh: 12,
   maxAnchor: 1,
@@ -21,7 +24,11 @@ export function haversine(a: [number, number], b: [number, number]) {
   return 2 * r * Math.asin(Math.sqrt(h));
 }
 
-const hit = (keys: string[], p: Place) => keys.some((k) => p.sub.includes(k) || p.name.includes(k));
+// 업종·이름에 더해 취향 태그(note, 예: "피규어, 가챠, 제일복권")에 들어 있어도 일치로 본다
+const hit = (keys: string[], p: Place) => keys.some((k) => p.sub.includes(k) || p.name.includes(k) || (!!p.note && p.note.includes(k)));
+
+/** 기본 점수: 등급 점수, 취향 장소(피규어샵·공방 등)는 원한 게 아니면 깎는다 */
+const baseScore = (p: Place, keys: string[]) => (RULES.tierScore[p.tier] ?? 0) - (isTaste(p) && !(keys.length && hit(keys, p)) ? TASTE_PENALTY : 0);
 
 /**
  * 들를 곳 포인트 배율: 장소 수가 늘거나 줄어도 코스 전체 보상이 비슷하게 3곳 기준으로 나눈다.
@@ -94,18 +101,25 @@ export function planCourses(
   const dist = (a: Place | Station, b: Place | Station) => haversine([a.lat, a.lng], [b.lat, b.lng]) * RULES.road;
   const fromStart = (p: Place) => haversine(S, [p.lat, p.lng]) * RULES.road;
   const must = (p: Place) => p.id === prefs.mustVisit;
+  const mustPlace = prefs.mustVisit ? places.find(must) : undefined;
   // 사용자가 정한 반납 대여소. 있으면 들를 곳을 출발지와 반납지 사이 동선에서 고른다
   const endSt = prefs.endId ? stations[prefs.endId] : undefined;
   const exclude = new Set(prefs.exclude ?? []);
   // 볼거리를 빼 달라고 했으면 반납지로 말한 볼거리도 들르지 않고 옆 대여소에만 반납한다
-  const endPlace = endSt && prefs.endPlace && !exclude.has("볼거리") ? places.find((p) => p.id === prefs.endPlace) : undefined;
+  // 목적지로 말한 가게(식사·카페)도 같은 방식: 그 칸을 마지막으로 옮겨 들르고 옆 대여소에 반납한다
+  const endFound = endSt && prefs.endPlace ? places.find((p) => p.id === prefs.endPlace) : undefined;
+  const endPlace = endFound && !exclude.has(endFound.slot) ? endFound : undefined;
+  // 꼭 갈 곳·목적지 가게를 오가는 구간은 4km보다 길어도 된다
+  const special = (p: Place | Station) => (mustPlace && p === mustPlace) || (endPlace && p === endPlace);
+  const legCap = (a: Place | Station, b: Place | Station) => (special(a) || special(b) ? Math.max(RULES.maxLegM, RULES.maxMustLegM) : RULES.maxLegM);
   const toEndSt = (p: Place) => (endSt ? dist(p, endSt) : 0);
   // 갈 수 있는 곳: 반납지가 있으면 출발 → 그곳 → 반납지가 목표 거리 안, 없으면 출발지에서 maxFromStart 안
   const reachable = (p: Place, d0: number, maxFromStart: number) => (endSt ? d0 + toEndSt(p) <= T : d0 <= maxFromStart);
   // 칸별 후보를 고를 때 쓰는 "먼 정도": 반납지가 있으면 출발→반납 직선 동선에서 벗어나는 거리, 없으면 출발지에서의 거리.
   // (반납지가 멀 때 출발지 근처 가게만 후보에 남으면 반납지까지 4km 구간을 못 잇는다)
   const directSE = endSt ? dist(start, endSt) : 0;
-  const farOf = (p: Place, d0: number) => (endSt ? d0 + toEndSt(p) - directSE : d0);
+  // 꼭 갈 곳이 멀면 그 근처 가게도 후보에 남겨야 코스를 이을 수 있다: 출발지와 꼭 갈 곳 중 가까운 쪽 기준
+  const farOf = (p: Place, d0: number) => (endSt ? d0 + toEndSt(p) - directSE : mustPlace ? Math.min(d0, dist(p, mustPlace)) : d0);
 
   // 칸별 개별 점수: 등급 + 취향 + 출발지에서 가까움 + "다른 코스"용 흔들기
   const pick = (slot: string, keys: string[], hitBonus: number, missPenalty: number, k: number, maxFromStart: number) => {
@@ -115,7 +129,7 @@ export function planCourses(
       .filter((x) => x.p.id !== endPlace?.id && (reachable(x.p, x.d0, maxFromStart) || must(x.p)))
       .map((x) => {
         const far = farOf(x.p, x.d0);
-        let sc = (RULES.tierScore[x.p.tier] ?? 0) - (0.4 * far) / 1000;
+        let sc = baseScore(x.p, keys) - (0.4 * far) / 1000;
         if (keys.length) sc += hit(keys, x.p) ? hitBonus : missPenalty;
         if (must(x.p)) sc += 1000;
         sc += noise() * (opts.seed ? 3 : 0.01);
@@ -147,7 +161,12 @@ export function planCourses(
   };
 
   // ── 5·7곳 또는 반납지가 정해진 코스: 칸 순서대로 이어 붙이는 빔 탐색 ──
-  const plan = planFor(spots, prefs.exclude);
+  const plan = [...planFor(spots, prefs.exclude)];
+  // 목적지 가게의 칸(예: 식사)을 마지막으로 옮긴다: 3곳이면 카페 → 볼거리 → 그 가게
+  if (endPlace && plan[plan.length - 1] !== endPlace.slot) {
+    const i = plan.lastIndexOf(endPlace.slot);
+    if (i >= 0) { plan.splice(i, 1); plan.push(endPlace.slot); }
+  }
   if (spots > 3 || endSt || exclude.size) {
     const K = { 식사: 150, "카페·디저트": 150, 볼거리: 60 };
     const keysOf = { 식사: prefs.food, "카페·디저트": prefs.cafe, 볼거리: prefs.sight };
@@ -170,7 +189,7 @@ export function planCourses(
           if (used.has(x.p.id)) continue;
           const leg = dist(b.at, x.p);
           // 반납지가 있으면 여기서 반납지까지 남은 거리도 목표 안에 들어와야 한다
-          if (leg > RULES.maxLegM || b.d + leg + toEndSt(x.p) > T) continue;
+          if (leg > legCap(b.at, x.p) || b.d + leg + toEndSt(x.p) > T) continue;
           const anchors = b.anchors + (x.p.tier === "앵커" && !must(x.p) ? 1 : 0);
           if (anchors > maxAnchor) continue;
           // 출발지 거리 점수(x.sc 안)는 빼고 구간 길이로 다시 매긴다
@@ -189,7 +208,7 @@ export function planCourses(
       if (!end) continue;
       const e = dist(last, end);
       const d = b.d + e;
-      if (e > RULES.maxLegM || d > T || d < min) continue;
+      if (e > legCap(last, end) || d > T || d < min) continue;
       finals.push(toCourse(b.seq, end, [...b.legs, e], d, b.score - (0.4 * e) / 1000));
     }
     finals.sort((a, b) => b.score - a.score);
@@ -213,7 +232,7 @@ export function planCourses(
       const anchors = [M.p, C.p].filter((p) => p.tier === "앵커" && !must(p)).length;
       if (anchors > (prefs.avoidAnchor ? 0 : RULES.maxAnchor)) return;
       const l2 = dist(M.p, C.p);
-      if (l2 > RULES.maxLegM || M.d0 + l2 > T) return;
+      if (l2 > legCap(M.p, C.p) || M.d0 + l2 > T) return;
       sights.forEach((X, si) => {
         if (mustSlot === "볼거리" && !must(X.p)) return;
         const e = sightEnd[si];
@@ -221,7 +240,7 @@ export function planCourses(
         const l3 = dist(C.p, X.p);
         const legs = [M.d0, l2, l3, e.d];
         const d = M.d0 + l2 + l3 + e.d;
-        if (d > T || d < min || l3 > RULES.maxLegM || e.d > RULES.maxLegM) return;
+        if (d > T || d < min || l3 > legCap(C.p, X.p) || e.d > legCap(X.p, e.end)) return;
         // 식사 칸만 멀리 갔다가 돌아오는 지그재그를 줄인다: 세 곳을 가장 짧게 도는 순서와 비교한 낭비 거리
         const x0 = X.d0, mx = mX[mi][si], cx = l3, me = mE[mi][si], ce = cE[ci][si];
         const best = Math.min(d,
@@ -318,7 +337,7 @@ export function replanRest(places: Place[], stations: Record<string, Station>, p
       .filter((x) => x.d + toEnd(x.p) <= o.maxM)
       .map(({ p, d }) => {
         const keys = keysOf[sl];
-        let sc = (RULES.tierScore[p.tier] ?? 0) - (0.4 * d) / 1000;
+        let sc = baseScore(p, keys) - (0.4 * d) / 1000;
         if (keys.length) sc += hit(keys, p) ? bonus[sl][0] : bonus[sl][1];
         return { p, sc };
       })

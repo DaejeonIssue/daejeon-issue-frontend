@@ -1,4 +1,5 @@
 import { snapSpots } from "./engine";
+import { tastesOf } from "./taste";
 import type { Prefs, Slot } from "./types";
 
 /** "3km 절대 넘지 마", "3km 이내로만" → 거리를 꼭 지키라는 말 (숫자 거리와 같이 말했을 때만 쓴다) */
@@ -28,10 +29,11 @@ export function mustSaidOf(t: string): string | undefined {
 }
 
 /** 데이터에 없는 장소 종류. AI 없이 읽을 때도 엉뚱한 곳으로 채우지 않고 "추천할 수 없어요"라고 알린다 */
+// (피규어·굿즈샵, 소품샵, 방탈출 등은 12/21에 팀원 수집 데이터가 들어와 취향 장소로 찾는다: taste.ts)
 const UNSUPPORTED: [RegExp, string][] = [
-  [/굿즈/, "굿즈샵"], [/피규어|프라모델|애니(메이션)? ?(샵|가게|숍)/, "피규어 가게"], [/복권/, "복권방"],
-  [/옷가게|옷 ?쇼핑|의류/, "옷가게"], [/소품샵|소품 ?가게/, "소품샵"], [/노래방|코인노래/, "노래방"],
-  [/pc방|피시방/i, "PC방"], [/방탈출/, "방탈출"], [/술집|이자카야|호프집/, "술집"],
+  [/(?<!제일 ?)복권(?!.*(쿠지|피규어|굿즈))/, "복권방"],
+  [/옷가게|옷 ?쇼핑|의류/, "옷가게"], [/노래방|코인노래/, "노래방"],
+  [/pc방|피시방/i, "PC방"], [/술집|이자카야|호프집/, "술집"],
 ];
 
 /** API 키가 없거나 AI 호출이 실패할 때 쓰는 키워드 대체 파서 */
@@ -62,6 +64,10 @@ export function keywordPrefs(t: string, targetKm: number): Prefs {
   add(/커피|카페|라떼/, p.cafe, ["카페"]);
   add(/옛|근현대|역사|건물|전시|미술/, p.sight, ["문화시설", "근현대", "관사", "헤레디움", "기념관"]);
   add(/골목|벽화|사진|거리/, p.sight, ["거리", "벽화", "소제동", "관광지"]);
+  add(/시장/, p.sight, ["전통시장"]);
+  add(/공원|산책/, p.sight, ["공원", "산책로"]);
+  // 피규어·굿즈샵, 독립서점, 방탈출, 공방 같은 취향 장소
+  p.sight.push(...tastesOf(t));
   const unmet = UNSUPPORTED.filter(([re]) => re.test(t)).map(([, label]) => label);
   if (unmet.length) p.unmet = unmet;
   if (/피하|붐비|줄|웨이팅|안 유명|숨은|덜 알려/.test(t)) p.avoidAnchor = true;
