@@ -198,7 +198,7 @@ export async function aiPrefs(text: string, defaultKm: number, history: string[]
   if (!process.env.ANTHROPIC_API_KEY) return null;
   const client = new Anthropic();
   const res = await client.messages.parse({
-    model: "claude-opus-5-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(PrefsSchema) },
     system: SYSTEM,
@@ -249,7 +249,7 @@ export async function aiReasons(text: string, stops: ReasonInput[]): Promise<str
     `${i + 1}. ${s.kind} | ${s.name} | 등급: ${s.tier} | 업종: ${s.sub} | 설명: ${s.desc || "(없음)"}${s.nextM ? ` | 다음 칸까지 ${(s.nextM / 1000).toFixed(1)}km` : ""}`,
   ).join("\n");
   const res = await client.messages.parse({
-    model: "claude-opus-5-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(ReasonSchema) },
     system: REASON_SYSTEM,
@@ -329,7 +329,7 @@ export async function aiReplan(i: ReplanInput): Promise<ReplanDirective | null> 
   const client = new Anthropic();
   const rest = i.rest.map((r, j) => `${j + 1}. ${r.kind} | ${r.name} | ${r.sub}${r.kind === "볼거리" ? (["문화시설", "백화점", "아울렛"].includes(r.sub) ? " | 실내" : " | 야외") : " | 실내"}`).join("\n");
   const res = await client.messages.parse({
-    model: "claude-opus-5-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(ReplanSchema) },
     system: REPLAN_SYSTEM,
@@ -372,7 +372,7 @@ export async function aiReceipt(imageBase64: string, mediaType: ReceiptMediaType
   if (!process.env.ANTHROPIC_API_KEY) return null;
   const client = new Anthropic();
   const res = await client.messages.parse({
-    model: "claude-opus-5-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(ReceiptSchema) },
     system: RECEIPT_SYSTEM,
