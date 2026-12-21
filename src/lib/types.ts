@@ -16,6 +16,8 @@ export interface Place {
   desc: string; // 장소 설명 한 줄 (추천 이유 문장에 쓰임)
   /** desc 근거. "웹 미확인"이 붙은 곳은 공공데이터(업종·위치·백년가게 지정)만으로 썼으니 팀 확인 필요 */
   desc_src: string;
+  /** 팀원 기원 수집 데이터에서 합친 곳이면 "kiwon" (scripts/merge-kiwon.py) */
+  from?: string;
 }
 
 export interface Station {
@@ -37,7 +39,7 @@ export interface Prefs {
   startId?: string;
   /** 반납 대여소 id. 사용자가 "OO에서 반납/OO까지"라고 했을 때만. 없으면 마지막 곳 옆 대여소 */
   endId?: string;
-  /** 반납지로 말한 곳이 볼거리면 그 장소 id. 마지막 들를 곳으로 넣고 바로 옆 대여소에 반납한다 */
+  /** 반납지로 말한 곳이 볼거리나 가게면 그 장소 id. 마지막 들를 곳으로 넣고 바로 옆 대여소에 반납한다 */
   endPlace?: string;
   /** 반납지로 말한 말 그대로 (답장 문장에 쓴다) */
   endSaid?: string;

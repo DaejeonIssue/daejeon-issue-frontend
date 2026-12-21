@@ -56,8 +56,11 @@ export async function POST(req: Request) {
     if (source === "keyword" && !prefs.mustVisit) {
       const said = mustSaidOf(b.text ?? "");
       const shop = said ? findShop(said) : undefined;
+      const sight = said && !shop ? P.find((p) => p.slot === "볼거리" && p.name.includes(said)) : undefined;
       if (shop) prefs.mustVisit = shop.id;
-      else if (said && !P.some((p) => p.slot === "볼거리" && p.name.includes(said))) prefs.mustMissing = said;
+      // 볼거리(피규어샵 같은 취향 장소 포함)를 꼭 가겠다고 하면 꼭 갈 곳으로 넣는다
+      else if (sight) prefs.mustVisit = sight.id;
+      else if (said) prefs.mustMissing = said;
     }
   }
   // 뺀 종류의 취향은 지운다 ("카페는 빼고"의 "카페"가 카페 취향으로 잡히지 않게)

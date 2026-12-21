@@ -34,12 +34,16 @@ const CASES: [string, Record<string, Check>][] = [
   ["사진 찍기 좋은 벽화 보고 싶어요", { "벽화마을": (p) => p.sight.includes("대동벽화마을") }],
   ["선화동에서 출발해서 국밥 한 그릇 먹고 싶어요", { "선화동 출발": (p) => !!p.startId && startName(p.startId).includes("선화"), "국밥": (p) => p.food.includes("국/탕/찌개") }],
   ["중앙로역에서 굿즈샵 투어 좀 하고 돈가스 먹고 로컬 빵집도 들르고 싶어요", {
-    "굿즈샵 못 맞춤": (p) => !!p.unmet?.some((u) => u.includes("굿즈")), "돈가스": (p) => p.food.some((f) => f.includes("돈가스") || f === "경양식"),
+    "굿즈샵 취향": (p) => p.sight.includes("피규어·굿즈샵") && !p.unmet?.length, "돈가스": (p) => p.food.some((f) => f.includes("돈가스") || f === "경양식"),
     "빵": (p) => p.cafe.includes("빵/도넛"),
   }],
   ["일본 애니메이션 굿즈나 피규어 파는 가게, 제일복권 같은 곳 추천해 줘", {
-    "못 맞춤 표시": (p) => (p.unmet?.length ?? 0) > 0, "엉뚱한 곳 안 채움": (p) => !p.food.length && !p.cafe.length && !p.sight.length,
+    "피규어·굿즈샵": (p) => p.sight.includes("피규어·굿즈샵"), "추천 못함 없음": (p) => !p.unmet?.length,
   }],
+  ["점심 먹고 코인노래방 갔다가 카페 가고 싶어요", {
+    "노래방 못 맞춤": (p) => !!p.unmet?.some((u) => u.includes("노래")), "엉뚱한 볼거리 안 채움": (p) => !p.sight.length,
+  }],
+  ["비래등까지 가는 코스 짜 줘", { "비래등에 들러 반납": (p) => !!p.endPlace && !!p.endId }],
   ["노은역에서 출발해서 국립중앙과학관에서 반납할래. 3km는 절대 넘으면 안 돼. 둘 다 안 되면 코스를 만들지 말고 알려줘.", {
     "거리 꼭 지킴": (p) => !!p.strictKm, "3km 그대로": (p) => p.targetKm === 3, "반납지": (p) => !!p.endId,
   }],
