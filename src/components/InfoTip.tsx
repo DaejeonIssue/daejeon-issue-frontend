@@ -2,8 +2,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /** 작은 ⓘ 버튼. 누르거나(휴대폰) 마우스를 올리면(PC) 설명 말풍선이 뜬다.
+ *  children을 주면 ⓘ 대신 그 내용(목록 한 줄 등)이 통째로 누를 수 있는 자리가 된다.
  *  목록이 스크롤 상자 안에 있어도 잘리지 않게 화면 기준(fixed)으로 띄운다. */
-export default function InfoTip({ text, label }: { text: string; label: string }) {
+export default function InfoTip({ text, label, children, className }: { text: string; label: string; children?: React.ReactNode; className?: string }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ left: number; top: number; up: boolean } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -20,7 +21,7 @@ export default function InfoTip({ text, label }: { text: string; label: string }
 
   useEffect(() => {
     if (!open) return;
-    const close = (e: Event) => { if (e.target !== btn.current) setOpen(false); };
+    const close = (e: Event) => { if (!btn.current?.contains(e.target as Node)) setOpen(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("pointerdown", close, true);
     window.addEventListener("scroll", close, true);
@@ -39,13 +40,14 @@ export default function InfoTip({ text, label }: { text: string; label: string }
       <button
         ref={btn}
         type="button"
-        aria-label={`${label} 설명 보기`}
+        aria-label={children ? undefined : `${label} 설명 보기`}
         aria-expanded={open}
         onClick={() => { if (!hover.current) setOpen((o) => !o); }}
         onPointerEnter={(e) => { if (e.pointerType === "mouse") { hover.current = true; setOpen(true); } }}
         onPointerLeave={(e) => { if (e.pointerType === "mouse") { hover.current = false; setOpen(false); } }}
-        style={{ flex: "none", alignSelf: "center", width: 26, height: 26, minWidth: 26, minHeight: 26, maxHeight: 26, padding: 0, border: 0, borderRadius: "50%", background: open ? "var(--brand, #0f9f4f)" : "var(--soft, #eef3ee)", color: open ? "#fff" : "var(--mute, #5f6f66)", font: "700 13px/26px sans-serif", textAlign: "center", cursor: "pointer" }}
-      >i</button>
+        className={className}
+        style={children ? undefined : { flex: "none", alignSelf: "center", width: 26, height: 26, minWidth: 26, minHeight: 26, maxHeight: 26, padding: 0, border: 0, borderRadius: "50%", background: open ? "var(--brand, #0f9f4f)" : "var(--soft, #eef3ee)", color: open ? "#fff" : "var(--mute, #5f6f66)", font: "700 13px/26px sans-serif", textAlign: "center", cursor: "pointer" }}
+      >{children ?? "i"}</button>
       {open && pos && (
         <div
           role="tooltip"

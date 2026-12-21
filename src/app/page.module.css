@@ -55,7 +55,7 @@
 /* 지금 칸 카드 */
 .card{background:var(--card);border-radius:18px;padding:10px 14px 12px;margin-top:8px;box-shadow:0 4px 16px #0b3a1a14;border:2px solid var(--lime)}
 .card h3{font-size:21px;margin:2px 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.step{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--brand-d)}
+.step{display:flex;align-items:center;gap:6px;min-height:36px;font-size:14px;font-weight:700;color:var(--brand-d)}
 .step em{font-style:normal;font-weight:500;color:var(--mute);margin-left:auto;font-size:13px}
 .stepNo{background:var(--lime);color:var(--acc-ink);padding:2px 9px;border-radius:99px;font-size:13px}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
@@ -200,14 +200,19 @@
 .chatBtn{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 12px;border-radius:99px;background:var(--lime);color:var(--acc-ink);font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px #0003}
 .chatBtn:hover{filter:brightness(.96)}
 
-/* 출발 전 코스 미리보기 */
-.preview{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto}
-.preview li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center}
-.pvNo{width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--mute);font-size:12px;font-weight:700;display:grid;place-items:center}
-.preview b{display:block;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.preview b small{font-weight:500;font-size:12px;color:var(--mute)}
-.pvBtns{display:flex;gap:6px;margin:6px 0 4px}
-.pvBtns button{flex:1;min-height:40px;padding:0 4px;font-size:13px;white-space:nowrap}
+/* 출발 전 코스 미리보기: 번호·버튼 없이 "이모지 이름 ··· 거리" 한 줄씩. 줄을 누르면 설명 말풍선 */
+.preview{list-style:none;margin:8px 0 6px;padding:6px 0 0;border-top:1px dashed var(--line);display:flex;flex-direction:column;max-height:200px;overflow-y:auto}
+.pvRow{display:flex;align-items:center;gap:8px;width:100%;min-height:0;padding:6px 2px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:default}
+button.pvRow{cursor:pointer}
+button.pvRow:hover,button.pvRow[aria-expanded=true]{background:var(--soft)}
+.pvIcon{flex:none;width:22px;text-align:center;font-size:16px}
+.pvName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvKm{flex:none;font-size:13px;color:var(--mute)}
+/* 카드 머리: 종류 · 세부 + 저장 별 */
+.stepSub{font-weight:500;color:var(--mute)}
+.star{margin-left:auto;flex:none;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:transparent;color:var(--mute);font-size:22px;line-height:1;display:grid;place-items:center}
+.star:hover{background:var(--soft)}
+.star[aria-pressed=true]{color:#e0a800}
 .ghostBtn[aria-pressed=true]{background:#fff8d6;border-color:#e0b400}
 
 /* 저장한 코스 목록 */
@@ -227,3 +232,4 @@
 .gateBox .go{min-height:52px;border-radius:14px;flex:none}
 .gateIcon{font-size:44px}
 .gateErr{color:#b3261e !important;font-weight:600}
+.step .tag{font-size:12px;padding:2px 8px;font-weight:500}
