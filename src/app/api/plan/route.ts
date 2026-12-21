@@ -28,6 +28,8 @@ async function roadKm(c: Course): Promise<boolean> {
   }
 }
 
+const HERE = /(내|제|나의|저의)\s*(현재\s*)?위치|현재\s*위치|(지금|현재)\s*(내가|제가)?\s*(있는|존재하는|계신|서\s*있는)\s*(곳|데|자리|위치)|(내가|제가)\s*(지금\s*)?(있는|존재하는|서\s*있는)\s*(곳|데|자리)|여기\s*(서|에서|부터)|이곳\s*에서|이\s*근처\s*에서/;
+
 interface Body { history?: string[]; text?: string; startId?: string; targetKm?: number; spots?: number; seed?: number; skip?: string[]; useText?: boolean; prefs?: Prefs }
 
 export async function POST(req: Request) {
@@ -88,6 +90,9 @@ export async function POST(req: Request) {
     if (en) prefs.endSaid = en;
     if (e) Object.assign(prefs, e);
   }
+  // "내 위치에서", "지금 있는 곳에서", "여기서" 출발은 화면이 보낸 출발지(앱 시작 때 잡은 내 위치 옆 대여소)를 쓴다.
+  // AI가 앞선 말의 출발지를 이어받거나 "곳" 같은 말을 대여소로 잘못 찾지 않게 문장 출발지를 지운다
+  if (b.useText && HERE.test(b.text ?? "")) prefs.startId = undefined;
   const picked = b.startId && S[b.startId] ? b.startId : undefined;
   const startId = (b.useText && prefs.startId) || picked || "ST0065";
   // 꼭 가겠다고 한 가게가 없거나, 원한 곳을 하나도 못 맞추면: 다른 곳으로 바꾼 코스를 만들기 전에 묻는다
