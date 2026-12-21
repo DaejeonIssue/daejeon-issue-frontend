@@ -8,7 +8,8 @@
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;background:var(--brand);color:#fff}
 .logo{width:42px;height:42px;border-radius:13px;background:var(--lime);color:var(--brand-d);display:grid;place-items:center;flex:none}
 .title{flex:1;display:flex;flex-direction:column;line-height:1.2}
-.title b{font:400 21px/1.15 var(--font-jua),sans-serif}
+.title{min-width:0;word-break:keep-all}
+.title b{font:400 clamp(16px,5vw,21px)/1.15 var(--font-jua),sans-serif}
 .title span{font-size:12px;opacity:.85}
 .iconBtn{width:44px;height:44px;padding:0;border-radius:12px;background:transparent;color:inherit;display:grid;place-items:center;flex:none}
 .iconBtn:hover{background:#ffffff22}
@@ -92,11 +93,6 @@
 .km{font-size:12px;color:var(--mute);text-align:right;line-height:1.4}
 .km b{display:block;color:var(--brand);font-size:13px}
 .proof{color:var(--brand);font-weight:700}
-
-/* 말풍선 버튼 */
-.fab{position:absolute;z-index:750;bottom:76px;right:10px;display:flex;align-items:center;gap:8px;min-height:52px;min-width:52px;justify-content:center;padding:0 14px;border-radius:99px;background:var(--brand);color:#fff;box-shadow:0 6px 18px #0a5a2a55,0 0 0 3px #ffffffcc}
-.fab:hover{background:var(--brand-d)}
-.fabLabel{font-size:15px}
 
 /* 대화창 (아래에서 올라옴) */
 .chatWrap{position:fixed;inset:0;z-index:40;pointer-events:none;visibility:hidden;transition:visibility 0s .3s}
@@ -199,3 +195,36 @@
 .recPts{font-size:13px;color:var(--mute)}
 .recPts b{color:var(--brand-d)}
 @media(prefers-reduced-motion:reduce){.arrived{animation:none}}
+
+/* 상단 AI 채팅 버튼 */
+.chatBtn{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 12px;border-radius:99px;background:var(--lime);color:var(--acc-ink);font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px #0003}
+.chatBtn:hover{filter:brightness(.96)}
+
+/* 출발 전 코스 미리보기 */
+.preview{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto}
+.preview li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.pvNo{width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--mute);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.preview b{display:block;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview b small{font-weight:500;font-size:12px;color:var(--mute)}
+.preview p{margin:1px 0 0;font-size:13px;line-height:1.4;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pvBtns{display:flex;gap:6px;margin:6px 0 4px}
+.pvBtns button{flex:1;min-height:40px;padding:0 4px;font-size:13px;white-space:nowrap}
+.ghostBtn[aria-pressed=true]{background:#fff8d6;border-color:#e0b400}
+
+/* 저장한 코스 목록 */
+.savedItem{display:flex;gap:6px;align-items:stretch}
+.savedItem .recCard{flex:1;min-width:0}
+.savedItem .recCard[aria-current]{border-color:var(--brand)}
+.savedDel{flex:none;width:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:0;font-size:18px}
+
+/* 지나간 가게 영수증 나중에 인증 (목록 줄 버튼) */
+.lateBtn{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 9px;border:1px solid #f3c98b;border-radius:999px;background:#fff8ec;color:#7c4a03;font-size:12px;font-weight:700;cursor:pointer}
+.lateBtn .bonus{font-size:12px}
+/* 첫 화면 위치 권한 (LocationGate) */
+.gate{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#0e6b3a,#2f8f3f 55%,#b5dc3a);display:flex;align-items:center;justify-content:center;padding:24px}
+.gateBox{width:min(400px,100%);background:var(--bg);border-radius:24px;padding:28px 22px 22px;display:flex;flex-direction:column;gap:14px;text-align:center;box-shadow:0 12px 40px #0004}
+.gateBox h2{font-size:22px}
+.gateBox p{font-size:15px;line-height:1.5;color:var(--mute)}
+.gateBox .go{min-height:52px;border-radius:14px;flex:none}
+.gateIcon{font-size:44px}
+.gateErr{color:#b3261e !important;font-weight:600}

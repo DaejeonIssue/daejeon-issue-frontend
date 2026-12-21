@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import type { BikeRoute } from "@/lib/bikeRoute";
 import type { Course, StopKind } from "@/lib/types";
+import type { Live } from "@/lib/liveRide";
 import type { RouteState } from "@/lib/useBikeRoute";
 
 /**
@@ -12,6 +13,7 @@ import type { RouteState } from "@/lib/useBikeRoute";
  * - 보기: 전체 코스 / 지금 구간(방금 인증한 칸 → 다음 칸) 확대, 내 위치(파란 점)
  * NEXT_PUBLIC_KAKAO_MAP_KEY 가 있으면 카카오맵, 없으면 Leaflet + OpenStreetMap.
  * 경로선은 서버(/api/route)가 준 자전거 길을 따르고, 못 받으면 칸 사이 직선으로 그린다.
+ * 실제로 타고 가는 중(live)에는 지금 구간을 자전거 아이콘·지나온 초록 길·남은 점선으로 다시 그리고, 지금 구간 보기면 자전거를 따라간다.
  */
 const KAKAO_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
 
@@ -50,8 +52,10 @@ function pinHtml(kind: StopKind, name: string, i: number, done: number, shift = 
 
 const ME_HTML = `<div style="width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 6px #1a73e833,0 1px 4px #0006"></div>`;
 
-export default function CourseMap({ course, route, routeState, done, focus, me, ride, onRide, onNode }: {
+export default function CourseMap({ course, route, routeState, done, focus, me, live, ride, onRide, onNode }: {
   course: Course; route?: BikeRoute | null; routeState?: RouteState; done: number; focus: Focus; me?: LL | null;
+  /** 실제로 타고 가는 중: 지금 구간(done-1 → done)을 내 위치 기준으로 다시 그린다 */
+  live?: Live | null;
   /** 시연 모드 이동: 이 구간 번호(0~3)를 따라 자전거가 슬금슬금 움직인다 */
   ride?: number | null;
   /** 이동 중 남은 비율(1→0). 0이면 도착 */
@@ -74,7 +78,10 @@ export default function CourseMap({ course, route, routeState, done, focus, me, 
   const meRef = useRef(me);
   const onRideRef = useRef(onRide);
   const ctl = useRef<Ctl | null>(null);
-  useEffect(() => { onNodeRef.current = onNode; viewRef.current = view; meRef.current = me; onRideRef.current = onRide; });
+  const liveRef = useRef(live);
+  const follow = focus === "leg" && !!live;
+  const followRef = useRef(follow);
+  useEffect(() => { onNodeRef.current = onNode; viewRef.current = view; meRef.current = me; onRideRef.current = onRide; liveRef.current = live; followRef.current = follow; });
   // 이동 애니메이션: 지도가 아직 안 그려졌으면 그려진 뒤 시작한다
   const rideRef = useRef<{ leg: number; path: LL[] } | null>(null);
   const startRide = () => {
@@ -99,6 +106,7 @@ export default function CourseMap({ course, route, routeState, done, focus, me, 
         if (cancelled) { c.cleanup(); return; }
         ctl.current = c;
         c.setMe(meRef.current ?? null);
+        c.setLive(liveRef.current ?? null, done - 1, followRef.current);
         startRide();
       })
       .catch((e: unknown) => { if (!cancelled) setErr(e instanceof Error ? e.message : String(e)); });
@@ -108,7 +116,7 @@ export default function CourseMap({ course, route, routeState, done, focus, me, 
 
   // 보기 전환(전체/지금 구간)은 지도를 다시 만들지 않고 화면만 옮긴다
   const viewSig = `${sig}|${focus}`;
-  useEffect(() => { ctl.current?.fit(true); }, [viewSig]);
+  useEffect(() => { if (!followRef.current) ctl.current?.fit(true); }, [viewSig]);
   const pathsRef = useRef(paths);
   useEffect(() => { pathsRef.current = paths; });
   useEffect(() => {
@@ -119,6 +127,9 @@ export default function CourseMap({ course, route, routeState, done, focus, me, 
   }, [ride]);
   const meSig = me ? `${me[0].toFixed(5)},${me[1].toFixed(5)}` : "";
   useEffect(() => { ctl.current?.setMe(meRef.current ?? null); }, [meSig]);
+  // 실제 주행: 위치가 바뀔 때마다 지금 구간만 다시 그리고, 지금 구간 보기면 자전거를 따라간다
+  const liveSig = live ? `${live.at[0].toFixed(5)},${live.at[1].toFixed(5)}|${live.trail.length}|${live.rest.length}|${live.rest[live.rest.length - 1]?.join()}` : "";
+  useEffect(() => { ctl.current?.setLive(liveRef.current ?? null, done - 1, followRef.current); }, [liveSig, follow, done]);
 
   return (
     <div ref={box} style={{ position: "absolute", inset: 0 }} role="img" aria-label={`코스 지도: ${course.stops.map((x) => LABEL[x.kind]).join(", ")}`}>
@@ -136,8 +147,12 @@ function shifts(pts: LL[]) {
   return pts.map((p, i) => (pts.slice(0, i).some((q) => near(p, q)) ? 40 : 0));
 }
 
-type Ctl = { cleanup: () => void; fit: (animate?: boolean) => void; setMe: (p: LL | null) => void; ride: (path: LL[], tick: (left: number) => void) => void; stopRide: () => void };
-const NOOP: Ctl = { cleanup: () => {}, fit: () => {}, setMe: () => {}, ride: () => {}, stopRide: () => {} };
+type Ctl = {
+  cleanup: () => void; fit: (animate?: boolean) => void; setMe: (p: LL | null) => void; ride: (path: LL[], tick: (left: number) => void) => void; stopRide: () => void;
+  /** 실제 주행 표시. leg: 다시 그릴 구간 번호, follow: 자전거를 화면 가운데로 따라갈지 */
+  setLive: (live: Live | null, leg: number, follow: boolean) => void;
+};
+const NOOP: Ctl = { cleanup: () => {}, fit: () => {}, setMe: () => {}, ride: () => {}, stopRide: () => {}, setLive: () => {} };
 type DrawArgs = { el: HTMLDivElement; pts: LL[]; paths: LL[][]; kinds: [StopKind, string][]; done: number; click: (i: number) => void; view: () => LL[]; alive: () => boolean };
 
 // 인증한 칸까지의 구간(지나온 길)과 남은 구간
@@ -208,11 +223,14 @@ async function drawLeaflet({ el, pts, paths, kinds, done, click, view, alive }: 
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(map);
   const [passed, left] = split(paths, done);
   const all = [...passed, ...left];
+  // 구간별 선 묶음: 실제 주행 중엔 지금 구간 선을 숨기고 내 위치 기준으로 다시 그린다
+  const legLines: ReturnType<typeof L.polyline>[][] = all.map(() => []);
+  const pl = (xs: LL[], j: number, o: object) => legLines[j].push(L.polyline(xs, o).addTo(map));
   // 코스 길: 흰 테두리 → 회색 도로 → 지나온 길 초록 → 가운데 흰 점선
-  all.forEach((xs) => L.polyline(xs, { color: "#fff", weight: 16, opacity: 0.75 }).addTo(map));
-  left.forEach((xs) => L.polyline(xs, { color: "#6f7f75", weight: 10, opacity: 1 }).addTo(map));
-  passed.forEach((xs) => L.polyline(xs, { color: "#0f9f4f", weight: 10, opacity: 1 }).addTo(map));
-  all.forEach((xs) => L.polyline(xs, { color: "#fff", weight: 2, opacity: 0.95, dashArray: "6 8" }).addTo(map));
+  all.forEach((xs, j) => pl(xs, j, { color: "#fff", weight: 16, opacity: 0.75 }));
+  left.forEach((xs, j) => pl(xs, passed.length + j, { color: "#6f7f75", weight: 10, opacity: 1 }));
+  passed.forEach((xs, j) => pl(xs, j, { color: "#0f9f4f", weight: 10, opacity: 1 }));
+  all.forEach((xs, j) => pl(xs, j, { color: "#fff", weight: 2, opacity: 0.95, dashArray: "6 8" }));
   const sh = shifts(pts);
   // 뒤 칸부터 그려서 앞 칸이 위에 오게, 지금 칸은 맨 위
   [...pts.keys()].reverse().forEach((i) => {
@@ -228,14 +246,50 @@ async function drawLeaflet({ el, pts, paths, kinds, done, click, view, alive }: 
     else map.fitBounds(b, opt);
   };
   // 직전 화면에서 시작해 새 화면으로 날아간다
-  if (lastView) { map.fitBounds(L.latLngBounds(lastView), opt); requestAnimationFrame(() => alive() && fit(true)); } else fit();
+  if (lastView) { map.fitBounds(L.latLngBounds(lastView), opt); requestAnimationFrame(() => alive() && !followed && fit(true)); } else fit();
   lastView = view();
-  const stop = onResize(el, () => fit());
+  const stop = onResize(el, () => { if (!followed) fit(); });
   let rideStop = () => {};
   const stopRide = () => { rideStop(); rideStop = () => {}; };
+  // 실제 주행 표시: 남은 길(회색+점선), 지나온 길(초록), 자전거
+  let liveLayers: { rest: ReturnType<typeof L.polyline>[]; trail: ReturnType<typeof L.polyline>[]; bike: ReturnType<typeof L.marker> } | null = null;
+  let liveLeg = -1, followed = false;
+  const clearLive = () => {
+    if (liveLayers) { [...liveLayers.rest, ...liveLayers.trail, liveLayers.bike].forEach((x) => x.remove()); liveLayers = null; }
+    if (liveLeg >= 0) legLines[liveLeg]?.forEach((x) => x.addTo(map));
+    liveLeg = -1; followed = false;
+    if (meMarker) meMarker.setOpacity(1);
+  };
+  const setLive: Ctl["setLive"] = (live, leg, follow) => {
+    if (!live || !legLines[leg]) { clearLive(); return; }
+    if (liveLeg !== leg) { clearLive(); legLines[leg].forEach((x) => x.remove()); liveLeg = leg; }
+    if (!liveLayers) {
+      const rest = [
+        L.polyline(live.rest, { color: "#fff", weight: 16, opacity: 0.75 }),
+        L.polyline(live.rest, { color: "#6f7f75", weight: 10, opacity: 1 }),
+        L.polyline(live.rest, { color: "#fff", weight: 2, opacity: 0.95, dashArray: "6 8" }),
+      ].map((x) => x.addTo(map));
+      const trail = [L.polyline(live.trail, { color: "#fff", weight: 16, opacity: 0.75 }), L.polyline(live.trail, { color: "#0f9f4f", weight: 10, opacity: 1 })].map((x) => x.addTo(map));
+      const bike = L.marker(live.at, { icon: L.divIcon({ html: BIKE_HTML, className: "course-me", iconSize: [38, 38], iconAnchor: [19, 19] }), zIndexOffset: 3000, interactive: false }).addTo(map);
+      liveLayers = { rest, trail, bike };
+    } else {
+      liveLayers.rest.forEach((x) => x.setLatLngs(live.rest));
+      liveLayers.trail.forEach((x) => x.setLatLngs(live.trail));
+      liveLayers.bike.setLatLng(live.at);
+    }
+    // 자전거가 있으면 파란 점은 감춘다(같은 자리라 겹친다)
+    if (meMarker) meMarker.setOpacity(0);
+    if (follow) {
+      if (!followed) map.setView(live.at, Math.max(16, Math.min(17, map.getZoom())), { animate: true });
+      else map.panTo(live.at, { animate: true, duration: 0.5 });
+      followed = true;
+      lastView = around(live.at);
+    } else followed = false;
+  };
   return {
     fit: (anim) => { fit(anim); lastView = view(); },
     stopRide,
+    setLive,
     ride: (path, tick) => {
       stopRide();
       const trail = L.polyline([path[0]], { color: "#0f9f4f", weight: 10, opacity: 1 }).addTo(map);
@@ -250,7 +304,8 @@ async function drawLeaflet({ el, pts, paths, kinds, done, click, view, alive }: 
         map.panTo(a.at, { animate: false });
         lastView = around(a.at);
         // 남은 비율은 1% 단위로만 알린다(화면 다시 그리기 줄이기)
-        const left = Math.round((1 - t) * 100) / 100;
+        // 0(도착)은 애니메이션이 끝날 때 한 번만 보낸다. 반올림으로 마지막 몇 프레임에 0이 먼저 나가지 않게 0.01에서 멈춘다
+        const left = Math.max(0.01, Math.round((1 - t) * 100) / 100);
         if (left !== lastLeft) { lastLeft = left; tick(left); }
       }, () => tick(0));
       rideStop = () => { cancel(); trail.remove(); bike.remove(); };
@@ -258,9 +313,9 @@ async function drawLeaflet({ el, pts, paths, kinds, done, click, view, alive }: 
     setMe: (p) => {
       if (!p) { meMarker?.remove(); meMarker = null; return; }
       if (meMarker) meMarker.setLatLng(p);
-      else meMarker = L.marker(p, { icon: L.divIcon({ html: ME_HTML, className: "course-me", iconSize: [18, 18], iconAnchor: [9, 9] }), zIndexOffset: 2000, interactive: false }).addTo(map);
+      else meMarker = L.marker(p, { icon: L.divIcon({ html: ME_HTML, className: "course-me", iconSize: [18, 18], iconAnchor: [9, 9] }), zIndexOffset: 2000, interactive: false, opacity: liveLayers ? 0 : 1 }).addTo(map);
     },
-    cleanup: () => { stopRide(); stop(); map.remove(); },
+    cleanup: () => { stopRide(); clearLive(); stop(); map.remove(); },
   };
 }
 
@@ -290,12 +345,14 @@ async function drawKakao({ el, pts, paths, kinds, done, click, view, alive }: Dr
   const [passed, left] = split(paths, done).map((g) => g.map((xs) => xs.map(LLk)));
   const all = [...passed, ...left];
   const lines: Kakao[] = [];
-  const line = (path: Kakao[], o: object) => lines.push(new kakao.maps.Polyline({ map, path, strokeOpacity: 1, ...o }));
+  // 구간별 선 묶음: 실제 주행 중엔 지금 구간 선을 숨기고 내 위치 기준으로 다시 그린다
+  const legLines: Kakao[][] = all.map(() => []);
+  const line = (path: Kakao[], j: number, o: object) => { const l = new kakao.maps.Polyline({ map, path, strokeOpacity: 1, ...o }); lines.push(l); legLines[j].push(l); };
   // 코스 길: 흰 테두리 → 회색 도로 → 지나온 길 초록 → 가운데 흰 점선
-  all.forEach((xs) => line(xs, { strokeWeight: 16, strokeColor: "#ffffff", strokeOpacity: 0.75 }));
-  left.forEach((xs) => line(xs, { strokeWeight: 10, strokeColor: "#6f7f75" }));
-  passed.forEach((xs) => line(xs, { strokeWeight: 10, strokeColor: "#0f9f4f" }));
-  all.forEach((xs) => line(xs, { strokeWeight: 2, strokeColor: "#ffffff", strokeOpacity: 0.95, strokeStyle: "shortdash" }));
+  all.forEach((xs, j) => line(xs, j, { strokeWeight: 16, strokeColor: "#ffffff", strokeOpacity: 0.75 }));
+  left.forEach((xs, j) => line(xs, passed.length + j, { strokeWeight: 10, strokeColor: "#6f7f75" }));
+  passed.forEach((xs, j) => line(xs, j, { strokeWeight: 10, strokeColor: "#0f9f4f" }));
+  all.forEach((xs, j) => line(xs, j, { strokeWeight: 2, strokeColor: "#ffffff", strokeOpacity: 0.95, strokeStyle: "shortdash" }));
   const sh = shifts(pts);
   const overlays = pts.map((p, i) => {
     const node = document.createElement("div");
@@ -326,15 +383,52 @@ async function drawKakao({ el, pts, paths, kinds, done, click, view, alive }: Dr
   const prev = lastView;
   if (prev) { map.relayout(); map.setBounds(boundsOf(prev), PAD.top, PAD.right, PAD.bottom, PAD.left); }
   // 첫 그리기 직후 맞춘다(레이아웃이 늦게 잡히는 경우 대비)
-  const raf = requestAnimationFrame(() => fit(!!prev));
+  const raf = requestAnimationFrame(() => { if (!followed) fit(!!prev); });
   if (!prev) fit();
   lastView = view();
-  const stop = onResize(el, () => fit());
+  const stop = onResize(el, () => { if (!followed) fit(); });
   let rideStop = () => {};
   const stopRide = () => { rideStop(); rideStop = () => {}; };
+  // 실제 주행 표시: 남은 길(회색+점선), 지나온 길(초록), 자전거
+  let liveLayers: { rest: Kakao[]; trail: Kakao[]; bike: Kakao } | null = null;
+  let liveLeg = -1, followed = false;
+  const clearLive = () => {
+    if (liveLayers) { [...liveLayers.rest, ...liveLayers.trail, liveLayers.bike].forEach((x) => x.setMap(null)); liveLayers = null; }
+    if (liveLeg >= 0) legLines[liveLeg]?.forEach((x) => x.setMap(map));
+    liveLeg = -1; followed = false;
+    meOv?.setVisible(true);
+  };
+  const setLive: Ctl["setLive"] = (live, leg, follow) => {
+    if (!live || !legLines[leg]) { clearLive(); return; }
+    if (liveLeg !== leg) { clearLive(); legLines[leg].forEach((x) => x.setMap(null)); liveLeg = leg; }
+    const rest = live.rest.map(LLk), trail = live.trail.map(LLk);
+    if (!liveLayers) {
+      const pl = (path: Kakao[], o: object) => new kakao.maps.Polyline({ map, path, strokeOpacity: 1, ...o });
+      const node = document.createElement("div");
+      node.innerHTML = BIKE_HTML;
+      liveLayers = {
+        rest: [pl(rest, { strokeWeight: 16, strokeColor: "#ffffff", strokeOpacity: 0.75 }), pl(rest, { strokeWeight: 10, strokeColor: "#6f7f75" }), pl(rest, { strokeWeight: 2, strokeColor: "#ffffff", strokeOpacity: 0.95, strokeStyle: "shortdash" })],
+        trail: [pl(trail, { strokeWeight: 16, strokeColor: "#ffffff", strokeOpacity: 0.75 }), pl(trail, { strokeWeight: 10, strokeColor: "#0f9f4f" })],
+        bike: new kakao.maps.CustomOverlay({ map, position: LLk(live.at), content: node, zIndex: 30 }),
+      };
+    } else {
+      liveLayers.rest.forEach((x) => x.setPath(rest));
+      liveLayers.trail.forEach((x) => x.setPath(trail));
+      liveLayers.bike.setPosition(LLk(live.at));
+    }
+    // 자전거가 있으면 파란 점은 감춘다(같은 자리라 겹친다)
+    meOv?.setVisible(false);
+    if (follow) {
+      if (!followed && map.getLevel() > 3) map.setLevel(3, { animate: { duration: 300 } });
+      map.panTo(LLk(live.at));
+      followed = true;
+      lastView = around(live.at);
+    } else followed = false;
+  };
   return {
     fit: (anim) => { fit(anim); lastView = view(); },
     stopRide,
+    setLive,
     ride: (path, tick) => {
       stopRide();
       const trail = new kakao.maps.Polyline({ map, path: [LLk(path[0])], strokeWeight: 10, strokeColor: "#0f9f4f", strokeOpacity: 1 });
@@ -350,7 +444,8 @@ async function drawKakao({ el, pts, paths, kinds, done, click, view, alive }: Dr
         bike.setPosition(LLk(a.at));
         map.setCenter(LLk(a.at));
         lastView = around(a.at);
-        const left = Math.round((1 - t) * 100) / 100;
+        // 0(도착)은 애니메이션이 끝날 때 한 번만 보낸다. 반올림으로 마지막 몇 프레임에 0이 먼저 나가지 않게 0.01에서 멈춘다
+        const left = Math.max(0.01, Math.round((1 - t) * 100) / 100);
         if (left !== lastLeft) { lastLeft = left; tick(left); }
       }, () => tick(0));
       rideStop = () => { cancel(); trail.setMap(null); bike.setMap(null); };
@@ -362,8 +457,9 @@ async function drawKakao({ el, pts, paths, kinds, done, click, view, alive }: Dr
         const node = document.createElement("div");
         node.innerHTML = ME_HTML;
         meOv = new kakao.maps.CustomOverlay({ map, position: LLk(p), content: node, zIndex: 20 });
+        if (liveLayers) meOv.setVisible(false);
       }
     },
-    cleanup: () => { stopRide(); cancelAnimationFrame(raf); stop(); overlays.forEach((o: Kakao) => o.setMap(null)); lines.forEach((l) => l.setMap(null)); meOv?.setMap(null); },
+    cleanup: () => { stopRide(); clearLive(); cancelAnimationFrame(raf); stop(); overlays.forEach((o: Kakao) => o.setMap(null)); lines.forEach((l) => l.setMap(null)); meOv?.setMap(null); },
   };
 }

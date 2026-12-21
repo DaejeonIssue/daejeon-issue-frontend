@@ -64,8 +64,8 @@ npx tsc --noEmit
 | `src/components/StartPicker.tsx` | 출발 대여소 고르기 시트: 자주 쓰는 4곳, 이름 검색, 내 위치에서 가까운 곳 |
 | `src/data/stations.json` | 대전 전체 타슈 대여소 1,383곳 좌표와 26년 10월 대여 수 (정비·관제용 제외) |
 | `src/lib/types.ts` | 공용 타입 (`Place`, `Prefs`, `Course` 등) |
-| `src/lib/engine.ts` | 코스 엔진. 순수 함수 `planCourses`. 칸별 점수 상위 `TOP_K`(식사·카페 각 90곳)만 조합해서 한 번에 0.2초 안쪽 |
-| `src/lib/aiPrefs.ts` | Claude 호출 세 가지: 사용자 문장 → 조건 JSON, 코스 세 곳의 추천 이유 한 줄, 영수증 사진 → 가게 확인(비전). 모두 구조화 출력 |
+| `src/lib/engine.ts` | 코스 엔진. 순수 함수 `planCourses`, 남은 칸만 다시 고르는 `replanRest`. 칸별 점수 상위 `TOP_K`(식사·카페 각 90곳)만 조합해서 한 번에 0.2초 안쪽 |
+| `src/lib/aiPrefs.ts` | Claude 호출 네 가지: 사용자 문장 → 조건 JSON, 코스 들를 곳의 추천 이유 한 줄, 영수증 사진 → 가게 확인(비전), 여행 중 문장 → 남은 코스 재설계 지시(`aiReplan`). 모두 구조화 출력 |
 | `src/lib/verify.ts` | 도착 인증 규칙: 반경 100m 거리 계산, 인증 기록 타입 (클라이언트에서도 씀) |
 | `src/app/api/verify/receipt/route.ts` | `POST /api/verify/receipt` 영수증 사진 인증 API |
 | `src/components/VerifyBox.tsx` | 칸별 인증 버튼: 위치(도착 감지), 영수증 사진(가산 포인트), 시연 모드 |
@@ -74,15 +74,18 @@ npx tsc --noEmit
 | `scripts/eval-receipt.ts` | 영수증 사진 한 장을 실제로 읽혀 보는 점검 스크립트 |
 | `src/lib/reasons.ts` | 추천 이유 입력 만들기와 AI 없을 때 쓰는 대체 문구 (클라이언트에서도 씀) |
 | `scripts/eval-ai.ts` | 프롬프트 점검: 예시 문장 8개의 조건이 맞는지, 추천 이유가 어떻게 나오는지 출력 |
-| `src/lib/keywordPrefs.ts` | AI를 못 쓸 때 쓰는 키워드 대체 파서 |
-| `src/app/api/plan/route.ts` | `POST /api/plan` 코스 생성 API |
-| `src/components/CourseMap.tsx` | 코스 지도(예전 언덕 길 화면을 합침): 경로를 코스 길처럼 회색 도로+흰 점선, 지나온 길 초록으로 그림(자전거 길, 못 받으면 직선). 핀은 칸 아이콘/자물쇠, 지금 칸은 연두로 깜빡이고 이름 표시. 보기 전체/지금 구간, 내 위치 파란 점. 카카오 키 있으면 카카오맵, 없으면 Leaflet+OSM |
+| `src/lib/keywordPrefs.ts` | AI를 못 쓸 때 쓰는 키워드 대체 파서. AI가 놓쳐도 "N km 절대 넘지 마"(`strictKm`), "맛집만/카페 빼고"(`exclude`)는 서버가 여기로 한 번 더 잡는다 |
+| `src/app/api/plan/route.ts` | `POST /api/plan` 코스 생성 API. 사용자 조건을 지킨다: `strictKm`이면 거리를 늘리지 않고 못 지키면 코스 없이 `kmIssue`(몇 km면 되는지, 반납지 빼기 등)로 묻는다. 꼭 갈 가게가 없거나(`mustMissing`) 원한 곳을 하나도 못 맞추면 코스 없이 `consent`로 먼저 묻는다. 고른 코스는 자전거 길(ORS)로 다시 재서 채팅과 지도가 같은 거리를 말하게 하고(`course.routed`), 목표를 넘으면 다음 후보를 보거나 `overKm`으로 알린다 |
+| `src/app/api/replan/route.ts` | `POST /api/replan` 여행 중 남은 코스만 다시 짜기(AI ②). 다녀온 칸(0..done-1)과 포인트는 그대로, 지금 칸부터 남은 들를 곳과 반납 대여소만 바꾼다. 뺀 칸은 코스에서 지운다(칸 수가 줄 수 있음). 못 바꾸면 `course: null`과 이유, 새 코스를 원하면 `restart` |
+| `src/lib/keywordReplan.ts` | 재설계 지시 타입 `ReplanDirective`와 AI 없을 때 쓰는 키워드 대체(비·배부름·시간·피곤·길 막힘·붐빔·칸 빼기·취향) |
+| `src/components/CourseMap.tsx` | 코스 지도(예전 언덕 길 화면을 합침): 경로를 코스 길처럼 회색 도로+흰 점선, 지나온 길 초록으로 그림(자전거 길, 못 받으면 직선). 핀은 칸 아이콘/자물쇠, 지금 칸은 연두로 깜빡이고 이름 표시. 보기 전체/지금 구간, 내 위치 파란 점. 실제로 구간을 타는 중이면 지금 구간을 자전거 아이콘·지나온 초록 길·남은 점선으로 다시 그리고, 지금 구간 보기에선 자전거를 따라감. 카카오 키 있으면 카카오맵, 없으면 Leaflet+OSM |
+| `src/lib/liveRide.ts` | 실제 주행 따라가기 훅 `useLiveRide`: 내 위치를 지금 구간 경로에 붙여 자전거 자리·지나온 길·남은 길·남은 거리를 계산. 경로에서 50m 넘게 두 번 연속 벗어나면 지금 위치 → 다음 칸 경로를 `/api/route`로 다시 받음(15초에 한 번까지, 실패하면 직선). 구간에서 2km 넘게 떨어져 있으면 따라가지 않음 |
 | `src/lib/ors.ts` | OpenRouteService 자전거 경로 호출(서버 전용). 구간별 경로 좌표·거리 |
 | `src/app/api/route/route.ts` | `POST /api/route` 코스 5칸 좌표 → 자전거 길 경로. 실패하면 `{ route: null }` |
 | `src/lib/useBikeRoute.ts` | 코스가 바뀌면 `/api/route`를 불러 거리·시간을 실제 경로로 바꾼 코스를 돌려주는 훅 |
 | `src/app/page.tsx` | 서버 컴포넌트. 첫 코스를 키워드 규칙으로 만들어 `Home`에 넘긴다. 장소 데이터(약 1.7MB)를 브라우저로 보내지 않으려고 나눴다 |
 | `src/app/Home.tsx` | 메인 화면 (휴대폰 폭 한 화면: 지도(요약 칩, 다음 칸까지 거리) → 5칸 진행 줄 → 지금 칸 카드 → "코스 전체 보기" 시트(목록, 출발/거리, 다른 코스). 지도가 남는 세로 공간을 다 씀, 설정 시트에 시연 모드). 클라이언트 컴포넌트라 `places.json`·`stations.json`을 import하지 않는다 |
-| `src/components/ChatSheet.tsx` | 오른쪽 아래 말풍선 버튼으로 여는 AI 대화창. 문장을 보내면 `/api/plan`으로 코스를 만든다 |
+| `src/components/ChatSheet.tsx` | 오른쪽 아래 말풍선 버튼으로 여는 AI 대화창. 문장을 보내면 `/api/plan`으로 코스를 만든다. 코스를 도는 중(출발 인증 후 ~ 반납 전)이면 `/api/replan`으로 남은 코스만 다시 짜고, 상황 버튼(비, 길 막힘, 배부름, 시간, 카페 빼기)을 보여 준다 |
 
 ## 코스 규칙 v1
 

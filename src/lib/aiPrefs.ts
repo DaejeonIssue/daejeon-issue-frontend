@@ -3,8 +3,10 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import places from "@/data/places.json";
 import { keywordPrefs } from "./keywordPrefs";
+import type { ReplanDirective } from "./keywordReplan";
 import type { ReasonInput } from "./reasons";
 import { findLandmark } from "./landmarks";
+import { isTaste, TASTES } from "./taste";
 import { nearestStarts, searchStarts } from "./starts";
 import type { Place, Prefs } from "./types";
 
@@ -17,7 +19,8 @@ const FOOD = [
   "치킨", "경양식", "돈가스", "일식", "횟집", "해산물", "베트남", "피자", "파스타", "음식점",
 ] as const;
 const CAFE = ["카페", "빵/도넛", "떡/한과"] as const;
-const SIGHTS = P.filter((p) => p.slot === "볼거리").map((p) => p.name) as [string, ...string[]];
+// 볼거리 이름 + 취향 장소 종류(피규어·굿즈샵 등). 종류를 고르면 엔진이 그 종류 가게를 찾는다
+const SIGHTS = [...new Set([...TASTES.map((x) => x.key), ...P.filter((p) => p.slot === "볼거리").map((p) => p.name)])] as [string, ...string[]];
 const KM = [3, 5, 8, 10] as const;
 
 const PrefsSchema = z.object({
@@ -31,11 +34,14 @@ const PrefsSchema = z.object({
   start: z.string().nullable().describe("출발지로 말한 곳 그대로(역, 동, 대여소, 가게 이름 등). 말이 없으면 null"),
   end: z.string().nullable().describe("반납지·도착지·목적지로 말한 곳 그대로. 말이 없으면 null"),
   unmet: z.array(z.string()).describe("원했지만 이 앱의 음식·카페 분류나 볼거리 목록으로는 맞출 수 없는 장소 종류. 짧은 이름(예: \"굿즈샵\", \"피규어 가게\"). 없으면 빈 배열"),
+  strictKm: z.boolean().describe("거리를 절대 넘기지 말라고 했으면 true (예: \"3km는 절대 넘으면 안 돼\", \"5km 이내로만\")"),
+  exclude: z.array(z.enum(["식사", "카페·디저트", "볼거리"])).describe("코스에서 빼 달라고 한 칸 종류. 없으면 빈 배열"),
 });
 
 // 볼거리는 대전 전체 150여 곳. 출발지 근처를 고를 수 있게 구 이름을 붙인다
 const guOf = (addr: string) => addr.match(/(동구|중구|서구|유성구|대덕구)/)?.[1] ?? "대전";
-const sightList = P.filter((p) => p.slot === "볼거리").map((p) => `- ${p.name} (${guOf(p.address)}): ${p.desc.replace(/, 타슈 대여소에서 \d+m$/, "")}`).join("\n");
+// 취향 장소(피규어샵·공방 등 170여 곳)는 이름 대신 종류로 고르게 한다 (프롬프트가 너무 길어지지 않게)
+const sightList = P.filter((p) => p.slot === "볼거리" && !isTaste(p)).map((p) => `- ${p.name} (${guOf(p.address)}): ${p.desc.replace(/, 타슈 대여소에서 \d+m$/, "")}`).join("\n");
 // 유명 가게 예시는 원도심 몇 곳만 (전체 350곳을 다 넣으면 프롬프트만 길어진다)
 const anchorNames = P.filter((p) => p.tier === "앵커").slice(0, 12).map((p) => p.name).join(", ");
 
@@ -58,15 +64,21 @@ const SYSTEM = `너는 대전 타슈(공영자전거) 여행 앱에서 사용자
 - cafe: 카페(커피·음료·쉬어 가기), 빵/도넛(빵집·디저트·도넛·계란빵), 떡/한과(떡집·전통 디저트). 말이 없으면 빈 배열.
 - sight: 아래 볼거리 중 사용자가 원하는 분위기와 맞는 곳의 이름. 출발지를 말했으면 그 근처(같은 구) 볼거리를 먼저 고른다. 이름을 직접 말하지 않아도 설명을 보고 골라도 된다(예: "옛날 건물" → 일제강점기·근대 건축이 언급된 곳). 0~4곳. 말이 없으면 빈 배열.
 ${sightList}
+  취향 장소: 아래 종류를 원하면 그 종류 이름(앞부분)을 sight에 넣는다. 앱이 출발지 근처의 그 종류 가게를 찾는다.
+${TASTES.map((x) => `  - ${x.key}: ${x.hint}`).join("\n")}
 - mustVisit: 사용자가 특정 가게 이름을 대며 "꼭 가고 싶다"고 했을 때만 그 가게 이름을 말한 그대로. 아니면 null. 볼거리는 여기에 넣지 않고 sight에 넣는다. 피하고 싶다고 한 가게는 절대 넣지 않는다.
 - avoidAnchor: 붐비는 곳, 웨이팅, 줄 서기, 관광객 많은 곳, 유명한 곳을 피하고 싶다는 뜻이 있거나 "숨은 곳", "현지인만 아는 곳"을 원하면 true. 아니면 false.
 - targetKm: 총 자전거 이동 거리. 3, 5, 8, 10 중 하나. 숫자를 말하면 가장 가까운 값. "가볍게/짧게/금방/아이와 함께/더워서" 3,
   "적당히" 5, "오래/많이/운동 삼아/하루 종일" 8~10. 거리 언급이 전혀 없으면 사용자 메시지의 기본 목표 거리를 그대로 쓴다.
   시간으로 말하면 타슈 시속 12km로 환산하되 머무는 시간을 감안해 넉넉히 줄인다(예: "2시간" → 5).
-- unmet: 사용자가 가고 싶다고 한 장소 종류 중 위 food·cafe 분류와 볼거리 목록 어디에도 맞지 않는 것(예: 굿즈샵, 피규어·애니메이션 가게, 복권방, 옷가게, 소품샵, 노래방, PC방, 술집). 짧은 이름으로, 사용자가 쓴 말에 가깝게.
-  이런 요청을 비슷해 보이는 다른 곳(예: 굿즈샵 → 문화예술의거리, 피규어 가게 → 아무 카페)으로 바꿔 food·cafe·sight에 넣지 않는다. 맞는 게 없으면 unmet에만 넣고 해당 필드는 비워 둔다.
+- unmet: 사용자가 가고 싶다고 한 장소 종류 중 위 food·cafe 분류, 볼거리 목록, 취향 장소 종류 어디에도 맞지 않는 것(예: 로또 복권방, 옷가게, 노래방, PC방, 술집). 짧은 이름으로, 사용자가 쓴 말에 가깝게.
+  피규어·굿즈샵, 소품샵, 방탈출, 책방, 공방 등은 취향 장소 종류로 sight에 넣고 unmet에 넣지 않는다.
+  이런 요청을 비슷해 보이는 다른 곳(예: 노래방 → 아무 카페)으로 바꿔 food·cafe·sight에 넣지 않는다. 맞는 게 없으면 unmet에만 넣고 해당 필드는 비워 둔다.
   다른 요청(음식, 카페, 볼거리)은 평소처럼 채운다. 앱이 "그런 곳은 아직 추천할 수 없어요"라고 알리고 나머지 조건으로 코스를 짠다.
-- start: 출발하겠다고 말한 곳을 말한 그대로 짧게(예: "대전역", "서대전역", "선화동", "오룡역", "성심당", "충남대병원"). 앱이 대전 타슈 대여소 중 가장 가까운 곳으로 바꾼다. 목적지나 반납지는 넣지 않는다. 언급 없으면 null.
+  unmet에는 장소 종류만 넣는다. 들를 곳 수("7곳", "여러 군데"), 거리, 시간, 코스 길이 같은 조건은 앱이 맞출 수 있으니 절대 넣지 않는다. 특정 가게 이름도 넣지 않고 mustVisit에 넣는다.
+- strictKm: 거리를 꼭 지키라는 뜻(예: "절대 넘으면 안 돼", "넘지 마", "이내로만", "최대 3km", "그 이상은 못 타")이면 true. 이때 targetKm은 3·5·8·10으로 맞추지 말고 말한 숫자 그대로(2~10). 그냥 "3km 정도"는 false.
+- exclude: 코스에서 빼 달라고 한 칸 종류. "맛집만", "밥집 위주로만" → ["카페·디저트", "볼거리"], "카페는 빼 줘" → ["카페·디저트"], "관광지·구경은 빼고" → ["볼거리"], "카페만" → ["식사", "볼거리"]. 빼 달라는 말이 없으면 빈 배열. 앱이 남은 종류로 들를 곳 수를 채운다.
+- start: 출발하겠다고 말한 곳을 말한 그대로 짧게(예: "대전역", "서대전역", "선화동", "오룡역", "성심당", "충남대병원"). 앱이 대전 타슈 대여소 중 가장 가까운 곳으로 바꾼다. 목적지나 반납지는 넣지 않는다. "내 위치", "지금 있는 곳", "현재 위치", "여기서"처럼 지금 서 있는 곳에서 출발한다고 하면 null(앱이 사용자 위치를 쓴다). 언급 없으면 null.
 - end: 코스를 끝내거나 타슈를 반납하고 싶다고 말한 곳을 말한 그대로 짧게(예: "국립중앙과학관에서 반납" → "국립중앙과학관", "노은역까지 가고 싶어요" → "노은역", "집이 둔산동이라 거기서 끝내고 싶어요" → "둔산동").
   앱이 그곳 근처 타슈 대여소를 반납지로 정한다. 그곳이 볼거리 목록에 있으면 앱이 마지막 볼거리로 넣으니 sight에는 따로 넣지 않아도 된다. 언급 없으면 null.
 
@@ -85,9 +97,19 @@ ${sightList}
 "국립중앙과학관에서 노은역까지 가는 코스 짜 줘"
 → food [], cafe [], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start "국립중앙과학관", end "노은역", unmet []
 "중앙로역에서 굿즈샵 구경하고 돈가스 먹고 빵집 들를래요"
-→ food ["경양식", "돈가스"], cafe ["빵/도넛"], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start "중앙로역", unmet ["굿즈샵"]
+→ food ["경양식", "돈가스"], cafe ["빵/도넛"], sight ["피규어·굿즈샵"], mustVisit null, avoidAnchor false, targetKm 기본값, start "중앙로역", unmet []
 "애니메이션 피규어 파는 가게랑 제일복권 같은 데 가고 싶어요"
-→ food [], cafe [], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start null, unmet ["피규어 가게", "복권방"]`;
+→ food [], cafe [], sight ["피규어·굿즈샵"], mustVisit null, avoidAnchor false, targetKm 기본값, start null, unmet []
+"점심 먹고 노래방 갔다가 카페 가고 싶어요"
+→ food [], cafe ["카페"], sight [], mustVisit null, avoidAnchor false, targetKm 기본값, start null, unmet ["노래방"]
+"노은역에서 출발해서 국립중앙과학관에서 반납할래. 3km는 절대 넘으면 안 돼"
+→ start "노은역", end "국립중앙과학관", targetKm 3, strictKm true, exclude [], unmet []
+"대전역에서 맛집만 추천해 줘. 카페랑 관광지는 빼고"
+→ food [], cafe [], sight [], start "대전역", exclude ["카페·디저트", "볼거리"], unmet []
+"방문지 7곳으로 하루 종일 돌고 싶어요"
+→ targetKm 10, unmet [], exclude [] (7곳은 앱이 맞춘다)
+"OO분식만 꼭 들르고 싶어. 없으면 다른 데로 바꾸지 마"
+→ mustVisit "OO분식", unmet []`;
 
 // 같은 상호가 여러 곳이면 유명 가게(앵커) → 숨은 검증 → 나머지 순으로 고른다
 const TIER_ORDER: Record<string, number> = { 앵커: 0, "숨은 검증": 1, "숨은 일반": 2 };
@@ -122,6 +144,9 @@ export function resolveEnd(said: string): { endId: string; endPlace?: string; en
   if (alias) return { endId: alias };
   const part = q.length >= 2 ? P.find((p) => isSight(p) && squash(p.name).includes(q)) : undefined;
   if (part) return { endId: part.tashu_id, endPlace: part.id };
+  // 가게 이름과 정확히 같으면(예: "비래등까지") 그 가게를 마지막 들를 곳으로 넣고 옆 대여소에 반납한다
+  const shop = SHOPS.find((p) => p.name === t || squash(p.name) === q);
+  if (shop?.tashu_id) return { endId: shop.tashu_id, endPlace: shop.id };
   const id = resolveStart(t);
   return id ? { endId: id } : undefined;
 }
@@ -161,6 +186,9 @@ export function resolveStart(said: string): string | undefined {
   return undefined;
 }
 
+/** 들를 곳 수·거리·시간처럼 앱이 맞출 수 있는 조건이 unmet에 잘못 들어가면 뺀다 ("7곳 코스는 추천할 수 없어요" 오답 방지) */
+export const cleanUnmet = (xs: string[]) => xs.map((t) => t.trim()).filter((t) => t && !/\d|곳|군데|코스|km|킬로|거리|시간|분$/i.test(t));
+
 const nearestKm = (km: number) => KM.reduce((a, b) => (Math.abs(b - km) < Math.abs(a - km) ? b : a));
 
 export type AiPrefs = Prefs & { summary: string };
@@ -178,15 +206,22 @@ export async function aiPrefs(text: string, defaultKm: number, history: string[]
   });
   if (res.stop_reason === "refusal" || !res.parsed_output) return null;
   const o = res.parsed_output;
-  const mustVisit = o.mustVisit ? findShop(o.mustVisit)?.id : undefined;
-  // 꼭 가고 싶다고 한 가게가 데이터에 없으면 그것도 "추천할 수 없는 곳"으로 알린다
-  const unmet = [...o.unmet, ...(o.mustVisit && !mustVisit ? [o.mustVisit] : [])].map((t) => t.trim()).filter(Boolean);
+  // 가게 → 볼거리(피규어샵 같은 취향 장소 포함) 순으로 찾는다
+  const mq = o.mustVisit ? squash(o.mustVisit) : "";
+  const mustVisit = o.mustVisit
+    ? (findShop(o.mustVisit) ?? (mq.length >= 2 ? P.find((p) => p.slot === "볼거리" && squash(p.name).includes(mq)) : undefined))?.id
+    : undefined;
+  // 꼭 가고 싶다고 한 가게가 데이터에 없으면 다른 곳으로 바꾸기 전에 묻는다 (mustMissing)
+  const mustMissing = o.mustVisit && !mustVisit ? o.mustVisit.trim() : undefined;
+  const unmet = cleanUnmet(o.unmet).filter((t) => t !== mustMissing);
+  const exclude = o.exclude.length >= 3 ? [] : [...o.exclude];
   return {
-    summary: o.summary, unmet: [...new Set(unmet)],
+    summary: o.summary, unmet: [...new Set(unmet)], mustMissing,
+    strictKm: o.strictKm || undefined, exclude: exclude.length ? exclude : undefined,
     food: [...o.food], cafe: [...o.cafe], sight: [...o.sight],
     // 꼭 가고 싶은 곳이 유명 가게면 "유명한 곳 피하기"와 부딪히므로 그 한 곳은 허용한다
     avoidAnchor: o.avoidAnchor, mustVisit,
-    targetKm: nearestKm(o.targetKm), startId: o.start ? resolveStart(o.start) : undefined,
+    targetKm: o.strictKm ? Math.min(10, Math.max(2, o.targetKm)) : nearestKm(o.targetKm), startId: o.start ? resolveStart(o.start) : undefined,
     ...(o.end ? { endSaid: o.end.trim(), ...resolveEnd(o.end) } : {}),
   };
 }
@@ -224,6 +259,85 @@ export async function aiReasons(text: string, stops: ReasonInput[]): Promise<str
   const r = res.parsed_output.reasons;
   // 개수가 안 맞으면 순서가 어긋날 수 있으니 버리고 대체 문구를 쓴다
   return r.length === stops.length ? r : null;
+}
+
+// ───────────────────────── 여행 중 남은 코스만 다시 짜기 (AI ②) ─────────────────────────
+
+const ReplanSchema = z.object({
+  reply: z.string().describe("대화창 답장. 상황에 공감 한마디 + 무엇을 바꾸는지, 해요체 1~2문장(60자 안팎). 장소 이름은 쓰지 않는다(엔진이 고른다)"),
+  situation: z.enum(["날씨", "배부름", "시간 부족", "피곤", "취향 변경", "붐빔", "길 막힘", "빼기", "기타"]),
+  restart: z.boolean().describe("남은 칸 재설계가 아니라 처음부터 완전히 새 코스를 원하면 true"),
+  cannot: z.string().nullable().describe("남은 코스를 바꿔서는 들어줄 수 없는 요청이면 그 이유(해요체 한 문장). 들어줄 수 있으면 null"),
+  skip: z.array(z.number().int()).describe("남은 곳 번호 중 아예 빼는 곳"),
+  keep: z.array(z.number().int()).describe("남은 곳 번호 중 지금 장소를 그대로 두는 곳. skip·keep 어디에도 없는 번호는 다른 곳으로 바뀐다"),
+  indoor: z.boolean().describe("남은 볼거리를 실내(전시관·박물관·백화점 등)로만"),
+  remainingKm: z.number().nullable().describe("지금 위치에서 반납까지 남은 이동 거리 km. 2, 3, 5, 8 중. 말이 없으면 null(지금 남은 거리 정도)"),
+  food: z.array(z.enum(FOOD)).nullable().describe("남은 식사 칸 취향을 바꿀 때만. 아니면 null"),
+  cafe: z.array(z.enum(CAFE)).nullable(),
+  sight: z.array(z.enum(SIGHTS)).nullable(),
+  avoidAnchor: z.boolean().nullable().describe("붐비는 유명 가게를 피하고 싶다는 뜻이 새로 생겼으면 true. 말이 없으면 null"),
+  newEnd: z.boolean().describe("반납 대여소도 다른 곳으로 바꿔야 하면 true(길이 막혀 원래 반납지로 못 가는 경우 등)"),
+});
+
+const REPLAN_SYSTEM = `너는 대전 타슈(공영자전거) 여행 앱에서, 코스를 도는 중인 사용자의 말을 듣고 "남은 코스를 어떻게 바꿀지" 정하는 역할이야.
+코스는 출발 대여소 → 들를 곳 여러 곳(식사, 카페·디저트, 볼거리) → 반납 대여소 순서고, 사용자는 이미 몇 곳을 다녀와 인증하고 포인트를 받았다.
+실제 장소는 코스 엔진이 고른다. 너는 바꿀 방향만 정한다.
+이 앱의 목적은 방문객이 유명한 가게에만 몰리지 않고 덜 알려진 동네 가게로도 나뉘게 하는 것이다. 재설계에서도 이 방향을 지킨다.
+
+## 원칙
+- 이미 다녀온 곳과 받은 포인트는 절대 바뀌지 않는다. 너는 "남은 곳" 목록의 번호만 다룬다.
+- 상황 때문에 꼭 바꿔야 하는 곳만 바꾸고, 나머지는 keep에 넣는다. 다 바꾸지 않는다.
+- skip은 사용자가 빼 달라고 했거나, 배부르거나, 시간이 없거나, 지쳤을 때만. "바로 반납할래요"면 전부 skip.
+- 사용자가 빼거나 바꾸라고 한 종류(예: 카페)가 남은 곳에 없으면 cannot에 "남은 코스에 카페가 없어요"처럼 이유를 쓴다.
+- 이미 다녀온 곳을 바꿔 달라거나, 포인트를 더 달라거나, 이 앱에 없는 종류의 장소(술집, 노래방, 굿즈샵 등)를 넣어 달라는 요청은 cannot에 이유를 쓴다. 이때 skip·keep은 비우고 reply도 cannot과 같게 쓴다.
+- 처음부터 완전히 다른 코스를 원하면 restart true. "남은 코스만", "인증한 곳은 유지" 같은 말이 있으면 restart가 아니다.
+
+## 상황별 기준
+- 비·눈·추위·더위: indoor true. 카페는 원래 실내라 keep. 야외 볼거리(공원·거리·산·전망대)는 바꾼다. remainingKm 짧게(2~3).
+- 배부름: 남은 식사는 skip. 카페는 음료 위주(cafe ["카페"]).
+- 시간 부족: remainingKm 2. 볼거리나 가장 먼 곳을 skip. 시각을 말하면 타슈 시속 12km와 머무는 시간(한 곳당 30분)으로 판단.
+- 피곤·다리 아픔: remainingKm 2. 걷는 볼거리는 앉아서 보는 실내로(indoor true).
+- 취향 변경: 말한 칸만 food/cafe/sight를 바꾸고 나머지는 keep.
+- 붐빔·웨이팅: avoidAnchor true, 지금 가려던 곳(1번)만 바꾸고 나머지는 keep.
+- 길 막힘·공사·통행 불가: 지금 가던 방향으로 못 가니 keep 없이 남은 곳을 모두 다른 곳으로 바꾸고 newEnd true.
+- 특정 칸 빼기("카페 빼 줘"): 그 종류를 skip, 나머지는 keep.
+
+## reply
+- 해요체 1~2문장, 60자 안팎. 상황에 공감 한마디 + 무엇을 바꾸는지. 장소 이름은 쓰지 않는다.
+- 날씨·교통을 직접 확인한 것처럼 말하지 않는다("지금 비가 오네요" X → "비가 온다니" O).
+
+## 선택지
+- food: ${FOOD.join(", ")}
+- cafe: 카페, 빵/도넛, 떡/한과
+- sight: 볼거리 이름 (아래 목록)
+${sightList}`;
+
+export interface ReplanInput {
+  text: string;
+  /** 다녀온 칸 이름들 (출발 포함) */
+  done: string[];
+  /** 남은 들를 곳: 종류, 이름, 업종 */
+  rest: { kind: string; name: string; sub: string }[];
+  end: string;
+  restKm: number;
+  prefs: Prefs;
+}
+
+/** 여행 중 문장 → 남은 코스를 바꿀 방향. 키가 없거나 거절되면 null → keywordReplan */
+export async function aiReplan(i: ReplanInput): Promise<ReplanDirective | null> {
+  if (!process.env.ANTHROPIC_API_KEY) return null;
+  const client = new Anthropic();
+  const rest = i.rest.map((r, j) => `${j + 1}. ${r.kind} | ${r.name} | ${r.sub}${r.kind === "볼거리" ? (["문화시설", "백화점", "아울렛"].includes(r.sub) ? " | 실내" : " | 야외") : " | 실내"}`).join("\n");
+  const res = await client.messages.parse({
+    model: "claude-opus-5-5",
+    max_tokens: 4000,
+    output_config: { effort: "low", format: zodOutputFormat(ReplanSchema) },
+    system: REPLAN_SYSTEM,
+    messages: [{ role: "user", content: `사용자 문장: ${i.text}\n다녀온 곳(인증 완료): ${i.done.join(" → ")}\n남은 곳:\n${rest || "(없음, 반납만 남음)"}\n반납 대여소: ${i.end}\n남은 이동 거리: ${i.restKm.toFixed(1)}km\n지금 조건: ${JSON.stringify({ food: i.prefs.food, cafe: i.prefs.cafe, sight: i.prefs.sight, avoidAnchor: i.prefs.avoidAnchor })}` }],
+  });
+  if (res.stop_reason === "refusal" || !res.parsed_output) return null;
+  const o = res.parsed_output;
+  return { ...o, food: o.food ? [...o.food] : null, cafe: o.cafe ? [...o.cafe] : null, sight: o.sight ? [...o.sight] : null };
 }
 
 // ───────────────────────── 영수증 사진 인증 ─────────────────────────
