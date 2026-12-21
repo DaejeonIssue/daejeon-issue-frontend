@@ -7,6 +7,7 @@ import RecommendSheet, { maxPoints, type RecommendResult } from "@/components/Re
 import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
 import LateReceipt from "@/components/LateReceipt";
+import LocationGate from "@/components/LocationGate";
 import { meters, useLiveRide, type LL } from "@/lib/liveRide";
 import { DEFAULT_TEXT, type PlanResult, type ReplanResult } from "@/lib/planResult";
 import { addSaved, loadSaved, removeSaved, type SavedCourse } from "@/lib/saved";
