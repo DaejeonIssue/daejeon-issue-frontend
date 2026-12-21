@@ -205,6 +205,13 @@ export const cleanUnmet = (xs: string[]) => xs.map((t) => t.trim()).filter((t) =
 
 const nearestKm = (km: number) => KM.reduce((a, b) => (Math.abs(b - km) < Math.abs(a - km) ? b : a));
 
+// 모델: 조건 파악·재설계처럼 사용자 말을 정확히 읽어야 하는 곳은 Sonnet, 추천 이유 한 줄·영수증 확인은 Haiku(약 20배 저렴)
+const SMART_MODEL = "claude-sonnet-5-5";
+const FAST_MODEL = "claude-haiku-5-5";
+
+/** 시스템 프롬프트에 캐시 표시. 5분 안에 같은 프롬프트로 다시 부르면 그 부분은 입력 값의 1/10만 낸다 (프롬프트가 요청마다 안 바뀌어야 맞는다) */
+const cached = (text: string): Anthropic.TextBlockParam[] => [{ type: "text", text, cache_control: { type: "ephemeral" } }];
+
 export type AiPrefs = Prefs & { summary: string };
 
 /** 문장 → 조건. API 키가 없거나 거절되면 null을 돌려 키워드 대체 파서를 쓰게 한다. */
@@ -212,10 +219,10 @@ export async function aiPrefs(text: string, defaultKm: number, history: string[]
   if (!process.env.ANTHROPIC_API_KEY) return null;
   const client = new Anthropic();
   const res = await client.messages.parse({
-    model: "claude-sonnet-5-5",
+    model: SMART_MODEL,
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(PrefsSchema) },
-    system: SYSTEM,
+    system: cached(SYSTEM),
     messages: [{ role: "user", content: `기본 목표 거리: ${defaultKm}km\n${history.length ? `앞선 요청(오래된 순):\n${history.map((h) => `- ${h}`).join("\n")}\n이번 ` : ""}사용자 문장: ${text}` }],
   });
   if (res.stop_reason === "refusal" || !res.parsed_output) return null;
@@ -263,10 +270,10 @@ export async function aiReasons(text: string, stops: ReasonInput[]): Promise<str
     `${i + 1}. ${s.kind} | ${s.name} | 등급: ${s.tier} | 업종: ${s.sub} | 설명: ${s.desc || "(없음)"}${s.nextM ? ` | 다음 칸까지 ${(s.nextM / 1000).toFixed(1)}km` : ""}`,
   ).join("\n");
   const res = await client.messages.parse({
-    model: "claude-sonnet-5-5",
+    model: FAST_MODEL,
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(ReasonSchema) },
-    system: REASON_SYSTEM,
+    system: cached(REASON_SYSTEM),
     messages: [{ role: "user", content: `사용자 문장: ${text || "(없음)"}\n코스:\n${lines}` }],
   });
   if (res.stop_reason === "refusal" || !res.parsed_output) return null;
@@ -343,10 +350,10 @@ export async function aiReplan(i: ReplanInput): Promise<ReplanDirective | null> 
   const client = new Anthropic();
   const rest = i.rest.map((r, j) => `${j + 1}. ${r.kind} | ${r.name} | ${r.sub}${r.kind === "볼거리" ? (["문화시설", "백화점", "아울렛"].includes(r.sub) ? " | 실내" : " | 야외") : " | 실내"}`).join("\n");
   const res = await client.messages.parse({
-    model: "claude-sonnet-5-5",
+    model: SMART_MODEL,
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(ReplanSchema) },
-    system: REPLAN_SYSTEM,
+    system: cached(REPLAN_SYSTEM),
     messages: [{ role: "user", content: `사용자 문장: ${i.text}\n다녀온 곳(인증 완료): ${i.done.join(" → ")}\n남은 곳:\n${rest || "(없음, 반납만 남음)"}\n반납 대여소: ${i.end}\n남은 이동 거리: ${i.restKm.toFixed(1)}km\n지금 조건: ${JSON.stringify({ food: i.prefs.food, cafe: i.prefs.cafe, sight: i.prefs.sight, avoidAnchor: i.prefs.avoidAnchor })}` }],
   });
   if (res.stop_reason === "refusal" || !res.parsed_output) return null;
@@ -386,10 +393,10 @@ export async function aiReceipt(imageBase64: string, mediaType: ReceiptMediaType
   if (!process.env.ANTHROPIC_API_KEY) return null;
   const client = new Anthropic();
   const res = await client.messages.parse({
-    model: "claude-sonnet-5-5",
+    model: FAST_MODEL,
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(ReceiptSchema) },
-    system: RECEIPT_SYSTEM,
+    system: cached(RECEIPT_SYSTEM),
     messages: [{
       role: "user",
       content: [
