@@ -21,31 +21,18 @@ type LL = [number, number];
 export type Focus = "all" | "leg";
 
 const LABEL: Record<StopKind, string> = { 출발: "출발", 식사: "식사", "카페·디저트": "카페", 볼거리: "볼거리", 도착: "반납" };
-// 아이콘은 가운데가 (0,0)인 30×30 좌표계
-const ICON: Record<StopKind, string> = {
-  출발: "M-9 4a5 5 0 1 0 0.1 0M9 4a5 5 0 1 0 0.1 0M-9 4l5-10h8l5 10M-4-6l-2-4h-3M4-6l2-3",
-  식사: "M-6-10v8a3 3 0 0 0 6 0v-8M-3-10v20M5-10c-3 2-3 9 0 10v10",
-  "카페·디저트": "M-9-4h14v6a7 7 0 0 1-14 0zM5-2h3a3 3 0 0 1 0 6h-4M-5-12c-1 2 1 3 0 5M0-12c-1 2 1 3 0 5",
-  볼거리: "M-10 10h20M-8 10V-2M0 10V-2M8 10V-2M-11-2h22L0-10z",
-  도착: "M-9-2h18v12h-18zM-11-7h22v5h-22zM0-7v17M0-7c-4-6-10-3-6 0M0-7c4-6 10-3 6 0",
-};
-const LOCK = "M-6-1h12v10h-12zM-4-1v-4a4 4 0 0 1 8 0v4";
-const CHECK = "M-7 0l5 5 9-10";
 
 const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
 
 // 핀 HTML. 동그라미 가운데가 좌표에 오도록 바깥 상자 높이 64, 동그라미 중심 y=22
 const PIN_W = 150, PIN_H = 64, PIN_CY = 22;
 function pinHtml(kind: StopKind, name: string, i: number, done: number, shift = 0) {
-  const fin = i < done, cur = i === done, open = i <= done;
-  const bg = fin ? "#0f9f4f" : cur ? "#b4de2c" : "#fff";
-  const fg = fin ? "#fff" : cur ? "#213400" : "#5f8f74";
-  const d = fin ? CHECK : open ? ICON[kind] : LOCK;
+  // 코스 순서 번호: 아직 안 간 곳은 회색 바탕 흰 숫자, 도착 인증한 곳은 초록 바탕. 지금 갈 곳은 연두 테두리로 표시
+  const fin = i < done, cur = i === done;
+  const bg = fin ? "#0f9f4f" : "#8a9690";
   const label = cur ? `${i + 1}. ${esc(name)}` : LABEL[kind];
   return `<div style="width:${PIN_W}px;height:${PIN_H}px;display:flex;flex-direction:column;align-items:center;transform:translateX(${shift}px);pointer-events:none">
-    <div class="${cur ? "pin-cur" : ""}" style="pointer-events:auto;cursor:pointer;width:40px;height:40px;margin-top:${PIN_CY - 20}px;border-radius:50%;background:${bg};border:${open ? 4 : 3}px solid ${open ? "#fff" : "#b9d3bf"};box-sizing:border-box;display:grid;place-items:center;box-shadow:0 2px 6px #0005">
-      <svg viewBox="-15 -15 30 30" width="22" height="22"><path d="${d}" fill="none" stroke="${fg}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
+    <div class="${cur ? "pin-cur" : ""}" aria-label="${i + 1}번 ${esc(name)}${fin ? " 도착 인증 완료" : ""}" style="pointer-events:auto;cursor:pointer;width:40px;height:40px;margin-top:${PIN_CY - 20}px;border-radius:50%;background:${bg};border:${cur ? 4 : 3}px solid ${cur ? "#b4de2c" : "#fff"};box-sizing:border-box;display:grid;place-items:center;box-shadow:0 2px 6px #0005;color:#fff;font:800 18px/1 sans-serif">${i + 1}</div>
     <div style="pointer-events:auto;cursor:pointer;margin-top:2px;max-width:${PIN_W}px;overflow:hidden;text-overflow:ellipsis;padding:1px 7px;border-radius:8px;background:${cur ? "#0a5a2c" : "#fffffff0"};color:${cur ? "#fff" : "#123"};font:700 ${cur ? 12 : 11}px/1.4 sans-serif;white-space:nowrap;box-shadow:0 1px 3px #0003">${label}</div>
   </div>`;
 }

@@ -6,7 +6,7 @@ const jua = Jua({ weight: "400", subsets: ["latin"], variable: "--font-jua" });
 const noto = Noto_Sans_KR({ weight: ["400", "500", "700"], subsets: ["latin"], variable: "--font-noto" });
 
 export const metadata: Metadata = {
-  title: "타슈 타고 대전 한 바퀴",
+  title: "갈겨?말겨?",
   description: "타슈로 떠나는 대전 원도심 여행 코스",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
