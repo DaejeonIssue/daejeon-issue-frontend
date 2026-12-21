@@ -217,6 +217,9 @@
 .savedItem .recCard[aria-current]{border-color:var(--brand)}
 .savedDel{flex:none;width:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:0;font-size:18px}
 
+/* 지나간 가게 영수증 나중에 인증 (목록 줄 버튼) */
+.lateBtn{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 9px;border:1px solid #f3c98b;border-radius:999px;background:#fff8ec;color:#7c4a03;font-size:12px;font-weight:700;cursor:pointer}
+.lateBtn .bonus{font-size:12px}
 /* 첫 화면 위치 권한 (LocationGate) */
 .gate{position:fixed;inset:0;z-index:80;background:linear-gradient(160deg,#0e6b3a,#2f8f3f 55%,#b5dc3a);display:flex;align-items:center;justify-content:center;padding:24px}
 .gateBox{width:min(400px,100%);background:var(--bg);border-radius:24px;padding:28px 22px 22px;display:flex;flex-direction:column;gap:14px;text-align:center;box-shadow:0 12px 40px #0004}

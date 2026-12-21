@@ -41,7 +41,7 @@ export const RECEIPT_BONUS_RATE = 0.5;
 export const receiptBonus = (base: number) => Math.round(base * RECEIPT_BONUS_RATE);
 
 /** 인증 기록: 어떤 방법으로 통과했는지 */
-export type Proof = { method: "위치"; meters: number } | { method: "영수증"; storeName: string } | { method: "시연" };
+export type Proof = { method: "위치"; meters: number } | { method: "영수증"; storeName: string; late?: boolean } | { method: "시연" };
 
 /** 이 칸에서 실제로 받는 포인트 (영수증이면 가산) */
 export function proofPoints(base: number, p: Proof): number {
@@ -50,6 +50,17 @@ export function proofPoints(base: number, p: Proof): number {
 
 export function proofLabel(p: Proof): string {
   if (p.method === "위치") return `위치 인증 ${p.meters}m`;
-  if (p.method === "영수증") return `영수증 인증 · ${p.storeName}`;
+  if (p.method === "영수증") return `영수증 인증${p.late ? "(나중에)" : ""} · ${p.storeName}`;
   return "시연 모드 인증";
+}
+
+/** 영수증 인증을 쓸 수 있는 칸인지 */
+export const isShop = (kind: string) => (RECEIPT_KINDS as readonly string[]).includes(kind);
+
+/**
+ * 지나간 칸에 영수증을 나중에 올릴 수 있는지.
+ * 가게 칸이고, 이미 인증해 지나간 칸이고, 아직 영수증으로 인증하지 않은 칸만 (한 칸에 영수증 보너스는 한 번)
+ */
+export function canAddReceiptLater(kind: string, proof: Proof | undefined): boolean {
+  return isShop(kind) && !!proof && proof.method !== "영수증";
 }

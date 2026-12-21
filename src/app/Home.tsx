@@ -6,6 +6,7 @@ import SavedSheet from "@/components/SavedSheet";
 import RecommendSheet, { maxPoints, type RecommendResult } from "@/components/RecommendSheet";
 import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
+import LateReceipt from "@/components/LateReceipt";
 import LocationGate from "@/components/LocationGate";
 import { meters, useLiveRide, type LL } from "@/lib/liveRide";
 import { DEFAULT_TEXT, type PlanResult, type ReplanResult } from "@/lib/planResult";
@@ -13,7 +14,7 @@ import { addSaved, loadSaved, removeSaved, type SavedCourse } from "@/lib/saved"
 import { nearestStarts, startName as nameOfStart } from "@/lib/starts";
 import { useBikeRoute } from "@/lib/useBikeRoute";
 import type { Course } from "@/lib/types";
-import { proofLabel, proofPoints, receiptBonus, type Proof } from "@/lib/verify";
+import { canAddReceiptLater, proofLabel, proofPoints, receiptBonus, type Proof } from "@/lib/verify";
 import s from "./page.module.css";
 
 const TARGETS = [3, 5, 8, 10];
@@ -127,6 +128,8 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   useEffect(() => { setSaved(loadSaved()); }, []);
   // 도착 인증 중 ("위치" | "영수증" | ""): 상단 로딩 막대에 같이 쓴다
   const [verifying, setVerifying] = useState("");
+  // 지나간 가게 영수증 나중에 인증: 열려 있는 칸 번호
+  const [lateJ, setLateJ] = useState<number | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const plan = useCallback(async (o: { text?: string; history?: string[]; reroll?: boolean; start?: string; km?: number; spots?: number; prefs?: PlanResult["prefs"] }) => {
@@ -144,7 +147,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
       setRiding(null);
       pending.current = null; clearTimeout(rideTimer.current);
       setDone(0);
-      setProofs([]);
+      setProofs([]); setLateJ(null);
       if (useText) { setStartId(r.prefs.startId); setLastText(o.text!); }
       // 코스가 안 나와 서버가 거리를 늘렸을 수도 있으니 결과 값으로 맞춘다
       setTarget(r.prefs.targetKm); setSpots(r.prefs.spots ?? 3);
@@ -273,6 +276,22 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     }, 500);
   };
   useEffect(() => () => clearTimeout(rideTimer.current), []);
+  // 칸(지도 표시·칸 줄·목록)을 눌렀을 때: 지나간 가게 칸이면 영수증 나중에 인증 창을 연다
+  const tapStop = (j: number) => {
+    if (!c) return;
+    const x = c.stops[j];
+    if (j > done) { flash("앞 칸을 먼저 인증하면 열려요"); return; }
+    if (j < done && canAddReceiptLater(x.kind, proofs[j])) { setListOpen(false); setLateJ(j); return; }
+    if (j < done && proofs[j]?.method === "영수증") { flash(`${j + 1}. ${x.name} · 이미 영수증 인증했어요`); return; }
+    flash(`${j + 1}. ${x.name}`);
+  };
+  // 나중에 올린 영수증이 통과하면 그 칸 기록만 영수증으로 바꾼다 (가산분만 더해짐, 진행 칸은 그대로)
+  const lateDone = (j: number, p: Proof) => {
+    if (!c) return;
+    setLateJ(null);
+    setProofs((ps) => (ps[j] && ps[j].method !== "영수증" ? ps.map((x, i) => (i === j ? p : x)) : ps));
+    flash(`${c.stops[j].name} 영수증 인증 +${receiptBonus(c.stops[j].points)}P`);
+  };
   // 위치 인증은 칸 포인트 그대로, 영수증 인증은 가산 (verify.ts RECEIPT_BONUS_RATE)
   const earned = c ? proofs.reduce((a, p, j) => a + proofPoints(c.stops[j].points, p), 0) : 0;
   const bonusEarned = c ? earned - c.stops.slice(0, proofs.length).reduce((a, x) => a + x.points, 0) : 0;
@@ -286,7 +305,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     setSpots(r.prefs.spots ?? 3);
     setSeen(r.courses.map((x) => x.key));
     setRiding(null); pending.current = null; clearTimeout(rideTimer.current);
-    setDone(0); setProofs([]);
+    setDone(0); setProofs([]); setLateJ(null);
     setFocus("leg");
     flash(`${r.courses.indexOf(picked) + 1}코스로 출발해요`);
   };
@@ -309,7 +328,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     setSpots(x.prefs.spots ?? 3);
     setSeen((xs) => [...xs, x.key]);
     setRiding(null); pending.current = null; clearTimeout(rideTimer.current);
-    setDone(0); setProofs([]);
+    setDone(0); setProofs([]); setLateJ(null);
     setFocus("leg");
     flash(`저장한 코스를 불러왔어요`);
   };
@@ -397,7 +416,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
           {c ? (
             <>
               <CourseMap course={c} route={route} routeState={routeState} done={done} focus={focus} me={me} live={live} ride={riding} onRide={onRide}
-                onNode={(i) => flash(i <= done ? `${i + 1}. ${c.stops[i].name}` : "앞 칸을 먼저 인증하면 열려요")} />
+                onNode={tapStop} />
               <div className={s.chips} aria-label="코스 요약">
                 <span><b>{(c.meters / 1000).toFixed(1)}</b>km</span>
                 <span><b>{c.minutes}</b>분</span>
@@ -431,8 +450,8 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
             <ol className={s.strip} aria-label={`${Math.min(done, last + 1)}/${last + 1}칸 완료`}>
               {c.stops.map((x, j) => (
                 <li key={j} className={j < done ? s.done : j === done ? s.cur : undefined}>
-                  <button aria-label={`${j + 1}. ${KIND_SHORT[x.kind]} ${j <= done ? x.name : "잠김"}`}
-                    onClick={() => flash(j <= done ? `${j + 1}. ${x.name}` : "앞 칸을 먼저 인증하면 열려요")}>
+                  <button aria-label={`${j + 1}. ${KIND_SHORT[x.kind]} ${j <= done ? x.name : "잠김"}${j < done && canAddReceiptLater(x.kind, proofs[j]) ? " · 영수증 나중에 인증" : ""}`}
+                    onClick={() => tapStop(j)}>
                     {j < done ? "✓" : j + 1}
                   </button>
                   <small>{KIND_SHORT[x.kind]}</small>
@@ -446,6 +465,9 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                   <div className={s.trophy} aria-hidden>🎉</div>
                   <h3>대전 한 바퀴 완주!</h3>
                   <p>{earned}P를 받았어요.{bonusEarned > 0 && <> (영수증 보너스 +{bonusEarned}P 포함)</>}</p>
+                  {c.stops.some((x, j) => canAddReceiptLater(x.kind, proofs[j])) && (
+                    <p className={s.small}>🧾 영수증을 깜빡했다면 아래 코스 전체 보기에서 가게별로 올릴 수 있어요</p>
+                  )}
                   <button className={s.go} disabled={busy} onClick={() => plan({ reroll: true })}>{busy ? <><span className={`${s.spinner} ${s.spinSm} ${s.spinW}`} aria-hidden /> 만드는 중…</> : "새 코스 받기"}</button>
                 </div>
               ) : (
@@ -504,6 +526,9 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                           <div className={s.liBody}>
                             <b>{x.name}</b>
                             <small>{KIND_SHORT[x.kind]} · {x.sub}{proofs[j] && <> · <span className={s.proof}>{proofLabel(proofs[j])}</span></>}</small>
+                            {j < done && canAddReceiptLater(x.kind, proofs[j]) && (
+                              <button className={s.lateBtn} onClick={() => tapStop(j)}>🧾 영수증 추가 <b className={s.bonus}>+{receiptBonus(x.points)}P</b></button>
+                            )}
                           </div>
                           <span className={s.km}>{j ? `${(c.legs[j - 1] / 1000).toFixed(1)}km` : ""}<b>+{proofs[j] ? proofPoints(x.points, proofs[j]) : x.points}P</b>{!proofs[j] && (x.kind === "식사" || x.kind === "카페·디저트") && <small className={s.bonus}>🧾+{receiptBonus(x.points)}</small>}</span>
                         </li>
@@ -553,6 +578,9 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
             onPick={pickRec} onClose={() => setRecOpen(false)} />
         )}
 
+        {c && lateJ !== null && c.stops[lateJ] && (
+          <LateReceipt stop={c.stops[lateJ]} step={lateJ} onPass={(p) => lateDone(lateJ, p)} onClose={() => setLateJ(null)} />
+        )}
         {savedOpen && (
           <SavedSheet list={saved} current={curKey} onPick={pickSaved} onClose={() => setSavedOpen(false)}
             onRemove={(k) => setSaved((l) => removeSaved(l, k))} />
