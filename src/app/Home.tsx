@@ -7,6 +7,7 @@ import RecommendSheet, { maxPoints, type RecommendResult } from "@/components/Re
 import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
 import LateReceipt from "@/components/LateReceipt";
+import Welcome from "@/components/Welcome";
 import LocationGate from "@/components/LocationGate";
 import InfoTip from "@/components/InfoTip";
 import { meters, useLiveRide, type LL } from "@/lib/liveRide";
@@ -376,6 +377,17 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   }, [autoLeg]);
   // 앱을 시작하려면 위치 권한이 있어야 한다. 내 위치에서 가장 가까운 대여소가 기본 출발지가 된다
   const [located, setLocated] = useState(false);
+  // 첫 안내(시연 모드·AI 채팅): 위치 허용 뒤 탭마다 한 번
+  const [welcome, setWelcome] = useState(true);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    try { if (sessionStorage.getItem("welcomed")) setWelcome(false); } catch {}
+  }, []);
+  const closeWelcome = () => { setWelcome(false); try { sessionStorage.setItem("welcomed", "1"); } catch {} };
+  const toggleDemo = (on: boolean) => {
+    setDemo(on);
+    flash(on ? "🎬 시연 모드: 현장에 가지 않아도 버튼으로 도착 인증돼요" : "시연 모드를 껐어요. 실제 위치로 인증해요");
+  };
   const onLocated = useCallback((lat: number, lng: number) => {
     setLocated(true);
     setMe([lat, lng]);
@@ -402,7 +414,10 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
             <svg viewBox="0 0 40 28" width="30" height="21"><g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="19" r="6.5" /><circle cx="32" cy="19" r="6.5" /><path d="M8 19 15 7h12l5 12M15 7l6 12h-13M24 3h5" /></g></svg>
           </div>
           <div className={s.title}><b>갈겨?말겨?</b></div>
-          {demo && <span className={s.demoBadge}>시연</span>}
+          <button className={`${s.demoBtn} ${demo ? s.demoOn : ""}`} aria-pressed={demo} aria-label={demo ? "시연 모드 끄기" : "시연 모드 켜기"}
+            onClick={() => toggleDemo(!demo)}>
+            🎬 <span>{demo ? "시연 중" : "시연"}</span>
+          </button>
           <button className={s.chatBtn} aria-label="AI에게 말하기" onClick={() => setChatOpen(true)}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h.01M12 10h.01M16 10h.01" strokeWidth="3" /></svg>
             <span>AI 채팅</span>
@@ -589,6 +604,11 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
         )}
 
         {!located && <LocationGate onReady={onLocated} />}
+        {located && welcome && (
+          <Welcome onClose={closeWelcome}
+            onDemo={() => { closeWelcome(); toggleDemo(true); }}
+            onChat={() => { closeWelcome(); setChatOpen(true); }} />
+        )}
 
         {setOpen && (
           <div className={s.backdrop} onClick={() => setSetOpen(false)}>
@@ -597,7 +617,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
               <h2>설정</h2>
               <label className={s.switch}>
                 <span><b>시연 모드</b><small>위치 확인 없이 도착 인증해요. 영수증 인증은 그대로 AI가 확인해요.</small></span>
-                <input type="checkbox" role="switch" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
+                <input type="checkbox" role="switch" checked={demo} onChange={(e) => toggleDemo(e.target.checked)} />
               </label>
               {res && (
                 <details className={s.dev}>
