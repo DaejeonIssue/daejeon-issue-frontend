@@ -6,10 +6,11 @@ import SavedSheet from "@/components/SavedSheet";
 import RecommendSheet, { maxPoints, type RecommendResult } from "@/components/RecommendSheet";
 import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
+import LocationGate from "@/components/LocationGate";
 import { meters, useLiveRide, type LL } from "@/lib/liveRide";
 import { DEFAULT_TEXT, type PlanResult, type ReplanResult } from "@/lib/planResult";
 import { addSaved, loadSaved, removeSaved, type SavedCourse } from "@/lib/saved";
-import { startName as nameOfStart } from "@/lib/starts";
+import { nearestStarts, startName as nameOfStart } from "@/lib/starts";
 import { useBikeRoute } from "@/lib/useBikeRoute";
 import type { Course } from "@/lib/types";
 import { proofLabel, proofPoints, receiptBonus, type Proof } from "@/lib/verify";
@@ -22,7 +23,7 @@ const KIND_SHORT: Record<string, string> = { 출발: "출발", 식사: "식사",
 const KIND_EMOJI: Record<string, string> = { 식사: "🍚", "카페·디저트": "☕", 볼거리: "📍", 도착: "🏁" };
 
 
-const HELLO: ChatMsg = { role: "ai", text: "안녕하세요! 오늘 어디서 출발하고, 뭘 먹고 어떤 곳을 보고 싶은지 편하게 말해 주세요. 타슈 코스로 만들어 드릴게요." };
+const HELLO: ChatMsg = { role: "ai", text: "안녕하세요! 지금 계신 곳에서 가장 가까운 타슈 대여소에서 출발해요. 뭘 먹고 어떤 곳을 보고 싶은지 편하게 말해 주세요. 다른 곳에서 출발하고 싶으면 그곳 이름을 말해 주세요." };
 
 /** "굿즈샵" → "굿즈샵은", "피규어 가게" → "피규어 가게는" (끝 글자 받침으로 은/는) */
 function topic(w: string) {
@@ -353,6 +354,19 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
     return () => { dead = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoLeg]);
+  // 앱을 시작하려면 위치 권한이 있어야 한다. 내 위치에서 가장 가까운 대여소가 기본 출발지가 된다
+  const [located, setLocated] = useState(false);
+  const onLocated = useCallback((lat: number, lng: number) => {
+    setLocated(true);
+    setMe([lat, lng]);
+    startWatch(true);
+    const [n] = nearestStarts(lat, lng, 1);
+    // 대전 밖(가장 가까운 대여소가 4km 넘음)이면 대전역 예시 코스를 그대로 둔다
+    if (!n || n.m > 4000) { flash("대전 밖이라 대전역 출발 예시 코스를 보여 드려요"); return; }
+    setStartId(n.id);
+    plan({ start: n.id }).then(() => flash(`내 위치에서 가까운 ${n.name} 대여소에서 출발해요`)).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { live, onFix } = useLiveRide(legKey, legPath, me);
   useEffect(() => { fixRef.current = onFix; }, [onFix]);
   // 다음 칸까지 남은 거리: 타고 가는 중이면 내 위치에서 남은 경로, 아니면 구간 전체
@@ -543,6 +557,8 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
           <SavedSheet list={saved} current={curKey} onPick={pickSaved} onClose={() => setSavedOpen(false)}
             onRemove={(k) => setSaved((l) => removeSaved(l, k))} />
         )}
+
+        {!located && <LocationGate onReady={onLocated} />}
 
         {setOpen && (
           <div className={s.backdrop} onClick={() => setSetOpen(false)}>
