@@ -43,6 +43,7 @@ npx tsc --noEmit
 - `main`: 배포용
 - `dev` : 개발용
 - `feat/기능명`, `fix/버그명`
+- 브랜치 생성 시, 브랜치 명 뒤에 몇 번째인지 명시할 것 (예를들어 'claude/project-thread-f4ojsi#n')
 
 2. 커밋 메시지
 

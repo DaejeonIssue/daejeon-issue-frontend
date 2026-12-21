@@ -125,6 +125,20 @@ export function findShop(name: string): Place | undefined {
 }
 
 /**
+ * 꼭 갈 가게가 여러 지점이 있는 상호(예: 성심당 → 은행동 본점·대전역점·DCC점·롯데백화점점)면 출발지에서 가장 가까운 지점으로 바꾼다.
+ * "본점"이나 특정 지점 이름을 말했으면 그대로 둔다(그 지점만 이름이 맞으므로 후보가 하나뿐).
+ */
+export function nearestBranch(id: string, lat: number, lng: number, said = ""): string {
+  const p = SHOPS.find((x) => x.id === id);
+  if (!p || /본점/.test(said)) return id;
+  const brand = squash(p.name);
+  if (brand.length < 2) return id;
+  const d = (x: Place) => (x.lat - lat) ** 2 + ((x.lng - lng) * Math.cos((lat * Math.PI) / 180)) ** 2;
+  const all = SHOPS.filter((x) => squash(x.name).startsWith(brand));
+  return all.length > 1 ? all.reduce((a, b) => (d(b) < d(a) ? b : a)).id : id;
+}
+
+/**
  * 사용자가 말한 반납지 → 반납 대여소. 볼거리 이름이면 그곳을 마지막 들를 곳(endPlace)으로 넣고 옆 대여소에 반납,
  * 아니면 출발지 찾기와 같은 방법(역 이름 → 대여소 이름 → 가게 이름)으로 가장 가까운 대여소를 찾는다. 못 찾으면 undefined
  */
@@ -198,7 +212,7 @@ export async function aiPrefs(text: string, defaultKm: number, history: string[]
   if (!process.env.ANTHROPIC_API_KEY) return null;
   const client = new Anthropic();
   const res = await client.messages.parse({
-    model: "claude-opus-5-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(PrefsSchema) },
     system: SYSTEM,
@@ -249,7 +263,7 @@ export async function aiReasons(text: string, stops: ReasonInput[]): Promise<str
     `${i + 1}. ${s.kind} | ${s.name} | 등급: ${s.tier} | 업종: ${s.sub} | 설명: ${s.desc || "(없음)"}${s.nextM ? ` | 다음 칸까지 ${(s.nextM / 1000).toFixed(1)}km` : ""}`,
   ).join("\n");
   const res = await client.messages.parse({
-    model: "claude-opus-5-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(ReasonSchema) },
     system: REASON_SYSTEM,
@@ -329,7 +343,7 @@ export async function aiReplan(i: ReplanInput): Promise<ReplanDirective | null> 
   const client = new Anthropic();
   const rest = i.rest.map((r, j) => `${j + 1}. ${r.kind} | ${r.name} | ${r.sub}${r.kind === "볼거리" ? (["문화시설", "백화점", "아울렛"].includes(r.sub) ? " | 실내" : " | 야외") : " | 실내"}`).join("\n");
   const res = await client.messages.parse({
-    model: "claude-opus-5-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(ReplanSchema) },
     system: REPLAN_SYSTEM,
@@ -372,7 +386,7 @@ export async function aiReceipt(imageBase64: string, mediaType: ReceiptMediaType
   if (!process.env.ANTHROPIC_API_KEY) return null;
   const client = new Anthropic();
   const res = await client.messages.parse({
-    model: "claude-opus-5-5",
+    model: "claude-sonnet-5-5",
     max_tokens: 4000,
     output_config: { effort: "low", format: zodOutputFormat(ReceiptSchema) },
     system: RECEIPT_SYSTEM,
