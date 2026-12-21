@@ -8,6 +8,7 @@ import StartPicker from "@/components/StartPicker";
 import VerifyBox from "@/components/VerifyBox";
 import LateReceipt from "@/components/LateReceipt";
 import LocationGate from "@/components/LocationGate";
+import InfoTip from "@/components/InfoTip";
 import { meters, useLiveRide, type LL } from "@/lib/liveRide";
 import { DEFAULT_TEXT, type PlanResult, type ReplanResult } from "@/lib/planResult";
 import { addSaved, loadSaved, removeSaved, type SavedCourse } from "@/lib/saved";
@@ -400,7 +401,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
           <div className={s.logo} aria-hidden>
             <svg viewBox="0 0 40 28" width="30" height="21"><g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="19" r="6.5" /><circle cx="32" cy="19" r="6.5" /><path d="M8 19 15 7h12l5 12M15 7l6 12h-13M24 3h5" /></g></svg>
           </div>
-          <div className={s.title}><b>타슈 타고 대전 한{"\u00a0"}바퀴</b></div>
+          <div className={s.title}><b>갈겨?말겨?</b></div>
           {demo && <span className={s.demoBadge}>시연</span>}
           <button className={s.chatBtn} aria-label="AI에게 말하기" onClick={() => setChatOpen(true)}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h.01M12 10h.01M16 10h.01" strokeWidth="3" /></svg>
@@ -488,8 +489,8 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                           <span className={s.pvNo}>{k + 2}</span>
                           <div>
                             <b><span aria-hidden>{KIND_EMOJI[x.kind]} </span>{x.name}<small> · {KIND_SHORT[x.kind]}{c.legs[k] ? ` ${(c.legs[k] / 1000).toFixed(1)}km` : ""}</small></b>
-                            {x.reason && <p>{x.reason}</p>}
                           </div>
+                          {x.reason && <InfoTip text={x.reason} label={x.name} />}
                         </li>
                       ))}
                     </ol>
