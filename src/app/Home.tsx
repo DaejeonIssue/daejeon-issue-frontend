@@ -378,15 +378,17 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   // 앱을 시작하려면 위치 권한이 있어야 한다. 내 위치에서 가장 가까운 대여소가 기본 출발지가 된다
   const [located, setLocated] = useState(false);
   // 첫 안내(시연 모드·AI 채팅): 위치 허용 뒤 탭마다 한 번
-  const [welcome, setWelcome] = useState(true);
+  const [welcome, setWelcome] = useState<0 | 1 | 2>(1);
+  const demoBtnRef = useRef<HTMLButtonElement>(null);
+  const chatBtnRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    try { if (sessionStorage.getItem("welcomed")) setWelcome(false); } catch {}
+    try { if (sessionStorage.getItem("welcomed")) setWelcome(0); } catch {}
   }, []);
-  const closeWelcome = () => { setWelcome(false); try { sessionStorage.setItem("welcomed", "1"); } catch {} };
-  const toggleDemo = (on: boolean) => {
+  const closeWelcome = () => { setWelcome(0); try { sessionStorage.setItem("welcomed", "1"); } catch {} };
+  const toggleDemo = (on: boolean, quiet = false) => {
     setDemo(on);
-    flash(on ? "🎬 시연 모드: 현장에 가지 않아도 버튼으로 도착 인증돼요" : "시연 모드를 껐어요. 실제 위치로 인증해요");
+    if (!quiet) flash(on ? "🎬 시연 모드: 현장에 가지 않아도 버튼으로 도착 인증돼요" : "시연 모드를 껐어요. 실제 위치로 인증해요");
   };
   const onLocated = useCallback((lat: number, lng: number) => {
     setLocated(true);
@@ -409,16 +411,16 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
   return (
     <div className={s.page}>
       <div className={s.app}>
-        <header className={s.bar}>
+        <header className={`${s.bar} ${located && welcome > 0 ? s.barCoach : ""}`}>
           <div className={s.logo} aria-hidden>
             <svg viewBox="0 0 40 28" width="30" height="21"><g fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="19" r="6.5" /><circle cx="32" cy="19" r="6.5" /><path d="M8 19 15 7h12l5 12M15 7l6 12h-13M24 3h5" /></g></svg>
           </div>
           <div className={s.title}><b>갈겨?말겨?</b></div>
-          <button className={`${s.demoBtn} ${demo ? s.demoOn : ""}`} aria-pressed={demo} aria-label={demo ? "시연 모드 끄기" : "시연 모드 켜기"}
-            onClick={() => toggleDemo(!demo)}>
+          <button ref={demoBtnRef} className={`${s.demoBtn} ${demo ? s.demoOn : ""} ${located && welcome === 1 ? s.coachOn : ""}`} aria-pressed={demo} aria-label={demo ? "시연 모드 끄기" : "시연 모드 켜기"}
+            onClick={() => { if (welcome === 1) setWelcome(2); else closeWelcome(); toggleDemo(!demo, welcome === 1); }}>
             🎬 <span>{demo ? "시연 중" : "시연"}</span>
           </button>
-          <button className={s.chatBtn} aria-label="AI에게 말하기" onClick={() => setChatOpen(true)}>
+          <button ref={chatBtnRef} className={`${s.chatBtn} ${located && welcome === 2 ? s.coachOn : ""}`} aria-label="AI에게 말하기" onClick={() => { closeWelcome(); setChatOpen(true); }}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h.01M12 10h.01M16 10h.01" strokeWidth="3" /></svg>
             <span>AI 채팅</span>
           </button>
@@ -604,9 +606,10 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
         )}
 
         {!located && <LocationGate onReady={onLocated} />}
-        {located && welcome && (
-          <Welcome onClose={closeWelcome}
-            onDemo={() => { closeWelcome(); toggleDemo(true); }}
+        {located && welcome !== 0 && (
+          <Welcome step={welcome} onClose={closeWelcome} demoRef={demoBtnRef} chatRef={chatBtnRef} onNext={() => setWelcome(2)}
+            demo={demo}
+            onDemo={() => { setWelcome(2); toggleDemo(true, true); }}
             onChat={() => { closeWelcome(); setChatOpen(true); }} />
         )}
 
