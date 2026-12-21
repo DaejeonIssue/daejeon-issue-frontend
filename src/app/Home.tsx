@@ -473,34 +473,35 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
                 </div>
               ) : (
                 <>
-                  <div className={s.step}><span className={s.stepNo}>{done + 1}/{last + 1}</span>{cur.kind}
-                    <span className={s.tagsInline}>
-                      <span className={s.tag}>{cur.sub}</span>
-                      {/숨은/.test(cur.tier) && <span className={`${s.tag} ${s.hid}`}>{cur.tier}</span>}
-                      {cur.tier === "앵커" && <span className={`${s.tag} ${s.anc}`}>인기 가게</span>}
-                    </span>
+                  <div className={s.step}>
+                    <span>{cur.kind}<span className={s.stepSub}> · {cur.sub}</span></span>
+                    {/숨은/.test(cur.tier) && <span className={`${s.tag} ${s.hid}`}>{cur.tier}</span>}
+                    {cur.tier === "앵커" && <span className={`${s.tag} ${s.anc}`}>인기 가게</span>}
+                    {done === 0 && !busy && (
+                      <button className={s.star} aria-pressed={isSaved} aria-label={isSaved ? "코스 저장 취소" : "코스 저장"} title={isSaved ? "저장됨" : "코스 저장"} onClick={toggleSave}>
+                        {isSaved ? "★" : "☆"}
+                      </button>
+                    )}
                   </div>
                   <h3>{cur.name}</h3>
                   {cur.reason && <p className={s.reason}><span aria-hidden>💬</span> {cur.reason}</p>}
                   {done === 0 && (
                     <ol className={s.preview} aria-label="출발 전 코스 미리보기">
-                      {c.stops.slice(1).map((x, k) => (
-                        <li key={k}>
-                          <span className={s.pvNo}>{k + 2}</span>
-                          <div>
-                            <b><span aria-hidden>{KIND_EMOJI[x.kind]} </span>{x.name}<small> · {KIND_SHORT[x.kind]}{c.legs[k] ? ` ${(c.legs[k] / 1000).toFixed(1)}km` : ""}</small></b>
-                          </div>
-                          {x.reason && <InfoTip text={x.reason} label={x.name} />}
-                        </li>
-                      ))}
+                      {c.stops.slice(1).map((x, k) => {
+                        const row = (
+                          <>
+                            <span className={s.pvIcon} aria-hidden>{KIND_EMOJI[x.kind]}</span>
+                            <span className={s.pvName}>{x.name}</span>
+                            <span className={s.pvKm}>{c.legs[k] ? (c.legs[k] < 50 ? "바로 옆" : `${(c.legs[k] / 1000).toFixed(1)}km`) : ""}</span>
+                          </>
+                        );
+                        return (
+                          <li key={k}>
+                            {x.reason ? <InfoTip text={x.reason} label={x.name} className={s.pvRow}>{row}</InfoTip> : <div className={s.pvRow}>{row}</div>}
+                          </li>
+                        );
+                      })}
                     </ol>
-                  )}
-                  {done === 0 && !busy && (
-                    <div className={s.pvBtns}>
-                      <button className={s.ghostBtn} aria-pressed={isSaved} onClick={toggleSave}>{isSaved ? "⭐ 저장됨" : "☆ 코스 저장"}</button>
-                      <button className={s.ghostBtn} onClick={() => setSavedOpen(true)}>📂 저장한 코스{saved.length ? ` ${saved.length}` : ""}</button>
-                      <button className={s.ghostBtn} onClick={() => setRecOpen(true)}>📍 내 주변 추천</button>
-                    </div>
                   )}
                   <VerifyBox key={`${c.key}-${done}`} stop={cur} step={done} last={last} demo={demo} moving={riding !== null} onPass={pass} onBusy={setVerifying} />
                 </>
@@ -508,7 +509,7 @@ export default function Home({ initial: INITIAL }: { initial: PlanResult }) {
             </div>
 
             <button className={s.more} onClick={() => setListOpen(true)}>
-              코스 전체 보기 · 출발/거리/장소 수 바꾸기<span aria-hidden>▴</span>
+              {done === 0 ? "코스 바꾸기 · 저장한 코스 · 내 주변 추천" : "코스 전체 보기"}<span aria-hidden>▴</span>
             </button>
           </section>
         )}
