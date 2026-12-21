@@ -1,6 +1,6 @@
 import places from "@/data/places.json";
 import stations from "@/data/stations.json";
-import { aiPrefs, aiReasons, cleanUnmet, findShop, resolveEnd, resolveStart, suggestEnds } from "@/lib/aiPrefs";
+import { aiPrefs, aiReasons, cleanUnmet, findShop, nearestBranch, resolveEnd, resolveStart, suggestEnds } from "@/lib/aiPrefs";
 import { fillReasons, reasonInputs } from "@/lib/reasons";
 import { haversine, planCourses, RULES, snapSpots } from "@/lib/engine";
 import { keywordPrefs, mustSaidOf } from "@/lib/keywordPrefs";
@@ -95,6 +95,8 @@ export async function POST(req: Request) {
   if (b.useText && HERE.test(b.text ?? "")) prefs.startId = undefined;
   const picked = b.startId && S[b.startId] ? b.startId : undefined;
   const startId = (b.useText && prefs.startId) || picked || "ST0065";
+  // 꼭 갈 가게가 지점이 여러 곳이면(성심당 등) 출발지에서 가장 가까운 지점으로
+  if (b.useText && prefs.mustVisit) prefs.mustVisit = nearestBranch(prefs.mustVisit, S[startId].lat, S[startId].lng, [...history, b.text ?? ""].join(" "));
   // 꼭 가겠다고 한 가게가 없거나, 원한 곳을 하나도 못 맞추면: 다른 곳으로 바꾼 코스를 만들기 전에 묻는다
   const matchable = !!(prefs.food.length || prefs.cafe.length || prefs.sight.length || prefs.mustVisit);
   if (prefs.mustMissing || (prefs.unmet?.length && !matchable)) {
@@ -119,7 +121,9 @@ export async function POST(req: Request) {
     }
   };
   // "3km 절대 넘지 마"면 거리를 늘리지 않는다 (못 지키면 아래에서 코스 없이 묻는다)
-  if (!prefs.strictKm) grow();
+  // 이번 문장에서 거리를 직접 말했으면("2~3km", "5km 코스") 말없이 늘리지 않고 늘릴지 묻는다
+  const saidKm = b.useText && /\d+(?:\.\d+)?\s*(?:km|킬로)/i.test(b.text ?? "");
+  if (!prefs.strictKm && !saidKm) grow();
   // 반납지를 말했지만 맞추지 못한 경우
   // - 위치를 못 찾음: 반납지 없이 짜고 화면에서 이유를 알린다
   // - 너무 멀어 10km 안 코스가 없음: 코스를 만들지 않고 화면에서 "들를 곳 줄이기 / 목적지 빼기"를 고르게 한다 (반납지는 prefs에 남겨 둔다)
@@ -138,7 +142,7 @@ export async function POST(req: Request) {
       fewerOk: (prefs.spots ?? 3) > 3 && !roadKm ? tryWith({ ...prefs, spots: 3 }) : undefined,
     };
   };
-  if (prefs.strictKm && !all.length) {
+  if ((prefs.strictKm || saidKm) && !all.length) {
     kmIssue = strictIssue();
   } else if (prefs.endId && !all.length) {
     const e = S[prefs.endId], s0 = S[startId];
